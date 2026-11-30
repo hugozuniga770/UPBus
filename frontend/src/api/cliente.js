@@ -104,6 +104,11 @@ export const api = {
   elegirRuta: (rutaId) => pedir("POST", `/rutas/${rutaId}/miembro`),
   mensajesDeRuta: (rutaId) => pedir("GET", `/rutas/${rutaId}/mensajes`),
   enviarMensajeDeRuta: (rutaId, datos) => pedir("POST", `/rutas/${rutaId}/mensajes`, datos),
+
+  // HU-10
+  marcarSubio: (avisoId) => pedir("POST", `/avisos/${avisoId}/subio`),
+  marcarNoSePresento: (avisoId) => pedir("POST", `/avisos/${avisoId}/no-se-presento`),
+
   // T23: panel de demo
   simulaciones: () => pedir("GET", "/simulaciones"),
   iniciarSimulacion: (datos) => pedir("POST", "/simulaciones", datos),
@@ -115,4 +120,9 @@ export const api = {
   enviarPuntos: (registroId, puntos) => pedir("POST", `/registros/${registroId}/puntos`, { puntos }),
   terminarRegistro: (registroId) => pedir("POST", `/registros/${registroId}/terminar`),
   cancelarRegistro: (registroId) => pedir("POST", `/registros/${registroId}/cancelar`),
+
+  // HU-08
+  proponerParada: (rutaId, datos) => pedir("POST", `/rutas/${rutaId}/paradas`, datos),
+  aprobarParada: (paradaId) => pedir("POST", `/paradas/${paradaId}/aprobar`),
+  rechazarParada: (paradaId) => pedir("POST", `/paradas/${paradaId}/rechazar`),
 };

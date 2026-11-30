@@ -2,8 +2,8 @@
 
 - Proyecto: UPBus — Buses UPB en tiempo real (UPB Santa Cruz)
 - Integrantes: Hugo Zuñiga (Product Owner), Andrés Laura Vargas (Scrum Master) y Sebastian Cruz
-- Fecha: 18/11/2026 · Actualizado: 26/11/2026 (`AvisoDeSubida` de T14, `Viaje.simulado` de T23 y, en la sección 3, C-28 a C-32; antes, C-23 y C-25) · Sprint 1 · Tarea T03 · Issue: [#3](https://github.com/hugozuniga770/UPBus/issues/3)
-- Estado: la sección 2 y las secciones 4 a 6 describen el **código ya construido**. En la sección 3, `Viaje`, `PosicionDeViaje` y `AvisoDeSubida` ya están implementados; los demás modelos y los campos marcados para T16 son **[PROPUESTA]** para las historias que faltan.
+- Fecha: 18/11/2026 · Actualizado: 30/11/2026 (corrección de T19, #37: el chofer recibe por su canal privado el aviso de mensaje directo nuevo y la consulta del historial valida el estudiante). El 27/11/2026: T16 (campos de `AvisoDeSubida`, reglas, rutas y canales de HU-09 y HU-10) y la cámara del mapa en `/rutas`. El 26/11/2026: `AvisoDeSubida` de T14, `Viaje.simulado` de T23 y, en la sección 3, C-28 a C-32; antes, C-23 y C-25 · Sprint 1 · Tarea T03 · Issue: [#3](https://github.com/hugozuniga770/UPBus/issues/3)
+- Estado: la sección 2 y las secciones 4 a 6 describen el **código ya construido**. En la sección 3, `Viaje`, `PosicionDeViaje` y `AvisoDeSubida` (con los campos de T16) ya están implementados; los demás modelos son **[PROPUESTA]** para las historias que faltan: créditos, cambios de ruta y aviso de mínimo.
 - Requisitos: [Sesión 6](sesion-06-requisitos.md) · Historias: [Sesión 7](sesion-07-modelos.md) · Secuencias: [diagramas-secuencia.md](diagramas-secuencia.md) · Trazabilidad: [trazabilidad.md](trazabilidad.md)
 
 ## 0. Cómo leer este documento
@@ -110,7 +110,7 @@ erDiagram
 | `Usuario` | cuentas | La cuenta: entra con código o correo (`CodigoOCorreoBackend`) | `correo` y `codigo` únicos. El rol sale del padrón; los choferes los crea un administrador |
 | `Ruta` | rutas | Las 5 rutas de la guía, cargadas con `cargar_rutas` | `clave` única |
 | `Horario` | rutas | Cada salida de una ruta, de ingreso o de salida | Única por ruta, sentido y hora de salida |
-| `Parada` | rutas | Una parada de una ruta, con su estado | Solo las aprobadas las ven todos; el chofer y el administrador ven también las propuestas |
+| `Parada` | rutas | Una parada de una ruta, con su estado | Solo las aprobadas las ven todos; el chofer, el administrador y quien la propuso ven también las propuestas (HU-08, C-39). Una propuesta se aprueba o se rechaza; nunca cambia el recorrido |
 | `RegistroDeRecorrido` | rutas | Una grabación del modo registro | `id_cliente` único: un reenvío del inicio no crea otro |
 | `MarcaDeParada` | rutas | Cada «Parada aquí» | Única por registro e `id_cliente` |
 | `PuntoDeRegistro` | rutas | El recorrido grabado | Único por registro e `id_cliente` |
@@ -150,9 +150,8 @@ erDiagram
         float ubicacion_longitud
         datetime ubicacion_en
         datetime cerrado_en
-        string subio_por "T16: estudiante, chofer o app"
-        int ubicaciones_junto_al_bus "T16: abordaje automático"
-        bool aviso_de_cercania_enviado "T16"
+        bool aviso_cercania_enviado "T16: «Tu bus está cerca» una sola vez"
+        bool ubicacion_anterior_cerca_del_bus "T16: abordaje automático"
     }
     PAGO_DE_VIAJE {
         int viaje_id
@@ -198,7 +197,7 @@ erDiagram
 | Modelo | App | Historia | Notas |
 |---|---|---|---|
 | `Viaje` y `PosicionDeViaje` | viajes | HU-05, HU-06 | Implementados. `Viaje` guarda la última posición; `PosicionDeViaje.id_cliente` evita duplicar reenvíos. Un chofer tiene un solo viaje en curso. `Viaje.simulado` marca los viajes del simulador (T23), que no enseñan horas (C-28) |
-| `AvisoDeSubida` | viajes | HU-07, HU-09, HU-10 | Implementado. Un aviso activo por estudiante y viaje (HU07-CA2). Cuando el bus llega a otra parada, los confirmados en las que ya pasó quedan «no se presentó»; al terminar el viaje, todos los confirmados (P-33). La ubicación del estudiante va en el mismo aviso (`ubicacion_latitud`, `ubicacion_longitud`, `ubicacion_en`): solo la última, y se borra al cancelar, al cerrarse o al terminar el viaje; con T16, también al subir. Con esa ubicación, T16 detecta que subió: el bus a más de 100 m de su parada y dos ubicaciones seguidas a menos de 50 m del bus (P-33). El abordaje es su estado A bordo, con quién lo marcó: el estudiante, el chofer o la app (C-30); subir no cobra (C-31) |
+| `AvisoDeSubida` | viajes | HU-07, HU-09, HU-10 | Implementado. Un aviso activo por estudiante y viaje (HU07-CA2). Cuando el bus llega a otra parada, los confirmados en las que ya pasó quedan «no se presentó»; al terminar el viaje, todos los confirmados (P-33). La ubicación del estudiante va en el mismo aviso (`ubicacion_latitud`, `ubicacion_longitud`, `ubicacion_en`): solo la última, y se borra al cancelar, al cerrarse o al terminar el viaje; con T16, también al subir. Con esa ubicación, T16 detecta que subió: el bus a más de 100 m de su parada y dos ubicaciones seguidas a menos de 50 m del bus (P-33). El abordaje es su estado A bordo, lo marque el estudiante, el chofer o la app (C-30); quién lo marcó no se guarda, porque ningún criterio lo pide. Subir no cobra (C-31) |
 | `PagoDeViaje` | `creditos` (app nueva) o viajes | HU-12 | Uno por estudiante y viaje. Con créditos genera el cobro, el abono al chofer y el comprobante; en efectivo lo marca el chofer, sin movimiento. `id_cliente` único para que un reenvío no cobre dos veces (HU12-CA3) |
 | `Recarga` y `Movimiento` | `creditos` (app nueva) o viajes | HU-11 a HU-13 | El saldo es la suma de los movimientos; nunca se guarda aparte. Cada cobro, devolución, retiro o ajuste es un movimiento completo o ninguno (RC-03). El ajuste del administrador lleva su motivo y quién lo hizo, y no deja el saldo en negativo (C-29) |
 | `Mensaje` y `MiembroDeRuta` | mensajes | HU-14, HU-15 | Implementados. Solo texto (P-10). Un mensaje directo pertenece a un viaje y a la conversación privada de un estudiante; uno de ruta pertenece a una ruta. `Mensaje.id_cliente` evita duplicar reenvíos y `MiembroDeRuta` guarda la ruta elegida por cada persona |
@@ -208,10 +207,10 @@ erDiagram
 
 | App | Reglas | Servicios | Vistas |
 |---|---|---|---|
-| `comun` | `Rechazo` (400), `SinPermiso` (403), `NoExiste` (404); `distancia_en_metros`, `coordenadas_validas`; `ahora`, `a_hora_local` | `leer` (valida un serializador) | `manejar_excepcion` y `falla_csrf`: todo rechazo sale como `{"causa": ...}` |
+| `comun` | `Rechazo` (400), `SinPermiso` (403), `NoExiste` (404); `distancia_en_metros`, `distancia_a_recorrido`, `coordenadas_validas`; `ahora`, `a_hora_local` | `leer` (valida un serializador) | `manejar_excepcion` y `falla_csrf`: todo rechazo sale como `{"causa": ...}` |
 | `cuentas` | `verificar_persona_en_padron`, `verificar_correo_del_padron`, `verificar_persona_activa`, `verificar_sin_cuenta`, `verificar_contrasenas_iguales`, `verificar_contrasena`, `rol_desde_el_padron`, `verificar_credenciales`, `verificar_es_administrador`, `verificar_rol_valido`, `verificar_correo_libre`, `verificar_codigo_libre`, `verificar_no_es_uno_mismo` | `registrar`, `autenticar`, `listar_cuentas`, `crear_cuenta`, `buscar_cuenta`, `eliminar_cuenta` | `CsrfVista`, `RegistroVista`, `SesionVista`, `UsuariosVista`, `UsuarioVista` |
-| `rutas` | `verificar_puede_registrar`, `verificar_horario_de_la_ruta`, `verificar_sin_registro_en_curso`, `verificar_es_su_registro`, `verificar_registro_en_curso`, `verificar_coordenadas`, `verificar_lejos_de_las_otras_marcas`, `verificar_hay_marcas`, `estado_de_una_parada_nueva`, `radio_de_llegada`, `llego_a_la_parada`, `parada_mas_cercana`, `minutos_entre`, `salida_programada`, `promedio_de_los_ultimos`, `hora_aproximada`, `llegada_limite` | `listar_rutas`, `ver_ruta`, `paradas_visibles`, `horas_aproximadas`, `registrar_paso`, `reordenar_paradas`, `iniciar_registro`, `marcar_parada`, `agregar_puntos`, `terminar_registro`, `cancelar_registro`, `importar_registro` | `RutasVista`, `RutaVista`, `RegistrosVista`, `RegistroEnCursoVista`, `MarcasVista`, `PuntosVista`, `TerminarRegistroVista`, `CancelarRegistroVista` |
-| `viajes` | `verificar_es_su_viaje`, `verificar_programado`, `verificar_sin_viaje_en_curso`, `verificar_en_curso`, `verificar_coordenadas`, `verificar_puede_avisar`, `verificar_viaje_abierto`, `verificar_parada_de_la_ruta`, `verificar_bus_no_paso`, `verificar_sin_aviso_activo`, `verificar_es_su_aviso`, `verificar_aviso_confirmado`, `verificar_puede_ver_avisos`; del simulador: `verificar_escenario`, `verificar_velocidad`, `verificar_recorrido`, `verificar_hay_paradas`, `verificar_sin_simulacion_en_curso` | `listar_viajes`, `buscar_viaje`, `iniciar_viaje`, `terminar_viaje`, `registrar_posicion`, `avisar_que_va_a_subir`, `cancelar_aviso`, `compartir_ubicacion`, `avisos_del_viaje`, `aviso_activo_de`, `dejar_de_compartir`, `cerrar_no_presentados`, `cerrar_avisos_del_viaje`. En `simulador.py` (T23): `trayecto`, `correr`, `panel`, `iniciar_simulacion`, `detener_simulacion` | Vistas de viajes y posiciones; `ViajeConsumer` entrega posiciones al grupo `viaje_<id>`; `ChoferDelViajeConsumer`, canal privado del chofer; `SimulacionesVista` y `DetenerSimulacionVista`, panel de demo |
+| `rutas` | `verificar_puede_registrar`, `verificar_horario_de_la_ruta`, `verificar_sin_registro_en_curso`, `verificar_es_su_registro`, `verificar_registro_en_curso`, `verificar_coordenadas`, `verificar_lejos_de_las_otras_marcas`, `verificar_hay_marcas`, `estado_de_una_parada_nueva`, `radio_de_llegada`, `llego_a_la_parada`, `parada_mas_cercana`, `minutos_entre`, `salida_programada`, `promedio_de_los_ultimos`, `hora_aproximada`, `llegada_limite`; de HU-08: `verificar_ruta_con_recorrido`, `verificar_cerca_del_recorrido`, `verificar_lejos_de_paradas_existentes`, `verificar_puede_aprobar_parada`, `verificar_parada_propuesta` | `listar_rutas`, `ver_ruta`, `paradas_visibles`, `horas_aproximadas`, `registrar_paso`, `reordenar_paradas`, `iniciar_registro`, `marcar_parada`, `agregar_puntos`, `terminar_registro`, `cancelar_registro`, `importar_registro`; de HU-08: `buscar_parada`, `proponer_parada`, `aprobar_parada`, `rechazar_parada` | `RutasVista`, `RutaVista`, `RegistrosVista`, `RegistroEnCursoVista`, `MarcasVista`, `PuntosVista`, `TerminarRegistroVista`, `CancelarRegistroVista`, `PropuestasParadaVista`, `AprobarParadaVista`, `RechazarParadaVista` |
+| `viajes` | `verificar_es_su_viaje`, `verificar_programado`, `verificar_sin_viaje_en_curso`, `verificar_en_curso`, `verificar_coordenadas`, `verificar_puede_avisar`, `verificar_viaje_abierto`, `verificar_parada_de_la_ruta`, `verificar_bus_no_paso`, `verificar_sin_aviso_activo`, `verificar_es_su_aviso`, `verificar_aviso_confirmado`, `verificar_puede_ver_avisos`; de T16: `esta_cerca_de_parada`, `va_atrasado`, `verificar_puede_marcar_abordaje`, `verificar_puede_marcar_no_se_presento`, `cumple_abordaje_automatico`; del simulador: `verificar_escenario`, `verificar_velocidad`, `verificar_recorrido`, `verificar_hay_paradas`, `verificar_sin_simulacion_en_curso` | `listar_viajes`, `buscar_viaje`, `iniciar_viaje`, `terminar_viaje`, `registrar_posicion`, `avisar_que_va_a_subir`, `cancelar_aviso`, `compartir_ubicacion`, `avisos_del_viaje`, `aviso_activo_de`, `dejar_de_compartir`, `cerrar_no_presentados`, `cerrar_avisos_del_viaje`, `marcar_a_bordo`, `marcar_no_se_presento`. En `simulador.py` (T23): `trayecto`, `correr`, `panel`, `iniciar_simulacion`, `detener_simulacion` | Vistas de viajes y posiciones; `ViajeConsumer` entrega posiciones al grupo `viaje_<id>`; `ChoferDelViajeConsumer`, canal privado del chofer; `SimulacionesVista` y `DetenerSimulacionVista`, panel de demo |
 | `mensajes` | `verificar_texto`, `verificar_confirmado`, `verificar_chofer_del_viaje`, `verificar_respuesta_rapida`, `verificar_mismo_reenvio`, `verificar_puede_elegir_ruta`, `verificar_es_miembro_de_la_ruta` | `enviar_mensaje_directo`, `mensajes_directos`, `elegir_ruta`, `membresia_de_ruta`, `enviar_mensaje_de_ruta`, `mensajes_de_ruta` | `MensajesDirectosVista` valida también la consulta; `MiembroDeRutaVista`, `MensajesDeRutaVista`; `ChatDirectoConsumer` y `ChatDeRutaConsumer` entregan cada mensaje en su canal privado. Un mensaje del estudiante avisa además por el canal privado del chofer |
 
 Comandos: `importar_padron` (cuentas), `cargar_rutas` e `importar_registro` (rutas), `simular` (viajes, T23).
@@ -231,13 +230,17 @@ Todas las rutas empiezan con `/api/` y responden JSON. Toda escritura lleva el t
 | `DELETE usuarios/<id>` | Administrador | Desactiva la cuenta | HU-03 |
 | `GET rutas` | Con sesión | Las rutas con sus horarios | HU-04 |
 | `GET rutas/<id>?horario=<id>` | Con sesión | La ruta con recorrido, paradas y hora aproximada | HU-04 |
+| `POST rutas/<id>/paradas` | Con sesión | Propone una parada a menos de 200 m del recorrido; queda propuesta | HU-08 |
+| `POST paradas/<id>/aprobar` · `POST paradas/<id>/rechazar` | Administrador | Aprueba o rechaza una parada propuesta, también las que grabó un chofer | HU-08 |
 | `GET viajes?ruta=<id>&estado=en_curso` | Con sesión | Lista los viajes visibles; para estudiantes, solo los que están en curso | HU-05, HU-06 |
-| `GET viajes/<id>` | Con sesión | Detalle y última posición conocida del viaje | HU-06 |
+| `GET viajes/<id>` | Con sesión | Detalle, última posición conocida y paradas activas del viaje (alguien con «Voy a subir» que comparte su ubicación) | HU-06, HU-08 |
 | `POST viajes/<id>/iniciar` · `POST viajes/<id>/terminar` | Chofer asignado | Cambia el estado y guarda la hora de inicio o fin | HU-05 |
 | `POST viajes/<id>/posiciones` | Chofer asignado | Guarda una posición única, registra pasos cercanos y la publica por WebSocket | HU-06 |
 | `POST viajes/<id>/avisos` · `GET viajes/<id>/avisos` | Estudiante o administrador · chofer del viaje o administrador | Avisa «Voy a subir» · lista quién va a subir, con su ubicación | HU-07 |
 | `GET viajes/<id>/mi-aviso` | Con sesión | El aviso activo de quien pregunta, si tiene | HU-07 |
 | `POST avisos/<id>/cancelar` · `POST avisos/<id>/ubicacion` | El estudiante del aviso | Cancela mientras el bus no pasó · comparte su ubicación | HU-07 |
+| `POST avisos/<id>/subio` | El estudiante del aviso, el chofer del viaje o un administrador | Queda A bordo y deja de compartir su ubicación; no cobra (C-31) | HU-10, HU07-CA6 |
+| `POST avisos/<id>/no-se-presento` | El chofer del viaje o un administrador | El aviso queda «no se presentó» | HU-10 |
 | `GET` · `POST viajes/<id>/mensajes` | Estudiante confirmado · chofer asignado | Historial privado (la consulta valida el ID del estudiante) · envía texto o una respuesta rápida; `id_cliente` evita duplicados | HU-14 |
 | `GET` · `POST rutas/<id>/miembro` | Con sesión · estudiante o administrador | Consulta si puede entrar · elige la ruta | HU-15 |
 | `GET` · `POST rutas/<id>/mensajes` | Miembro, chofer de la ruta o administrador | Historial · envía un mensaje de texto; `id_cliente` evita duplicados | HU-15 |
@@ -247,8 +250,8 @@ Todas las rutas empiezan con `/api/` y responden JSON. Toda escritura lleva el t
 | `POST registros/<id>/puntos` | Quien graba | Guarda puntos del recorrido | HU-18 |
 | `POST registros/<id>/terminar` | Quien graba | Crea o une paradas y recalcula horas | HU-18 |
 | `POST registros/<id>/cancelar` | Quien graba | Cancela sin crear nada | HU-18 |
-| `ws/viajes/<id>/` (WebSocket) | Cualquiera desde la app (solo se valida el origen; la posición del bus no es un dato personal) | Canal que confirma la conexión y entrega la posición del bus | HU-06 |
-| `ws/viajes/<id>/chofer/` (WebSocket) | Chofer del viaje o administrador | Canal privado: «Ismael va a subir en Sevilla», avisos cerrados, ubicaciones y aviso de mensaje directo nuevo (solo el ID, nunca el texto) | HU-07, HU-14 |
+| `ws/viajes/<id>/` (WebSocket) | Cualquiera desde la app (solo se valida el origen; la posición del bus no es un dato personal) | Canal que confirma la conexión y entrega la posición del bus; también «Tu bus está cerca» y «a bordo», con el id del aviso y sin datos de la persona: cada estudiante reconoce el suyo | HU-06, HU-09, HU-10 |
+| `ws/viajes/<id>/chofer/` (WebSocket) | Chofer del viaje o administrador | Canal privado: «Ismael va a subir en Sevilla», avisos cerrados, ubicaciones, «Ismael: ha subido», «Nadie espera en Sevilla: puedes seguir» y aviso de mensaje directo nuevo (solo el ID, nunca el texto) | HU-07, HU-09, HU-10, HU-14 |
 | `ws/mensajes/viajes/<viaje>/<estudiante>/` (WebSocket) | Ese estudiante confirmado o el chofer asignado | Entrega en tiempo real solo la conversación directa indicada | HU-14 |
 | `ws/mensajes/rutas/<ruta>/` (WebSocket) | Miembro, chofer de la ruta o administrador | Entrega los mensajes del chat de la ruta | HU-15 |
 | `GET simulaciones` · `POST simulaciones` | Administrador | Escenarios y simulaciones corridas · inicia una (202); una a la vez | T23 |
@@ -261,13 +264,13 @@ Todas las rutas empiezan con `/api/` y responden JSON. Toda escritura lleva el t
 | `/ingresar` | Iniciar sesión con código o correo | Cualquiera | HU-02 |
 | `/registrarse` | Crear la cuenta con el padrón | Persona del padrón | HU-01 |
 | `/` | Inicio con tarjetas según el rol; las que faltan dicen «Próximamente» con su historia | Con sesión | — |
-| `/rutas` | Mapa con recorrido, paradas, horas aproximadas y el bus del viaje en curso; «Voy a subir», chat directo con el chofer y chat de la ruta | Con sesión | HU-04, HU-06, HU-07, HU-14, HU-15 |
-| `/viajes` | Iniciar o terminar el viaje asignado, compartir el GPS del bus, ver quién va a subir, recibir la marca de mensaje nuevo y responderle con botones rápidos | Chofer | HU-05, HU-06, HU-07, HU-14 |
+| `/rutas` | Mapa con la ruta entera al elegirla (el recorrido como en Google Maps y el tramo sin grabar, punteado), las paradas con su hora aproximada y el bus del viaje en curso. «Seguir al bus», o tocar el bus, hace que la cámara lo siga; tocar una parada, en el mapa o en la lista, la centra; «Toda la ruta» la vuelve a mostrar, y arrastrar el mapa deja de seguir al bus. «Voy a subir», «Tu bus está cerca» y «He subido»; chat directo con el chofer y chat de la ruta; proponer una parada tocando el recorrido y, el administrador, aprobarla o rechazarla | Con sesión | HU-04, HU-06 a HU-10, HU-14, HU-15 |
+| `/viajes` | Iniciar o terminar el viaje asignado, compartir el GPS del bus, ver quién va a subir, marcarlo «Subió» o «No se presentó», recibir «Nadie espera en …: puedes seguir» y la marca de mensaje nuevo, y responder con botones rápidos | Chofer | HU-05 a HU-07, HU-09, HU-10, HU-14 |
 | `/modo-registro` | Grabar paradas y horas con el GPS | Chofer o administrador | HU-18 |
 | `/usuarios` | Crear choferes y personas, y desactivar cuentas | Administrador | HU-03 |
 | `/demo` | Panel de demo: correr y detener escenarios del simulador | Administrador | T23 |
 
-Piezas compartidas: `api/cliente.js` (todas las llamadas, el token CSRF y `ErrorApi` con la causa), `sesion/` (quién está dentro y las rutas protegidas por rol), `componentes/` (Boton, Campo, Aviso, Mapa, Plantilla, PantallaDeAcceso, Logo) y `registro/` (la cola sin señal, el almacenamiento en el celular y el respaldo).
+Piezas compartidas: `api/cliente.js` (todas las llamadas, el token CSRF y `ErrorApi` con la causa), `sesion/` (quién está dentro y las rutas protegidas por rol), `componentes/` (Boton, Campo, Aviso, Mapa con `recorrido.js`, Plantilla, PantallaDeAcceso, Logo, VoyASubir, AvisosDelViaje, ChatDirecto y ChatDeRuta) y `registro/` (la cola sin señal, el almacenamiento en el celular y el respaldo).
 
 ## 7. Decisiones de diseño y su porqué
 
@@ -286,6 +289,8 @@ Piezas compartidas: `api/cliente.js` (todas las llamadas, el token CSRF y `Error
 | Distancia de llegada configurable (`UPBUS_RADIO_DE_LLEGADA_M`, C-34) | Empieza en 50 m y se calibra con los viajes de prueba sin cambiar el código; la leen las reglas con `radio_de_llegada()` |
 | Un grupo WebSocket por viaje y estudiante para el chat directo | Impide que los demás confirmados del mismo viaje reciban una conversación ajena; el chat de ruta sí usa un grupo común para sus miembros |
 | El aviso de mensaje directo nuevo reutiliza el canal privado del chofer y lleva solo el ID del estudiante | El chofer se entera con el chat cerrado sin abrir una conexión WebSocket por cada estudiante confirmado; el texto sigue solo en el canal directo de sus dos participantes |
+| El mapa mueve la cámara solo cuando se le pide: al elegir la ruta, con «Seguir al bus», al tocar una parada y con «Toda la ruta» | La persona mira otra parte sin que el mapa vuelva solo, y arrastrarlo deja de seguir al bus. Leaflet ignora cualquier movimiento pedido durante una animación de zoom, así que la cámara espera a que termine |
+| El tramo que el recorrido grabado no cubre va punteado | Muestra la ruta entera sin hacer pasar por calles un tramo que nadie grabó; el simulador va por ahí en línea recta (REG-01) |
 
 ## 8. Participación y asistencia utilizada
 
@@ -297,3 +302,6 @@ Piezas compartidas: `api/cliente.js` (todas las llamadas, el token CSRF y `Error
 - **Asistencia de IA (T22):** Sebastian usó OpenAI Codex para implementar y verificar la configuración de despliegue.
 - **Sebastian Cruz (T19):** implementó y corrigió tras la revisión `Mensaje`, `MiembroDeRuta`, los servicios, la API, los canales privados y la interfaz de HU-14 y HU-15.
 - **Asistencia de IA (T19):** Sebastian usó OpenAI Codex para implementar y verificar los chats siguiendo la skill `implementar-historia`.
+- **Hugo Zuñiga (30/11/2026):** unió `develop` en la corrección de T19 (#37) y juntó en las tablas de módulos, API, canales y pantallas lo de T16 y el mapa con esa corrección, con asistencia de Claude (Anthropic).
+- **Andrés Laura Vargas (T15 y T16):** implementó las paradas propuestas (HU-08) y el aviso de bus cerca y el registro de quién subió (HU-09, HU-10).
+- **Hugo Zuñiga (27/11/2026):** la cámara del mapa de `/rutas` y el tramo sin grabar; puso al día la sección 3 con los campos de T16, con asistencia de Claude (Anthropic).

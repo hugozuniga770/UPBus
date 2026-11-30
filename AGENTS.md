@@ -8,7 +8,7 @@ UPBus conecta en tiempo real a los estudiantes y choferes de los buses de la UPB
 
 ## Antes de escribir código
 
-1. Lee los criterios de la historia en [`docs/sesion-07-modelos.md`](docs/sesion-07-modelos.md). Cada criterio es un test con un nombre ya escrito (`test_HUxx_CAy_...`).
+1. Lee la historia (Como … quiero … para …) y sus criterios en [`docs/sesion-07-modelos.md`](docs/sesion-07-modelos.md). Cada criterio dice su tipo (funcional, regla de negocio, manejo de errores o no funcional), trae su escenario de prueba (Dado / Cuando / Entonces) y es un test con un nombre ya escrito (`test_HUxx_CAy_...`).
 2. Lee el issue de la tarea: dice dónde va el código y de qué depende.
 3. Mira el molde en `cuentas/` (HU-03) y `rutas/` (HU-18).
 
@@ -31,6 +31,7 @@ UPBus conecta en tiempo real a los estudiantes y choferes de los buses de la UPB
 pytest                              # servidor
 cd frontend && npm test             # interfaz
 cd frontend && npm run build        # compila como en la integración continua
+pytest e2e                          # punta a punta en el navegador (T21): antes, npm run build
 python manage.py makemigrations     # después de cambiar un modelo
 python manage.py simular --lista    # escenarios del simulador (T23)
 ```
@@ -38,7 +39,7 @@ python manage.py simular --lista    # escenarios del simulador (T23)
 ## Mapa
 
 ```
-config/    comun/    cuentas/ (HU-01 a HU-03)    rutas/ (HU-04, HU-18)
-viajes/ (HU-05 a HU-13, por hacer)    mensajes/ (HU-14, HU-15, por hacer)
-padron/    tests/    frontend/src/{api,sesion,componentes,paginas,registro}    docs/
+config/    comun/    cuentas/ (HU-01 a HU-03)    rutas/ (HU-04, HU-08, HU-18)
+viajes/ (HU-05 a HU-07, HU-09, HU-10; HU-11 a HU-13 por hacer)    mensajes/ (HU-14, HU-15)
+padron/    tests/    e2e/    frontend/src/{api,sesion,componentes,paginas,registro}    docs/
 ```

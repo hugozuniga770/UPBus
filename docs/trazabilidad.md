@@ -1,58 +1,74 @@
 # Trazabilidad: requisito → criterio → test → código
 
 - Proyecto: UPBus — Buses UPB en tiempo real (UPB Santa Cruz)
-- Fecha: 18/11/2026 · Actualizado: 25/11/2026 (C-23, C-25; 75 criterios desde C-29 y C-30) · Tarea T21 (empezada con la base) · Issue: [#16](https://github.com/hugozuniga770/UPBus/issues/16)
+- Fecha: 18/11/2026 · Actualizado: 30/11/2026 (pruebas de soporte de la corrección de T19, #37). El 27/11/2026: columna «Tipo» de cada criterio (C-41, mediodía); antes, T16 y las pruebas de soporte de la cámara del mapa. El 25/11/2026: C-23, C-25; 75 criterios desde C-29 y C-30 · Tarea T21 (empezada con la base) · Issue: [#16](https://github.com/hugozuniga770/UPBus/issues/16)
 - Criterios completos: [Sesión 7](sesion-07-modelos.md) · Requisitos: [Sesión 6](sesion-06-requisitos.md)
 
 ## 0. Cómo se mantiene
 
 - Cada criterio de la sesión 7 es un test con el mismo nombre. Cuando una historia se termina, quien la hizo agrega aquí sus filas, en el mismo Pull Request.
+- «Tipo» es el tipo del criterio en la sesión 7: funcional, regla de negocio, manejo de errores o no funcional.
 - «Código» nombra el servicio, la regla o la vista que cumple el criterio, para encontrarlo rápido.
-- Al 26/11/2026 hay **39 de 75** criterios con su test en verde.
+- Al 27/11/2026 hay **54 de 75** criterios con su test en verde: 13 historias completas.
 
 ## 1. Criterios con su test (base del código)
 
-| Criterio | Requisito | Test de pytest | Código | Prueba de interfaz |
-|---|---|---|---|---|
-| HU01-CA1 | RF-01 | `tests/test_hu01_registro.py::test_HU01_CA1_registra_cuenta_con_codigo_y_correo_del_padron` | `cuentas.servicios.registrar` | — |
-| HU01-CA2 | RF-01 | `tests/test_hu01_registro.py::test_HU01_CA2_rechaza_registro_de_persona_inactiva` | `cuentas.reglas.verificar_persona_activa` | — |
-| HU01-CA3 | RF-01 | `tests/test_hu01_registro.py::test_HU01_CA3_rechaza_si_las_contrasenas_no_coinciden` | `cuentas.reglas.verificar_contrasenas_iguales` | `frontend/src/paginas/Registrarse.test.jsx` |
-| HU01-CA4 | RF-01, RF-03 | `tests/test_hu01_registro.py::test_HU01_CA4_la_cuenta_toma_el_rol_de_administrador_del_padron` | `cuentas.reglas.rol_desde_el_padron` | — |
-| HU02-CA1 | RF-02 | `tests/test_hu02_sesion.py::test_HU02_CA1_entra_con_su_codigo` | `cuentas.backends.CodigoOCorreoBackend` | — |
-| HU02-CA2 | RF-02 | `tests/test_hu02_sesion.py::test_HU02_CA2_entra_con_su_correo` | `cuentas.backends.buscar_por_identificador` | — |
-| HU02-CA3 | RF-02 | `tests/test_hu02_sesion.py::test_HU02_CA3_un_solo_mensaje_si_algo_no_coincide` | `cuentas.reglas.verificar_credenciales` | `frontend/src/paginas/IniciarSesion.test.jsx` |
-| HU02-CA4 | RF-02 | `tests/test_hu02_sesion.py::test_HU02_CA4_al_cerrar_sesion_vuelve_a_pedir_inicio` | `cuentas.views.SesionVista` (DELETE), `comun.respuestas.manejar_excepcion` | — |
-| HU03-CA1 | RF-04 | `tests/test_hu03_usuarios.py::test_HU03_CA1_el_administrador_crea_la_cuenta_de_un_chofer` | `cuentas.servicios.crear_cuenta` | — |
-| HU03-CA2 | RF-04 | `tests/test_hu03_usuarios.py::test_HU03_CA2_rechaza_un_correo_que_ya_tiene_cuenta` | `cuentas.reglas.verificar_correo_libre` | — |
-| HU03-CA3 | RF-03 | `tests/test_hu03_usuarios.py::test_HU03_CA3_un_estudiante_no_puede_crear_cuentas` | `cuentas.reglas.verificar_es_administrador` | — |
-| HU03-CA4 | RF-04 | `tests/test_hu03_usuarios.py::test_HU03_CA4_eliminar_desactiva_la_cuenta` | `cuentas.servicios.eliminar_cuenta` | — |
-| HU04-CA1 | RF-05 | `tests/test_hu04_rutas.py::test_HU04_CA1_ve_la_ruta_con_recorrido_paradas_y_horarios` | `rutas.servicios.ver_ruta` | — |
-| HU04-CA2 | RF-05 | `tests/test_hu04_rutas.py::test_HU04_CA2_el_estudiante_ve_solo_las_paradas_aprobadas` | `rutas.servicios.paradas_visibles` | — |
-| HU05-CA1 | RF-06 | `tests/test_hu05_viajes.py::test_HU05_CA1_el_chofer_inicia_su_viaje` | `viajes.servicios.iniciar_viaje` | `frontend/src/paginas/Viajes.test.jsx` |
-| HU05-CA2 | RF-06 | `tests/test_hu05_viajes.py::test_HU05_CA2_rechaza_un_segundo_viaje_en_curso` | `viajes.reglas.verificar_sin_viaje_en_curso` | — |
-| HU05-CA3 | RF-06 | `tests/test_hu05_viajes.py::test_HU05_CA3_el_chofer_termina_su_viaje` | `viajes.servicios.terminar_viaje`, `frontend/src/paginas/Viajes.jsx` | — |
-| HU05-CA4 | RF-03, RF-06 | `tests/test_hu05_viajes.py::test_HU05_CA4_rechaza_iniciar_un_viaje_ajeno` | `viajes.reglas.verificar_es_su_viaje` | — |
-| HU06-CA1 | RF-07 | `tests/test_hu06_bus_en_vivo.py::test_HU06_CA1_la_posicion_del_bus_llega_a_quienes_miran_la_ruta` | `viajes.servicios.registrar_posicion`, `viajes.consumers.ViajeConsumer`, `frontend/src/paginas/Rutas.jsx` | `frontend/src/paginas/Rutas.test.jsx` |
-| HU06-CA2 | RF-07 | `tests/test_hu06_bus_en_vivo.py::test_HU06_CA2_rechaza_posiciones_de_un_viaje_que_no_esta_en_curso` | `viajes.reglas.verificar_en_curso` | — |
-| HU06-CA3 | RF-11 | `tests/test_hu06_bus_en_vivo.py::test_HU06_CA3_pasar_a_menos_de_50_m_registra_un_paso` | `viajes.servicios.registrar_posicion`, `rutas.servicios.registrar_paso` | — |
-| HU06-CA4 | RF-11 | `tests/test_hu06_bus_en_vivo.py::test_HU06_CA4_pasar_a_80_m_no_cuenta_como_llegada` | `rutas.reglas.parada_mas_cercana` | — |
-| HU06-CA5 | RF-07 | `tests/test_hu06_bus_en_vivo.py::test_HU06_CA5_sin_senal_se_ve_la_ultima_posicion_con_su_hora` | `viajes.serializadores.viaje_a_dict`, `frontend/src/paginas/Rutas.jsx` | — |
-| HU07-CA1 | RF-09 | `tests/test_hu07_voy_a_subir.py::test_HU07_CA1_avisa_que_va_a_subir` | `viajes.servicios.avisar_que_va_a_subir`, `viajes.consumers.ChoferDelViajeConsumer` | `frontend/src/componentes/VoyASubir.test.jsx` |
-| HU07-CA2 | RF-09 | `tests/test_hu07_voy_a_subir.py::test_HU07_CA2_rechaza_un_segundo_aviso_en_el_mismo_viaje` | `viajes.reglas.verificar_sin_aviso_activo` | `frontend/src/componentes/VoyASubir.test.jsx` |
-| HU07-CA3 | RF-09 | `tests/test_hu07_voy_a_subir.py::test_HU07_CA3_si_el_bus_pasa_y_no_subio_queda_no_se_presento` | `viajes.servicios.cerrar_no_presentados` | — |
-| HU07-CA4 | RF-09 | `tests/test_hu07_voy_a_subir.py::test_HU07_CA4_puede_cancelar_antes_de_que_pase_el_bus` | `viajes.servicios.cancelar_aviso` | — |
-| HU07-CA5 | RF-08 | `tests/test_hu07_voy_a_subir.py::test_HU07_CA5_el_chofer_ve_la_ubicacion_compartida` | `viajes.servicios.compartir_ubicacion`, `viajes.reglas.verificar_puede_ver_avisos`, `frontend/src/componentes/AvisosDelViaje.jsx` | — |
-| HU07-CA7 | RF-03, RF-09 | `tests/test_hu07_voy_a_subir.py::test_HU07_CA7_un_administrador_tambien_puede_avisar` | `viajes.reglas.verificar_puede_avisar` | — |
-| HU14-CA1 | RF-19 | `tests/test_hu14_chat_directo.py::test_HU14_CA1_el_confirmado_le_escribe_al_chofer` | `mensajes.servicios.enviar_mensaje_directo`, `mensajes.consumers.ChatDirectoConsumer` | `frontend/src/componentes/ChatDirecto.test.jsx` |
-| HU14-CA2 | RF-19 | `tests/test_hu14_chat_directo.py::test_HU14_CA2_rechaza_escribir_sin_estar_en_el_viaje` | `mensajes.reglas.verificar_confirmado` | `frontend/src/componentes/ChatDirecto.test.jsx` |
-| HU14-CA3 | RF-19 | `tests/test_hu14_chat_directo.py::test_HU14_CA3_el_chofer_responde_con_una_respuesta_rapida` | `mensajes.reglas.verificar_respuesta_rapida`, `mensajes.servicios.enviar_mensaje_directo` | `frontend/src/componentes/ChatDirecto.test.jsx` |
-| HU15-CA1 | RF-20 | `tests/test_hu15_chat_de_ruta.py::test_HU15_CA1_el_miembro_escribe_en_el_chat_de_su_ruta` | `mensajes.servicios.elegir_ruta`, `mensajes.servicios.enviar_mensaje_de_ruta`, `mensajes.consumers.ChatDeRutaConsumer` | `frontend/src/componentes/ChatDeRuta.test.jsx` |
-| HU15-CA2 | RF-20 | `tests/test_hu15_chat_de_ruta.py::test_HU15_CA2_rechaza_escribir_en_una_ruta_ajena` | `mensajes.reglas.verificar_es_miembro_de_la_ruta` | `frontend/src/componentes/ChatDeRuta.test.jsx` |
-| HU18-CA1 | RF-23, RF-11 | `tests/test_hu18_modo_registro.py::test_HU18_CA1_el_primer_registro_crea_las_paradas_y_sus_horas` | `rutas.servicios.terminar_registro`, `rutas.reglas.hora_aproximada` | — |
-| HU18-CA2 | RF-23, RF-11 | `tests/test_hu18_modo_registro.py::test_HU18_CA2_un_segundo_registro_ajusta_la_hora_sin_duplicar_la_parada` | `rutas.reglas.parada_mas_cercana`, `rutas.reglas.salida_programada`, `rutas.servicios.minutos_aprendidos` | — |
-| HU18-CA3 | RF-23 | `tests/test_hu18_modo_registro.py::test_HU18_CA3_un_estudiante_no_puede_usar_el_modo_registro` | `rutas.reglas.verificar_puede_registrar` | — |
-| HU18-CA4 | RF-23 | `tests/test_hu18_modo_registro.py::test_HU18_CA4_rechaza_una_marca_a_menos_de_50_m_de_otra` | `rutas.reglas.verificar_lejos_de_las_otras_marcas` | — |
-| HU18-CA5 | RF-23 | `tests/test_hu18_modo_registro.py::test_HU18_CA5_una_marca_reenviada_se_guarda_una_sola_vez` | `rutas.servicios.marcar_parada` | `frontend/src/registro/cola.test.js` |
+| Criterio | Tipo | Requisito | Test de pytest | Código | Prueba de interfaz |
+|---|---|---|---|---|---|
+| HU01-CA1 | Funcional | RF-01 | `tests/test_hu01_registro.py::test_HU01_CA1_registra_cuenta_con_codigo_y_correo_del_padron` | `cuentas.servicios.registrar` | — |
+| HU01-CA2 | Regla de negocio | RF-01 | `tests/test_hu01_registro.py::test_HU01_CA2_rechaza_registro_de_persona_inactiva` | `cuentas.reglas.verificar_persona_activa` | — |
+| HU01-CA3 | Manejo de errores | RF-01 | `tests/test_hu01_registro.py::test_HU01_CA3_rechaza_si_las_contrasenas_no_coinciden` | `cuentas.reglas.verificar_contrasenas_iguales` | `frontend/src/paginas/Registrarse.test.jsx` |
+| HU01-CA4 | Regla de negocio | RF-01, RF-03 | `tests/test_hu01_registro.py::test_HU01_CA4_la_cuenta_toma_el_rol_de_administrador_del_padron` | `cuentas.reglas.rol_desde_el_padron` | — |
+| HU02-CA1 | Funcional | RF-02 | `tests/test_hu02_sesion.py::test_HU02_CA1_entra_con_su_codigo` | `cuentas.backends.CodigoOCorreoBackend` | — |
+| HU02-CA2 | Funcional | RF-02 | `tests/test_hu02_sesion.py::test_HU02_CA2_entra_con_su_correo` | `cuentas.backends.buscar_por_identificador` | — |
+| HU02-CA3 | No funcional | RF-02 | `tests/test_hu02_sesion.py::test_HU02_CA3_un_solo_mensaje_si_algo_no_coincide` | `cuentas.reglas.verificar_credenciales` | `frontend/src/paginas/IniciarSesion.test.jsx` |
+| HU02-CA4 | Funcional | RF-02 | `tests/test_hu02_sesion.py::test_HU02_CA4_al_cerrar_sesion_vuelve_a_pedir_inicio` | `cuentas.views.SesionVista` (DELETE), `comun.respuestas.manejar_excepcion` | — |
+| HU03-CA1 | Funcional | RF-04 | `tests/test_hu03_usuarios.py::test_HU03_CA1_el_administrador_crea_la_cuenta_de_un_chofer` | `cuentas.servicios.crear_cuenta` | — |
+| HU03-CA2 | Regla de negocio | RF-04 | `tests/test_hu03_usuarios.py::test_HU03_CA2_rechaza_un_correo_que_ya_tiene_cuenta` | `cuentas.reglas.verificar_correo_libre` | — |
+| HU03-CA3 | Regla de negocio | RF-03 | `tests/test_hu03_usuarios.py::test_HU03_CA3_un_estudiante_no_puede_crear_cuentas` | `cuentas.reglas.verificar_es_administrador` | — |
+| HU03-CA4 | Regla de negocio | RF-04 | `tests/test_hu03_usuarios.py::test_HU03_CA4_eliminar_desactiva_la_cuenta` | `cuentas.servicios.eliminar_cuenta` | — |
+| HU04-CA1 | Funcional | RF-05 | `tests/test_hu04_rutas.py::test_HU04_CA1_ve_la_ruta_con_recorrido_paradas_y_horarios` | `rutas.servicios.ver_ruta` | — |
+| HU04-CA2 | Regla de negocio | RF-05 | `tests/test_hu04_rutas.py::test_HU04_CA2_el_estudiante_ve_solo_las_paradas_aprobadas` | `rutas.servicios.paradas_visibles` | — |
+| HU05-CA1 | Funcional | RF-06 | `tests/test_hu05_viajes.py::test_HU05_CA1_el_chofer_inicia_su_viaje` | `viajes.servicios.iniciar_viaje` | `frontend/src/paginas/Viajes.test.jsx` |
+| HU05-CA2 | Regla de negocio | RF-06 | `tests/test_hu05_viajes.py::test_HU05_CA2_rechaza_un_segundo_viaje_en_curso` | `viajes.reglas.verificar_sin_viaje_en_curso` | — |
+| HU05-CA3 | Funcional | RF-06 | `tests/test_hu05_viajes.py::test_HU05_CA3_el_chofer_termina_su_viaje` | `viajes.servicios.terminar_viaje`, `frontend/src/paginas/Viajes.jsx` | — |
+| HU05-CA4 | Regla de negocio | RF-03, RF-06 | `tests/test_hu05_viajes.py::test_HU05_CA4_rechaza_iniciar_un_viaje_ajeno` | `viajes.reglas.verificar_es_su_viaje` | — |
+| HU06-CA1 | Funcional | RF-07 | `tests/test_hu06_bus_en_vivo.py::test_HU06_CA1_la_posicion_del_bus_llega_a_quienes_miran_la_ruta` | `viajes.servicios.registrar_posicion`, `viajes.consumers.ViajeConsumer`, `frontend/src/paginas/Rutas.jsx` | `frontend/src/paginas/Rutas.test.jsx` |
+| HU06-CA2 | Manejo de errores | RF-07 | `tests/test_hu06_bus_en_vivo.py::test_HU06_CA2_rechaza_posiciones_de_un_viaje_que_no_esta_en_curso` | `viajes.reglas.verificar_en_curso` | — |
+| HU06-CA3 | Regla de negocio | RF-11 | `tests/test_hu06_bus_en_vivo.py::test_HU06_CA3_pasar_a_menos_de_50_m_registra_un_paso` | `viajes.servicios.registrar_posicion`, `rutas.servicios.registrar_paso` | — |
+| HU06-CA4 | Regla de negocio | RF-11 | `tests/test_hu06_bus_en_vivo.py::test_HU06_CA4_pasar_a_80_m_no_cuenta_como_llegada` | `rutas.reglas.parada_mas_cercana` | — |
+| HU06-CA5 | Manejo de errores | RF-07 | `tests/test_hu06_bus_en_vivo.py::test_HU06_CA5_sin_senal_se_ve_la_ultima_posicion_con_su_hora` | `viajes.serializadores.viaje_a_dict`, `frontend/src/paginas/Rutas.jsx` | — |
+| HU07-CA1 | Funcional | RF-09 | `tests/test_hu07_voy_a_subir.py::test_HU07_CA1_avisa_que_va_a_subir` | `viajes.servicios.avisar_que_va_a_subir`, `viajes.consumers.ChoferDelViajeConsumer` | `frontend/src/componentes/VoyASubir.test.jsx` |
+| HU07-CA2 | Regla de negocio | RF-09 | `tests/test_hu07_voy_a_subir.py::test_HU07_CA2_rechaza_un_segundo_aviso_en_el_mismo_viaje` | `viajes.reglas.verificar_sin_aviso_activo` | `frontend/src/componentes/VoyASubir.test.jsx` |
+| HU07-CA3 | Regla de negocio | RF-09 | `tests/test_hu07_voy_a_subir.py::test_HU07_CA3_si_el_bus_pasa_y_no_subio_queda_no_se_presento` | `viajes.servicios.cerrar_no_presentados` | — |
+| HU07-CA4 | Funcional | RF-09 | `tests/test_hu07_voy_a_subir.py::test_HU07_CA4_puede_cancelar_antes_de_que_pase_el_bus` | `viajes.servicios.cancelar_aviso` | — |
+| HU07-CA5 | No funcional | RF-08 | `tests/test_hu07_voy_a_subir.py::test_HU07_CA5_el_chofer_ve_la_ubicacion_compartida` | `viajes.servicios.compartir_ubicacion`, `viajes.reglas.verificar_puede_ver_avisos`, `frontend/src/componentes/AvisosDelViaje.jsx` | — |
+| HU07-CA6 | No funcional | RF-08 | `tests/test_hu07_voy_a_subir.py::test_HU07_CA6_deja_de_compartir_al_subir` | `viajes.servicios.marcar_a_bordo`, `viajes.servicios.dejar_de_compartir` | — |
+| HU07-CA7 | Regla de negocio | RF-03, RF-09 | `tests/test_hu07_voy_a_subir.py::test_HU07_CA7_un_administrador_tambien_puede_avisar` | `viajes.reglas.verificar_puede_avisar` | — |
+| HU08-CA1 | Funcional | RF-10 | `tests/test_hu08_paradas_propuestas.py::test_HU08_CA1_propone_una_parada_sobre_la_ruta` | `rutas.servicios.proponer_parada`, `frontend/src/paginas/Rutas.jsx` | `frontend/src/paginas/Rutas.test.jsx` |
+| HU08-CA2 | Regla de negocio | RF-10 | `tests/test_hu08_paradas_propuestas.py::test_HU08_CA2_rechaza_una_parada_lejos_del_recorrido` | `rutas.reglas.verificar_cerca_del_recorrido`, `comun.geo.distancia_a_recorrido` | — |
+| HU08-CA3 | Regla de negocio | RF-10 | `tests/test_hu08_paradas_propuestas.py::test_HU08_CA3_una_parada_sin_nadie_no_esta_activa` | `viajes.serializadores.viaje_a_dict` (`paradas_activas`) | — |
+| HU08-CA4 | Funcional | RF-10 | `tests/test_hu08_paradas_propuestas.py::test_HU08_CA4_el_administrador_aprueba_una_parada_propuesta` | `rutas.servicios.aprobar_parada`, `rutas.reglas.verificar_puede_aprobar_parada`, `rutas.servicios.paradas_visibles` | `frontend/src/paginas/Rutas.test.jsx` |
+| HU09-CA1 | Funcional | RF-13 | `tests/test_hu09_aviso_bus_cerca.py::test_HU09_CA1_avisa_cuando_el_bus_esta_a_500_m_o_menos` | `viajes.servicios.registrar_posicion`, `viajes.reglas.esta_cerca_de_parada`, `frontend/src/componentes/VoyASubir.jsx` | — |
+| HU09-CA2 | Regla de negocio | RF-13 | `tests/test_hu09_aviso_bus_cerca.py::test_HU09_CA2_no_avisa_a_mas_de_500_m` | `viajes.reglas.esta_cerca_de_parada` | — |
+| HU09-CA3 | Regla de negocio | RF-13 | `tests/test_hu09_aviso_bus_cerca.py::test_HU09_CA3_avisa_una_sola_vez_por_viaje` | `viajes.models.AvisoDeSubida.aviso_cercania_enviado` | — |
+| HU09-CA4 | Funcional | RF-12 | `tests/test_hu09_aviso_bus_cerca.py::test_HU09_CA4_sugiere_seguir_si_nadie_espera` | `viajes.reglas.va_atrasado`, `frontend/src/componentes/AvisosDelViaje.jsx` | — |
+| HU09-CA5 | Regla de negocio | RF-12 | `tests/test_hu09_aviso_bus_cerca.py::test_HU09_CA5_no_sugiere_seguir_si_alguien_viene` | `viajes.servicios.registrar_posicion` | — |
+| HU10-CA1 | Funcional | RF-14 | `tests/test_hu10_quien_subio.py::test_HU10_CA1_el_estudiante_registra_que_subio` | `viajes.servicios.marcar_a_bordo`, `viajes.reglas.verificar_puede_marcar_abordaje` | `frontend/src/componentes/VoyASubir.test.jsx` |
+| HU10-CA2 | Funcional | RF-14 | `tests/test_hu10_quien_subio.py::test_HU10_CA2_el_chofer_registra_que_subio` | `viajes.servicios.marcar_a_bordo`, `frontend/src/componentes/AvisosDelViaje.jsx` | `frontend/src/componentes/VoyASubir.test.jsx` |
+| HU10-CA3 | Manejo de errores | RF-14 | `tests/test_hu10_quien_subio.py::test_HU10_CA3_rechaza_subir_a_un_viaje_terminado` | `viajes.reglas.verificar_viaje_abierto` | — |
+| HU10-CA4 | Funcional | RF-14 | `tests/test_hu10_quien_subio.py::test_HU10_CA4_el_chofer_marca_no_se_presento` | `viajes.servicios.marcar_no_se_presento`, `viajes.reglas.verificar_puede_marcar_no_se_presento` | `frontend/src/componentes/VoyASubir.test.jsx` |
+| HU10-CA5 | Regla de negocio | RF-14 | `tests/test_hu10_quien_subio.py::test_HU10_CA5_queda_a_bordo_si_avanza_con_el_bus` | `viajes.reglas.cumple_abordaje_automatico`, `viajes.servicios.compartir_ubicacion` | — |
+| HU14-CA1 | Funcional | RF-19 | `tests/test_hu14_chat_directo.py::test_HU14_CA1_el_confirmado_le_escribe_al_chofer` | `mensajes.servicios.enviar_mensaje_directo`, `mensajes.consumers.ChatDirectoConsumer` | `frontend/src/componentes/ChatDirecto.test.jsx` |
+| HU14-CA2 | Regla de negocio | RF-19 | `tests/test_hu14_chat_directo.py::test_HU14_CA2_rechaza_escribir_sin_estar_en_el_viaje` | `mensajes.reglas.verificar_confirmado` | `frontend/src/componentes/ChatDirecto.test.jsx` |
+| HU14-CA3 | No funcional | RF-19 | `tests/test_hu14_chat_directo.py::test_HU14_CA3_el_chofer_responde_con_una_respuesta_rapida` | `mensajes.reglas.verificar_respuesta_rapida`, `mensajes.servicios.enviar_mensaje_directo` | `frontend/src/componentes/ChatDirecto.test.jsx` |
+| HU15-CA1 | Funcional | RF-20 | `tests/test_hu15_chat_de_ruta.py::test_HU15_CA1_el_miembro_escribe_en_el_chat_de_su_ruta` | `mensajes.servicios.elegir_ruta`, `mensajes.servicios.enviar_mensaje_de_ruta`, `mensajes.consumers.ChatDeRutaConsumer` | `frontend/src/componentes/ChatDeRuta.test.jsx` |
+| HU15-CA2 | Regla de negocio | RF-20 | `tests/test_hu15_chat_de_ruta.py::test_HU15_CA2_rechaza_escribir_en_una_ruta_ajena` | `mensajes.reglas.verificar_es_miembro_de_la_ruta` | `frontend/src/componentes/ChatDeRuta.test.jsx` |
+| HU18-CA1 | Funcional | RF-23, RF-11 | `tests/test_hu18_modo_registro.py::test_HU18_CA1_el_primer_registro_crea_las_paradas_y_sus_horas` | `rutas.servicios.terminar_registro`, `rutas.reglas.hora_aproximada` | — |
+| HU18-CA2 | Regla de negocio | RF-23, RF-11 | `tests/test_hu18_modo_registro.py::test_HU18_CA2_un_segundo_registro_ajusta_la_hora_sin_duplicar_la_parada` | `rutas.reglas.parada_mas_cercana`, `rutas.reglas.salida_programada`, `rutas.servicios.minutos_aprendidos` | — |
+| HU18-CA3 | Regla de negocio | RF-23 | `tests/test_hu18_modo_registro.py::test_HU18_CA3_un_estudiante_no_puede_usar_el_modo_registro` | `rutas.reglas.verificar_puede_registrar` | — |
+| HU18-CA4 | Manejo de errores | RF-23 | `tests/test_hu18_modo_registro.py::test_HU18_CA4_rechaza_una_marca_a_menos_de_50_m_de_otra` | `rutas.reglas.verificar_lejos_de_las_otras_marcas` | — |
+| HU18-CA5 | No funcional | RF-23 | `tests/test_hu18_modo_registro.py::test_HU18_CA5_una_marca_reenviada_se_guarda_una_sola_vez` | `rutas.servicios.marcar_parada` | `frontend/src/registro/cola.test.js` |
 
 ## 2. Pruebas de soporte
 
@@ -65,6 +81,7 @@ No son criterios: prueban herramientas que usan las historias.
 | `tests/test_soporte.py::test_el_registro_real_de_la_ruta_sur_da_las_horas_observadas` | Con el respaldo real de la Ruta Sur (REG-01), la app muestra las horas que se vieron en el bus (C-23) |
 | `tests/test_soporte.py::test_la_distancia_de_llegada_se_calibra_sin_cambiar_el_codigo` | La distancia de llegada empieza en 50 m y se calibra con `UPBUS_RADIO_DE_LLEGADA_M`, también para las marcas del modo registro (C-34) |
 | `tests/test_soporte.py::test_el_websocket_del_viaje_confirma_la_conexion` | El canal `ws/viajes/<id>/` conecta (base de HU-06) |
+| `tests/test_hu09_aviso_bus_cerca.py::test_no_sugiere_seguir_si_el_bus_va_a_tiempo` | La sugerencia de seguir solo sale cuando el bus pasó la hora aproximada de la parada (RF-12, C-40) |
 | `tests/test_hu14_chat_directo.py::test_el_websocket_directo_solo_acepta_a_los_participantes` | El canal directo acepta al estudiante confirmado y rechaza a otra persona |
 | `tests/test_hu14_chat_directo.py::test_el_mensaje_del_estudiante_avisa_al_chofer_aunque_el_chat_este_cerrado` | El canal privado del viaje avisa al chofer de un mensaje directo aunque no tenga abierta esa conversación |
 | `tests/test_hu14_chat_directo.py::test_el_get_rechaza_un_estudiante_que_no_es_un_id` | La consulta del historial valida `estudiante` antes de buscarlo y responde 400 con su causa |
@@ -82,17 +99,39 @@ No son criterios: prueban herramientas que usan las historias.
 | `tests/test_despliegue.py::test_T22_produccion_registra_errores_y_desarrollo_usa_finders` | Los errores de Django llegan a la consola de Render y WhiteNoise usa los buscadores locales solo en desarrollo |
 | `frontend/src/paginas/Demo.test.jsx` (2 pruebas) | El panel de demo manda el escenario, la ruta, la parada y la velocidad elegidos, y muestra la causa de un rechazo |
 | `frontend/src/componentes/AvisosDelViaje.test.jsx` | «Van a subir» marca los mensajes directos nuevos y limpia la marca al abrir la conversación |
+| `frontend/src/paginas/Rutas.test.jsx` (4 pruebas de soporte) | Vuelve a buscar el viaje en curso cada 30 s. La cámara del mapa muestra la ruta entera al llegar y con «Toda la ruta», va a la parada tocada en la lista o en el mapa, y sigue al bus hasta que se arrastra el mapa; tocar el bus lo vuelve a seguir |
+| `frontend/src/componentes/recorrido.test.js` (3 pruebas) | Mide distancias como el servidor y une con un tramo punteado la primera parada que queda lejos de lo grabado (REG-01 empieza en Parque Urbano, no en Makro Parque) |
+
+### Pruebas de punta a punta (T21)
+
+Corren la app real en Chromium, con varias cuentas a la vez: el servidor con sus WebSockets, una base nueva sembrada por `e2e/semilla.py` y la interfaz construida. No son criterios: comprueban que las historias ya hechas funcionan juntas, del navegador a la base, y que una a otra no se rompen (C-38). Se corren con `pytest e2e` ([guía de desarrollo](guia-desarrollo.md), sección 2) y en cada Pull Request.
+
+| Prueba | Qué recorre | Historias |
+|---|---|---|
+| `e2e/test_cuentas.py::test_una_persona_del_padron_se_registra_y_entra` | Los ocho pasos de la [sesión 12, sección 7](sesion-12-arquitectura.md): Ismael se registra, sale, entra con su código y con su correo; se rechazan la contraseña incorrecta, a Lucía (inactiva) y un segundo registro | HU-01, HU-02 |
+| `e2e/test_viaje.py::test_el_estudiante_ve_el_bus_en_vivo` | Marco inicia su viaje y comparte el GPS; Ana ve el bus en vivo y el viaje en curso | HU-05, HU-06 |
+| `e2e/test_viaje.py::test_el_chofer_ve_en_vivo_quien_va_a_subir` | Ana avisa «Voy a subir» en Petrol y a Marco le llega la alerta sin recargar; Ana cancela y sale de su lista | HU-07 |
+| `e2e/test_chats.py::test_el_chat_directo_llega_en_vivo_en_los_dos_sentidos` | Valeria, confirmada, le escribe a Marco; él lo ve con su nombre y contesta con «Ya llego», que le llega en vivo | HU-14 |
+| `e2e/test_chats.py::test_el_chat_de_la_ruta_llega_a_sus_miembros` | Rosa elige la Ruta Norte y escribe; Ana la elige, ve el historial y su respuesta le llega a Rosa en vivo | HU-15 |
+| `e2e/test_demo.py::test_el_panel_demo_mueve_un_bus_simulado` | Hugo corre «Recorrido» en la Ruta Sur, que carga su recorrido grabado (C-37); Ana ve el bus simulado y Hugo lo detiene | T23 |
+| `e2e/test_pantallas.py::test_se_ve_bien_en_celular_y_computadora` (16 pruebas) | Ocho pantallas en el celular y en la computadora, cada una con su rol: no se desplazan hacia el costado y no tienen errores de JavaScript; las capturas quedan en `e2e/capturas/` | Definition of Done |
 
 ## 3. Criterios por hacer
 
-Los 36 criterios restantes (HU07-CA6, que se escribe con T16; HU-08 a HU-13; HU-16 y HU-17) están en la [sesión 7](sesion-07-modelos.md), cada uno con el nombre de su test, y en el issue de su tarea. Cuando se terminan, sus filas pasan a la sección 1.
+Los 21 criterios restantes (HU-11 a HU-13, HU-16 y HU-17) están en la [sesión 7](sesion-07-modelos.md), cada uno con el nombre de su test, y en el issue de su tarea. Cuando se terminan, sus filas pasan a la sección 1.
 
 ## 4. Participación y asistencia utilizada
 
 - **Hugo Zuñiga:** dejó la base con estos tests.
+- **Andrés Laura Vargas:** implementó HU-08 (T15) con sus cuatro tests.
+- **Andrés Laura Vargas:** implementó HU-09, HU-10 y HU07-CA6 (T16) con sus once tests.
+- **Hugo Zuñiga (27/11/2026, mediodía):** agregó el tipo de cada criterio (C-41), con asistencia de Claude (Anthropic).
+- **Hugo Zuñiga (27/11/2026):** agregó la trazabilidad de T16 y la prueba de soporte de la sugerencia al revisarla, y las pruebas de soporte de la cámara del mapa y de los tramos sin grabar, con asistencia de Claude (Anthropic).
+- **Hugo Zuñiga (26/11/2026):** agregó la trazabilidad de HU-08 al revisar T15, con asistencia de Claude (Anthropic).
 - **Sebastian Cruz:** agregó la trazabilidad de HU-05 y HU-06 al implementar T11.
 - **Sebastian Cruz:** agregó las pruebas de soporte del despliegue T22.
 - **Sebastian Cruz:** agregó la trazabilidad, las pruebas de privacidad y las correcciones de revisión de los canales de HU-14 y HU-15 al implementar T19.
 - **Hugo Zuñiga (26/11/2026):** agregó las pruebas de soporte del simulador (T23).
+- **Hugo Zuñiga (26/11/2026):** agregó las pruebas de punta a punta (T21), con asistencia de Claude (Anthropic).
 - **Hugo Zuñiga (25/11/2026):** agregó la trazabilidad de HU-07 al implementar T14, con asistencia de Claude (Anthropic).
 - **Asistencia de IA:** se usó Claude (Anthropic) para escribir los tests de la base y esta tabla; Sebastian usó OpenAI Codex para implementar y documentar HU-05, HU-06, HU-14, HU-15 y T22 siguiendo la skill del repositorio.

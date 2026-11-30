@@ -52,6 +52,7 @@ Abre <http://localhost:5173>. Vite le pasa a Django (puerto 8000) todo lo que em
 | `pytest tests/test_hu18_modo_registro.py -k CA2` | Corre una sola prueba |
 | `cd frontend` y `npm test` | Corre las pruebas de la interfaz (Vitest) |
 | `cd frontend` y `npm run build` | Comprueba que la interfaz compila, como en la integración continua |
+| `pytest e2e` | Corre las pruebas de punta a punta en el navegador (T21): levanta el servidor sobre una base nueva y prueba con varias cuentas a la vez. Antes, una sola vez: `pip install -r requirements-e2e.txt` y `python -m playwright install chromium`; y `npm run build` en `frontend/` cada vez que cambie la interfaz. Las capturas quedan en `e2e/capturas/` |
 | `python manage.py makemigrations <app>` | Crea la migración después de cambiar un modelo |
 | `python manage.py cargar_rutas` | Carga o actualiza las 5 rutas y sus horarios desde `rutas/datos/rutas.json`; se puede correr varias veces |
 | `python manage.py importar_padron <archivo> --administradores a,b,c` | Arma `padron/padron.local.json` desde la lista de la clase (.xlsx o .csv) |
@@ -66,11 +67,12 @@ Para cambiar algo de la configuración (otra base, otro padrón, otro dominio o 
 config/        configuración de Django, URLs y ASGI (HTTP y WebSocket)
 comun/         lo compartido: Rechazo, hora de La Paz, distancias, respuestas JSON
 cuentas/       usuario, padrón, registro, sesión y gestión de usuarios (HU-01 a HU-03)
-rutas/         rutas, horarios, paradas, horas aproximadas y modo registro (HU-04, HU-18)
-viajes/        viajes, bus en vivo, «Voy a subir», abordajes y créditos (por hacer)
-mensajes/      chat directo y chat de la ruta (por hacer)
+rutas/         rutas, horarios, paradas, horas aproximadas, paradas propuestas y modo registro (HU-04, HU-08, HU-18)
+viajes/        viajes, bus en vivo, «Voy a subir», bus cerca, quién subió y simulador (HU-05 a HU-07, HU-09, HU-10); créditos por hacer
+mensajes/      chat directo y chat de la ruta (HU-14, HU-15)
 padron/        padrón de ejemplo; aquí va también padron.local.json, que no se sube
 tests/         un test por criterio de aceptación (pytest)
+e2e/           pruebas de punta a punta en el navegador, con varias cuentas a la vez (T21)
 frontend/      React con Tailwind; sus pruebas van junto a cada archivo (*.test.jsx)
 docs/          documentación por sesión y guías
 ```
@@ -97,7 +99,7 @@ Ejemplos completos para copiar el molde: `cuentas/` (HU-03, gestión de usuarios
    git pull
    git checkout -b hu-05-viajes
    ```
-2. **Copia los criterios.** En la [sesión 7](sesion-07-modelos.md) están los criterios de tu historia con el nombre de cada test. Crea `tests/test_hu05_<tema>.py` con esos nombres.
+2. **Copia los criterios.** En la [sesión 7](sesion-07-modelos.md) está tu historia (Como … quiero … para …) con sus criterios: cada uno con su tipo, su escenario de prueba (Dado / Cuando / Entonces) y el nombre de su test. Si hace falta un criterio nuevo, se escribe igual: una condición clara y medible, con su tipo, y se revisa con el Product Owner. Crea `tests/test_hu05_<tema>.py` con esos nombres.
 3. **Escribe el primer test y míralo fallar.** Usa los datos y fixtures de `tests/conftest.py`: `hugo`, `sebastian`, `ismael`, `marco`, `cliente`, `cliente_de(persona)`, `ruta_norte`, `horario_0640`, `hora(dia, horas, minutos)` y los puntos `LA_FONTANA`, `SEVILLA`, `PETROL`, `CAMPOS` y `CAMPUS_UPB`.
 4. **Modelo:** agrega lo que necesitas en `models.py` y crea la migración con `python manage.py makemigrations <app>`. El diseño propuesto está en la [sesión 13–14](sesion-13-14-diseno.md), sección 3.
 5. **Reglas:** una función por cosa que se decide, con el mensaje exacto del documento, por ejemplo `verificar_es_su_viaje` → `«este viaje no es tuyo»`.
@@ -144,4 +146,4 @@ Por ejemplo, para T15 (HU-08): Ismael propone una parada tocando el recorrido, H
 ## 7. Participación y asistencia utilizada
 
 - **Hugo Zuñiga:** dejó la base del código y pidió esta guía para que el equipo pueda tomar las tareas.
-- **Asistencia de IA:** se usó Claude (Anthropic) para escribir la base y esta guía; el 26/11/2026, para agregar cómo probar con varias cuentas.
+- **Asistencia de IA:** se usó Claude (Anthropic) para escribir la base y esta guía; el 26/11/2026, para agregar cómo probar con varias cuentas y cómo correr las pruebas de punta a punta (T21).
