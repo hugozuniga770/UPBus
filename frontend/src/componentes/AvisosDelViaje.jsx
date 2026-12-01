@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { api } from "../api/cliente.js";
 import Aviso from "./Aviso.jsx";
@@ -21,6 +21,17 @@ export default function AvisosDelViaje({ viajeId }) {
   const [sugerenciaSeguir, setSugerenciaSeguir] = useState("");
   const [ocupadoId, setOcupadoId] = useState(null);
   const [error, setError] = useState("");
+  const [nuevosPorEstudiante, setNuevosPorEstudiante] = useState({});
+  const chatsAbiertos = useRef(new Set());
+
+  function cambiarEstadoDelChat(estudianteId, abierto) {
+    if (abierto) {
+      chatsAbiertos.current.add(estudianteId);
+      setNuevosPorEstudiante((actuales) => ({ ...actuales, [estudianteId]: 0 }));
+    } else {
+      chatsAbiertos.current.delete(estudianteId);
+    }
+  }
 
   const consultar = useCallback(() => {
     api.avisosDelViaje(viajeId)
@@ -40,6 +51,15 @@ export default function AvisosDelViaje({ viajeId }) {
         const evento = JSON.parse(data);
         if (evento.tipo === "aviso" || evento.tipo === "aviso_actualizado") setUltimaAlerta(evento.mensaje);
         if (evento.tipo === "sugerencia_saltar") setSugerenciaSeguir(evento.mensaje);
+        if (evento.tipo === "mensaje_directo_nuevo") {
+          const estudianteId = evento.estudiante;
+          if (estudianteId && !chatsAbiertos.current.has(estudianteId)) {
+            setNuevosPorEstudiante((actuales) => ({
+              ...actuales,
+              [estudianteId]: (actuales[estudianteId] ?? 0) + 1,
+            }));
+          }
+        }
         if (["aviso", "aviso_cerrado", "aviso_actualizado", "ubicacion"].includes(evento.tipo)) {
           consultar();
         }
@@ -132,7 +152,13 @@ export default function AvisosDelViaje({ viajeId }) {
                   No se presentó
                 </Boton>
               </div>
-              <ChatDirecto viajeId={viajeId} estudiante={aviso.estudiante} esChofer />
+              <ChatDirecto
+                viajeId={viajeId}
+                estudiante={aviso.estudiante}
+                esChofer
+                nuevos={nuevosPorEstudiante[aviso.estudiante.id] ?? 0}
+                alCambiarAbierto={(abierto) => cambiarEstadoDelChat(aviso.estudiante.id, abierto)}
+              />
             </li>
           ))}
         </ul>

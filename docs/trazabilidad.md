@@ -1,7 +1,7 @@
 # Trazabilidad: requisito → criterio → test → código
 
 - Proyecto: UPBus — Buses UPB en tiempo real (UPB Santa Cruz)
-- Fecha: 18/11/2026 · Actualizado: 27/11/2026 (mediodía: columna «Tipo» de cada criterio, C-41; antes, T16 y las pruebas de soporte de la cámara del mapa). El 25/11/2026: C-23, C-25; 75 criterios desde C-29 y C-30 · Tarea T21 (empezada con la base) · Issue: [#16](https://github.com/hugozuniga770/UPBus/issues/16)
+- Fecha: 18/11/2026 · Actualizado: 30/11/2026 (pruebas de soporte de la corrección de T19, #37). El 27/11/2026: columna «Tipo» de cada criterio (C-41, mediodía); antes, T16 y las pruebas de soporte de la cámara del mapa. El 25/11/2026: C-23, C-25; 75 criterios desde C-29 y C-30 · Tarea T21 (empezada con la base) · Issue: [#16](https://github.com/hugozuniga770/UPBus/issues/16)
 - Criterios completos: [Sesión 7](sesion-07-modelos.md) · Requisitos: [Sesión 6](sesion-06-requisitos.md)
 
 ## 0. Cómo se mantiene
@@ -83,6 +83,8 @@ No son criterios: prueban herramientas que usan las historias.
 | `tests/test_soporte.py::test_el_websocket_del_viaje_confirma_la_conexion` | El canal `ws/viajes/<id>/` conecta (base de HU-06) |
 | `tests/test_hu09_aviso_bus_cerca.py::test_no_sugiere_seguir_si_el_bus_va_a_tiempo` | La sugerencia de seguir solo sale cuando el bus pasó la hora aproximada de la parada (RF-12, C-40) |
 | `tests/test_hu14_chat_directo.py::test_el_websocket_directo_solo_acepta_a_los_participantes` | El canal directo acepta al estudiante confirmado y rechaza a otra persona |
+| `tests/test_hu14_chat_directo.py::test_el_mensaje_del_estudiante_avisa_al_chofer_aunque_el_chat_este_cerrado` | El canal privado del viaje avisa al chofer de un mensaje directo aunque no tenga abierta esa conversación |
+| `tests/test_hu14_chat_directo.py::test_el_get_rechaza_un_estudiante_que_no_es_un_id` | La consulta del historial valida `estudiante` antes de buscarlo y responde 400 con su causa |
 | `tests/test_hu15_chat_de_ruta.py::test_el_websocket_de_ruta_solo_acepta_a_sus_miembros` | El canal de ruta acepta a sus miembros y rechaza a quien eligió otra ruta |
 | `tests/test_hu07_voy_a_subir.py::test_al_terminar_el_viaje_nadie_sigue_esperando_ni_compartiendo` | Completa HU05-CA3: al terminar el viaje, los avisos confirmados quedan «no se presentó» y se borran las ubicaciones |
 | `tests/test_soporte.py::test_el_administrador_puede_programar_viajes_desde_el_panel` | El panel de Django permite listar y filtrar los viajes que programa el administrador |
@@ -96,6 +98,7 @@ No son criterios: prueban herramientas que usan las historias.
 | `tests/test_despliegue.py::test_T22_render_no_incluye_secretos_y_arranca_con_asgi` | El plan gratuito no contiene secretos y el contenedor arranca la aplicación ASGI con Daphne |
 | `tests/test_despliegue.py::test_T22_produccion_registra_errores_y_desarrollo_usa_finders` | Los errores de Django llegan a la consola de Render y WhiteNoise usa los buscadores locales solo en desarrollo |
 | `frontend/src/paginas/Demo.test.jsx` (2 pruebas) | El panel de demo manda el escenario, la ruta, la parada y la velocidad elegidos, y muestra la causa de un rechazo |
+| `frontend/src/componentes/AvisosDelViaje.test.jsx` | «Van a subir» marca los mensajes directos nuevos y limpia la marca al abrir la conversación |
 | `frontend/src/paginas/Rutas.test.jsx` (4 pruebas de soporte) | Vuelve a buscar el viaje en curso cada 30 s. La cámara del mapa muestra la ruta entera al llegar y con «Toda la ruta», va a la parada tocada en la lista o en el mapa, y sigue al bus hasta que se arrastra el mapa; tocar el bus lo vuelve a seguir |
 | `frontend/src/componentes/recorrido.test.js` (3 pruebas) | Mide distancias como el servidor y une con un tramo punteado la primera parada que queda lejos de lo grabado (REG-01 empieza en Parque Urbano, no en Makro Parque) |
 
@@ -127,7 +130,7 @@ Los 21 criterios restantes (HU-11 a HU-13, HU-16 y HU-17) están en la [sesión 
 - **Hugo Zuñiga (26/11/2026):** agregó la trazabilidad de HU-08 al revisar T15, con asistencia de Claude (Anthropic).
 - **Sebastian Cruz:** agregó la trazabilidad de HU-05 y HU-06 al implementar T11.
 - **Sebastian Cruz:** agregó las pruebas de soporte del despliegue T22.
-- **Sebastian Cruz:** agregó la trazabilidad y las pruebas de privacidad de los canales de HU-14 y HU-15 al implementar T19.
+- **Sebastian Cruz:** agregó la trazabilidad, las pruebas de privacidad y las correcciones de revisión de los canales de HU-14 y HU-15 al implementar T19.
 - **Hugo Zuñiga (26/11/2026):** agregó las pruebas de soporte del simulador (T23).
 - **Hugo Zuñiga (26/11/2026):** agregó las pruebas de punta a punta (T21), con asistencia de Claude (Anthropic).
 - **Hugo Zuñiga (25/11/2026):** agregó la trazabilidad de HU-07 al implementar T14, con asistencia de Claude (Anthropic).
