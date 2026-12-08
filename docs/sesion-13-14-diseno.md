@@ -2,8 +2,8 @@
 
 - Proyecto: UPBus — Buses UPB en tiempo real (UPB Santa Cruz)
 - Integrantes: Hugo Zuñiga (Product Owner), Andrés Laura Vargas (Scrum Master) y Sebastian Cruz
-- Fecha: 18/11/2026 · Actualizado: 30/11/2026 (corrección de T19, #37: el chofer recibe por su canal privado el aviso de mensaje directo nuevo y la consulta del historial valida el estudiante). El 27/11/2026: T16 (campos de `AvisoDeSubida`, reglas, rutas y canales de HU-09 y HU-10) y la cámara del mapa en `/rutas`. El 26/11/2026: `AvisoDeSubida` de T14, `Viaje.simulado` de T23 y, en la sección 3, C-28 a C-32; antes, C-23 y C-25 · Sprint 1 · Tarea T03 · Issue: [#3](https://github.com/hugozuniga770/UPBus/issues/3)
-- Estado: la sección 2 y las secciones 4 a 6 describen el **código ya construido**. En la sección 3, `Viaje`, `PosicionDeViaje` y `AvisoDeSubida` (con los campos de T16) ya están implementados; los demás modelos son **[PROPUESTA]** para las historias que faltan: créditos, cambios de ruta y aviso de mínimo.
+- Fecha: 18/11/2026 · Actualizado: 08/12/2026 (HU-11 y HU-13: la app `creditos` con `Recarga` y `Movimiento`, su API y la pantalla `/creditos`, C-42). El 30/11/2026: corrección de T19 (#37): el chofer recibe por su canal privado el aviso de mensaje directo nuevo y la consulta del historial valida el estudiante. El 27/11/2026: T16 (campos de `AvisoDeSubida`, reglas, rutas y canales de HU-09 y HU-10) y la cámara del mapa en `/rutas`. El 26/11/2026: `AvisoDeSubida` de T14, `Viaje.simulado` de T23 y, en la sección 3, C-28 a C-32; antes, C-23 y C-25 · Sprint 1 · Tarea T03 · Issue: [#3](https://github.com/hugozuniga770/UPBus/issues/3)
+- Estado: la sección 2 y las secciones 4 a 6 describen el **código ya construido**. En la sección 3, `Viaje`, `PosicionDeViaje`, `AvisoDeSubida` (con los campos de T16), `Recarga` y `Movimiento` (HU-11 y HU-13) ya están implementados; los demás modelos son **[PROPUESTA]** para las historias que faltan: el pago del viaje (HU-12), cambios de ruta y aviso de mínimo.
 - Requisitos: [Sesión 6](sesion-06-requisitos.md) · Historias: [Sesión 7](sesion-07-modelos.md) · Secuencias: [diagramas-secuencia.md](diagramas-secuencia.md) · Trazabilidad: [trazabilidad.md](trazabilidad.md)
 
 ## 0. Cómo leer este documento
@@ -162,20 +162,25 @@ erDiagram
         datetime pagado_en
     }
     RECARGA {
+        string id_cliente UK "un reenvío no crea otra"
         int estudiante_id
         int monto "múltiplo de 5, mínimo 5"
         string estado "pendiente, aprobada o rechazada"
-        int aprobada_por_id
+        datetime pedida_en
+        int revisada_por_id "el administrador que la aprobó o rechazó"
+        datetime revisada_en
     }
     MOVIMIENTO {
         int cuenta_id
         string tipo "recarga, pago, devolucion, retiro o ajuste"
-        int monto "con signo"
+        int monto "con signo, nunca 0"
         string motivo "solo en los ajustes"
-        int hecho_por_id "quién hizo el ajuste"
-        int viaje_id
-        string comprobante UK "ID del comprobante"
+        int hecho_por_id "quién aprobó, ajustó o retiró"
+        int recarga_id "la recarga aprobada"
+        string id_cliente UK "retiros y ajustes"
         datetime creado_en
+        int viaje_id "HU-12, propuesto"
+        string comprobante UK "HU-12, propuesto"
     }
     MENSAJE {
         int autor_id
@@ -198,8 +203,8 @@ erDiagram
 |---|---|---|---|
 | `Viaje` y `PosicionDeViaje` | viajes | HU-05, HU-06 | Implementados. `Viaje` guarda la última posición; `PosicionDeViaje.id_cliente` evita duplicar reenvíos. Un chofer tiene un solo viaje en curso. `Viaje.simulado` marca los viajes del simulador (T23), que no enseñan horas (C-28) |
 | `AvisoDeSubida` | viajes | HU-07, HU-09, HU-10 | Implementado. Un aviso activo por estudiante y viaje (HU07-CA2). Cuando el bus llega a otra parada, los confirmados en las que ya pasó quedan «no se presentó»; al terminar el viaje, todos los confirmados (P-33). La ubicación del estudiante va en el mismo aviso (`ubicacion_latitud`, `ubicacion_longitud`, `ubicacion_en`): solo la última, y se borra al cancelar, al cerrarse o al terminar el viaje; con T16, también al subir. Con esa ubicación, T16 detecta que subió: el bus a más de 100 m de su parada y dos ubicaciones seguidas a menos de 50 m del bus (P-33). El abordaje es su estado A bordo, lo marque el estudiante, el chofer o la app (C-30); quién lo marcó no se guarda, porque ningún criterio lo pide. Subir no cobra (C-31) |
-| `PagoDeViaje` | `creditos` (app nueva) o viajes | HU-12 | Uno por estudiante y viaje. Con créditos genera el cobro, el abono al chofer y el comprobante; en efectivo lo marca el chofer, sin movimiento. `id_cliente` único para que un reenvío no cobre dos veces (HU12-CA3) |
-| `Recarga` y `Movimiento` | `creditos` (app nueva) o viajes | HU-11 a HU-13 | El saldo es la suma de los movimientos; nunca se guarda aparte. Cada cobro, devolución, retiro o ajuste es un movimiento completo o ninguno (RC-03). El ajuste del administrador lleva su motivo y quién lo hizo, y no deja el saldo en negativo (C-29) |
+| `PagoDeViaje` | `creditos` | HU-12 | Uno por estudiante y viaje. Con créditos genera el cobro, el abono al chofer y el comprobante; en efectivo lo marca el chofer, sin movimiento. `id_cliente` único para que un reenvío no cobre dos veces (HU12-CA3) |
+| `Recarga` y `Movimiento` | `creditos` | HU-11 y HU-13 (HU-12 suma el pago y la devolución) | Implementados el 08/12/2026 (C-42). Una recarga queda Pendiente hasta que un administrador la aprueba, con su movimiento, o la rechaza. El saldo es la suma de los movimientos; nunca se guarda aparte. Cada cobro, devolución, retiro o ajuste es un movimiento completo o ninguno (RC-03), y quien resta créditos bloquea la cuenta mientras calcula el saldo. La recarga, el retiro y el ajuste llevan `id_cliente`: un reenvío no los repite. El ajuste del administrador lleva su motivo y quién lo hizo, y no deja el saldo en negativo (C-29) |
 | `Mensaje` y `MiembroDeRuta` | mensajes | HU-14, HU-15 | Implementados. Solo texto (P-10). Un mensaje directo pertenece a un viaje y a la conversación privada de un estudiante; uno de ruta pertenece a una ruta. `Mensaje.id_cliente` evita duplicar reenvíos y `MiembroDeRuta` guarda la ruta elegida por cada persona |
 | `CambioDeRuta` | rutas | HU-16 | Todo cambio del chofer queda pendiente hasta que un administrador lo aprueba; los del administrador se aplican directamente (C-32) |
 
@@ -212,6 +217,7 @@ erDiagram
 | `rutas` | `verificar_puede_registrar`, `verificar_horario_de_la_ruta`, `verificar_sin_registro_en_curso`, `verificar_es_su_registro`, `verificar_registro_en_curso`, `verificar_coordenadas`, `verificar_lejos_de_las_otras_marcas`, `verificar_hay_marcas`, `estado_de_una_parada_nueva`, `radio_de_llegada`, `llego_a_la_parada`, `parada_mas_cercana`, `minutos_entre`, `salida_programada`, `promedio_de_los_ultimos`, `hora_aproximada`, `llegada_limite`; de HU-08: `verificar_ruta_con_recorrido`, `verificar_cerca_del_recorrido`, `verificar_lejos_de_paradas_existentes`, `verificar_puede_aprobar_parada`, `verificar_parada_propuesta` | `listar_rutas`, `ver_ruta`, `paradas_visibles`, `horas_aproximadas`, `registrar_paso`, `reordenar_paradas`, `iniciar_registro`, `marcar_parada`, `agregar_puntos`, `terminar_registro`, `cancelar_registro`, `importar_registro`; de HU-08: `buscar_parada`, `proponer_parada`, `aprobar_parada`, `rechazar_parada` | `RutasVista`, `RutaVista`, `RegistrosVista`, `RegistroEnCursoVista`, `MarcasVista`, `PuntosVista`, `TerminarRegistroVista`, `CancelarRegistroVista`, `PropuestasParadaVista`, `AprobarParadaVista`, `RechazarParadaVista` |
 | `viajes` | `verificar_es_su_viaje`, `verificar_programado`, `verificar_sin_viaje_en_curso`, `verificar_en_curso`, `verificar_coordenadas`, `verificar_puede_avisar`, `verificar_viaje_abierto`, `verificar_parada_de_la_ruta`, `verificar_bus_no_paso`, `verificar_sin_aviso_activo`, `verificar_es_su_aviso`, `verificar_aviso_confirmado`, `verificar_puede_ver_avisos`; de T16: `esta_cerca_de_parada`, `va_atrasado`, `verificar_puede_marcar_abordaje`, `verificar_puede_marcar_no_se_presento`, `cumple_abordaje_automatico`; del simulador: `verificar_escenario`, `verificar_velocidad`, `verificar_recorrido`, `verificar_hay_paradas`, `verificar_sin_simulacion_en_curso` | `listar_viajes`, `buscar_viaje`, `iniciar_viaje`, `terminar_viaje`, `registrar_posicion`, `avisar_que_va_a_subir`, `cancelar_aviso`, `compartir_ubicacion`, `avisos_del_viaje`, `aviso_activo_de`, `dejar_de_compartir`, `cerrar_no_presentados`, `cerrar_avisos_del_viaje`, `marcar_a_bordo`, `marcar_no_se_presento`. En `simulador.py` (T23): `trayecto`, `correr`, `panel`, `iniciar_simulacion`, `detener_simulacion` | Vistas de viajes y posiciones; `ViajeConsumer` entrega posiciones al grupo `viaje_<id>`; `ChoferDelViajeConsumer`, canal privado del chofer; `SimulacionesVista` y `DetenerSimulacionVista`, panel de demo |
 | `mensajes` | `verificar_texto`, `verificar_confirmado`, `verificar_chofer_del_viaje`, `verificar_respuesta_rapida`, `verificar_mismo_reenvio`, `verificar_puede_elegir_ruta`, `verificar_es_miembro_de_la_ruta` | `enviar_mensaje_directo`, `mensajes_directos`, `elegir_ruta`, `membresia_de_ruta`, `enviar_mensaje_de_ruta`, `mensajes_de_ruta` | `MensajesDirectosVista` valida también la consulta; `MiembroDeRutaVista`, `MensajesDeRutaVista`; `ChatDirectoConsumer` y `ChatDeRutaConsumer` entregan cada mensaje en su canal privado. Un mensaje del estudiante avisa además por el canal privado del chofer |
+| `creditos` | `verificar_puede_recargar`, `verificar_monto_de_recarga`, `verificar_recarga_pendiente`, `verificar_motivo`, `verificar_monto_del_ajuste`, `verificar_saldo_suficiente`, `verificar_es_chofer`, `verificar_monto_del_retiro`, `verificar_mismo_reenvio`; usa `verificar_es_administrador` de `cuentas` | `saldo_de`, `resumen`, `pedir_recarga`, `recargas_pendientes`, `aprobar_recarga`, `rechazar_recarga`, `ajustar`, `retirar` | `CreditosVista`, `RecargasVista`, `AprobarRecargaVista`, `RechazarRecargaVista`, `AjustesVista`, `RetirosVista` |
 
 Comandos: `importar_padron` (cuentas), `cargar_rutas` e `importar_registro` (rutas), `simular` (viajes, T23).
 
@@ -241,6 +247,11 @@ Todas las rutas empiezan con `/api/` y responden JSON. Toda escritura lleva el t
 | `POST avisos/<id>/cancelar` · `POST avisos/<id>/ubicacion` | El estudiante del aviso | Cancela mientras el bus no pasó · comparte su ubicación | HU-07 |
 | `POST avisos/<id>/subio` | El estudiante del aviso, el chofer del viaje o un administrador | Queda A bordo y deja de compartir su ubicación; no cobra (C-31) | HU-10, HU07-CA6 |
 | `POST avisos/<id>/no-se-presento` | El chofer del viaje o un administrador | El aviso queda «no se presentó» | HU-10 |
+| `GET creditos` | Con sesión | Saldo, últimos movimientos y recargas de quien consulta | HU-11, HU-13 |
+| `POST recargas` · `GET recargas` | Estudiante o administrador · administrador | Pide una recarga, que queda Pendiente; `id_cliente` evita duplicados · lista las recargas pendientes | HU-11 |
+| `POST recargas/<id>/aprobar` · `POST recargas/<id>/rechazar` | Administrador | Aprueba una recarga pendiente, que suma sus créditos con un movimiento, o la rechaza | HU-11 |
+| `POST ajustes` | Administrador | Da (monto positivo) o quita (negativo) créditos a una cuenta, con un motivo; nunca deja el saldo en negativo; `id_cliente` evita duplicados | HU-11 (C-29) |
+| `POST retiros` | Chofer | Retira todo o parte de su saldo (simulado); nunca lo deja en negativo; `id_cliente` evita duplicados | HU-13 |
 | `GET` · `POST viajes/<id>/mensajes` | Estudiante confirmado · chofer asignado | Historial privado (la consulta valida el ID del estudiante) · envía texto o una respuesta rápida; `id_cliente` evita duplicados | HU-14 |
 | `GET` · `POST rutas/<id>/miembro` | Con sesión · estudiante o administrador | Consulta si puede entrar · elige la ruta | HU-15 |
 | `GET` · `POST rutas/<id>/mensajes` | Miembro, chofer de la ruta o administrador | Historial · envía un mensaje de texto; `id_cliente` evita duplicados | HU-15 |
@@ -263,10 +274,11 @@ Todas las rutas empiezan con `/api/` y responden JSON. Toda escritura lleva el t
 |---|---|---|---|
 | `/ingresar` | Iniciar sesión con código o correo | Cualquiera | HU-02 |
 | `/registrarse` | Crear la cuenta con el padrón | Persona del padrón | HU-01 |
-| `/` | Inicio con tarjetas según el rol; las que faltan dicen «Próximamente» con su historia | Con sesión | — |
+| `/` | Inicio con tarjetas según el rol; una función que falta puede aparecer como «Próximamente», con su historia | Con sesión | — |
 | `/rutas` | Mapa con la ruta entera al elegirla (el recorrido como en Google Maps y el tramo sin grabar, punteado), las paradas con su hora aproximada y el bus del viaje en curso. «Seguir al bus», o tocar el bus, hace que la cámara lo siga; tocar una parada, en el mapa o en la lista, la centra; «Toda la ruta» la vuelve a mostrar, y arrastrar el mapa deja de seguir al bus. «Voy a subir», «Tu bus está cerca» y «He subido»; chat directo con el chofer y chat de la ruta; proponer una parada tocando el recorrido y, el administrador, aprobarla o rechazarla | Con sesión | HU-04, HU-06 a HU-10, HU-14, HU-15 |
 | `/viajes` | Iniciar o terminar el viaje asignado, compartir el GPS del bus, ver quién va a subir, marcarlo «Subió» o «No se presentó», recibir «Nadie espera en …: puedes seguir» y la marca de mensaje nuevo, y responder con botones rápidos | Chofer | HU-05 a HU-07, HU-09, HU-10, HU-14 |
 | `/modo-registro` | Grabar paradas y horas con el GPS | Chofer o administrador | HU-18 |
+| `/creditos` | Saldo y movimientos. El estudiante pide recargas y ve si están pendientes; el chofer retira su saldo; el administrador aprueba o rechaza recargas y da o quita créditos con un motivo | Con sesión: cada rol ve lo suyo | HU-11, HU-13 |
 | `/usuarios` | Crear choferes y personas, y desactivar cuentas | Administrador | HU-03 |
 | `/demo` | Panel de demo: correr y detener escenarios del simulador | Administrador | T23 |
 
@@ -291,6 +303,9 @@ Piezas compartidas: `api/cliente.js` (todas las llamadas, el token CSRF y `Error
 | El aviso de mensaje directo nuevo reutiliza el canal privado del chofer y lleva solo el ID del estudiante | El chofer se entera con el chat cerrado sin abrir una conexión WebSocket por cada estudiante confirmado; el texto sigue solo en el canal directo de sus dos participantes |
 | El mapa mueve la cámara solo cuando se le pide: al elegir la ruta, con «Seguir al bus», al tocar una parada y con «Toda la ruta» | La persona mira otra parte sin que el mapa vuelva solo, y arrastrarlo deja de seguir al bus. Leaflet ignora cualquier movimiento pedido durante una animación de zoom, así que la cámara espera a que termine |
 | El tramo que el recorrido grabado no cubre va punteado | Muestra la ruta entera sin hacer pasar por calles un tramo que nadie grabó; el simulador va por ahí en línea recta (REG-01) |
+| Los créditos van en una app propia, `creditos` (C-42) | La recarga, el ajuste, el retiro y, con HU-12, el pago y la devolución tocan el mismo saldo; separados de `viajes`, cada historia de créditos cambia una sola app |
+| El saldo no se guarda: es la suma de los movimientos | No puede desfasarse de su historial, y cada cambio queda con su tipo, su monto y quién lo hizo. Quien resta créditos bloquea la cuenta mientras calcula el saldo (`select_for_update`, efectivo en PostgreSQL), así dos operaciones a la vez no lo dejan en negativo |
+| El administrador también puede rechazar una recarga | Para que una recarga que no corresponde no quede pendiente para siempre; rechazada, no suma nada (sesión 7, sección 4) |
 
 ## 8. Participación y asistencia utilizada
 
@@ -298,6 +313,7 @@ Piezas compartidas: `api/cliente.js` (todas las llamadas, el token CSRF y `Error
 - **Sebastian Cruz:** implementó el diseño de viajes y bus en vivo de T11 (HU-05 y HU-06); mantiene pendiente la revisión de T03.
 - **Asistencia de IA:** se usó Claude (Anthropic) para construir la base, describir su diseño y proponer los modelos de la sección 3; el 25/11/2026, para ajustarlos a las decisiones del Product Owner (PO25). Sebastian usó OpenAI Codex para implementar y verificar T11 siguiendo la skill `implementar-historia`.
 - **Hugo Zuñiga (25/11/2026):** implementó `AvisoDeSubida`, el canal privado del chofer y las rutas de HU-07 (T14), con asistencia de Claude (Anthropic).
+- **Hugo Zuñiga (08/12/2026):** diseñó e implementó la app `creditos` (`Recarga`, `Movimiento`, su API y la pantalla `/creditos`) para HU-11 y HU-13 (C-42), con asistencia de Claude (Anthropic).
 - **Sebastian Cruz (T22):** preparó el diseño de despliegue en Render con un solo proceso y PostgreSQL.
 - **Asistencia de IA (T22):** Sebastian usó OpenAI Codex para implementar y verificar la configuración de despliegue.
 - **Sebastian Cruz (T19):** implementó y corrigió tras la revisión `Mensaje`, `MiembroDeRuta`, los servicios, la API, los canales privados y la interfaz de HU-14 y HU-15.
