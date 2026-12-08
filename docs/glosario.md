@@ -5,7 +5,7 @@ Busca la sigla, lee su significado y sigue.
 ## Ficha del documento
 
 - Proyecto: UPBus — Buses UPB en tiempo real
-- Creado: 13/11/2026 · Actualizado: 27/11/2026 (historia de usuario, tipos de criterio e INVEST, C-41). El 25/11/2026: abordaje, ajustes y pago (PO25). El 18/11/2026: modo registro, padrón local y términos del código · Issue: [#1](https://github.com/hugozuniga770/UPBus/issues/1) · Milestone: Sprint 1
+- Creado: 13/11/2026 · Actualizado: 08/12/2026 (recarga y movimiento, HU-11 y HU-13). El 27/11/2026: historia de usuario, tipos de criterio e INVEST (C-41). El 25/11/2026: abordaje, ajustes y pago (PO25). El 18/11/2026: modo registro, padrón local y términos del código · Issue: [#1](https://github.com/hugozuniga770/UPBus/issues/1) · Milestone: Sprint 1
 - Elaboración: Hugo Zuñiga, con asistencia de Claude (Anthropic)
 
 ## 0. Cómo se arma un ID
@@ -89,6 +89,8 @@ Busca la sigla, lee su significado y sigue.
 | Hora aproximada | Hora en que el bus suele pasar por una parada, calculada con los viajes anteriores |
 | Crédito | Saldo dentro de la app; 1 crédito = 1 Bs |
 | Comprobante | Registro de un pago, con su ID, la persona, el viaje, la fecha, la hora y el monto. Al final de la ruta, el chofer revisa los de su viaje |
+| Recarga | Pedido de créditos de un estudiante, en múltiplos de 5 Bs; queda Pendiente hasta que un administrador la aprueba o la rechaza (HU-11) |
+| Movimiento | Cada cambio del saldo de una cuenta (recarga, pago, devolución, retiro o ajuste), con su monto con signo y quién lo hizo; el saldo es la suma de los movimientos |
 | Rechazo | Respuesta del sistema cuando no permite una operación; siempre dice la causa |
 | Sprint | Ciclo de una semana que termina con algo que funciona |
 | Incremento | Lo terminado en un sprint que cumple la Definition of Done |
