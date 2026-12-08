@@ -73,6 +73,7 @@ INSTALLED_APPS = [
     "rutas",
     "viajes",
     "mensajes",
+    "creditos",
 ]
 
 MIDDLEWARE = [

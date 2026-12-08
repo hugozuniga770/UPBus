@@ -7,15 +7,17 @@ const TARJETAS = {
   registro: { titulo: "Modo registro", texto: "Marca las paradas en un viaje real para que UPBus las aprenda.", a: "/modo-registro", icono: "📍" },
   usuarios: { titulo: "Usuarios", texto: "Crea y desactiva cuentas de choferes y estudiantes.", a: "/usuarios", icono: "👥" },
   subir: { titulo: "Voy a subir", texto: "Elige tu ruta, avisa al chofer y comparte tu ubicación.", a: "/rutas", icono: "✋" },
-  creditos: { titulo: "Mis créditos", texto: "Recarga y paga tus viajes desde la app.", pendiente: "HU-11", icono: "💳" },
+  creditos: { titulo: "Mis créditos", texto: "Pide recargas y mira tu saldo y tus movimientos.", a: "/creditos", icono: "💳" },
+  creditosAdmin: { titulo: "Créditos", texto: "Aprueba recargas y da o quita créditos con un motivo.", a: "/creditos", icono: "💳" },
+  saldo: { titulo: "Mi saldo", texto: "Lo que pagaron con créditos en tus viajes; retíralo cuando quieras.", a: "/creditos", icono: "💵" },
   viajes: { titulo: "Mis viajes", texto: "Inicia tu ruta y comparte la ubicación del bus.", a: "/viajes", icono: "🚌" },
   demo: { titulo: "Demo", texto: "Simula un viaje para mostrar UPBus en clase.", a: "/demo", icono: "🧪" },
 };
 
 const POR_ROL = {
   estudiante: ["rutas", "subir", "creditos"],
-  chofer: ["viajes", "registro", "rutas"],
-  administrador: ["rutas", "registro", "usuarios", "subir", "creditos", "demo"],
+  chofer: ["viajes", "registro", "rutas", "saldo"],
+  administrador: ["rutas", "registro", "usuarios", "subir", "creditosAdmin", "demo"],
 };
 
 function Tarjeta({ titulo, texto, a, icono, pendiente }) {

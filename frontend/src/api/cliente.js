@@ -105,6 +105,15 @@ export const api = {
   mensajesDeRuta: (rutaId) => pedir("GET", `/rutas/${rutaId}/mensajes`),
   enviarMensajeDeRuta: (rutaId, datos) => pedir("POST", `/rutas/${rutaId}/mensajes`, datos),
 
+  // HU-11 y HU-13: créditos, recargas, ajustes y retiro del chofer
+  creditos: () => pedir("GET", "/creditos"),
+  pedirRecarga: (datos) => pedir("POST", "/recargas", datos),
+  recargasPendientes: () => pedir("GET", "/recargas"),
+  aprobarRecarga: (id) => pedir("POST", `/recargas/${id}/aprobar`),
+  rechazarRecarga: (id) => pedir("POST", `/recargas/${id}/rechazar`),
+  ajustarCreditos: (datos) => pedir("POST", "/ajustes", datos),
+  retirar: (datos) => pedir("POST", "/retiros", datos),
+
   // HU-10
   marcarSubio: (avisoId) => pedir("POST", `/avisos/${avisoId}/subio`),
   marcarNoSePresento: (avisoId) => pedir("POST", `/avisos/${avisoId}/no-se-presento`),
