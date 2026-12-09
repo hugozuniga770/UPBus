@@ -3,7 +3,7 @@
 - Proyecto: UPBus — Buses UPB en tiempo real (UPB Santa Cruz)
 - Responsable: Sebastian Cruz
 - Fecha: 25/11/2026 · Tarea T22 · Issue [#17](https://github.com/hugozuniga770/UPBus/issues/17)
-- Estado al 09/12/2026: Blueprint creado desde `develop`, PostgreSQL disponible y servicio web **Live**. Pendiente: cargar el padrón privado como Secret File y comprobar registro, sesión y WebSocket con cuentas de la clase.
+- Estado al 09/12/2026: Blueprint creado desde `develop`, PostgreSQL disponible, padrón privado cargado como Secret File y servicio web **Live**. El registro con un código ficticio devuelve el rechazo esperado del padrón. Pendiente: comprobar registro válido, sesión, WebSocket y persistencia con una cuenta autorizada.
 - URL pública: https://upbus-santa-cruz.onrender.com
 - Blueprint: https://dashboard.render.com/blueprint/exs-dccko8s9v7es73d50520/resources
 
@@ -74,7 +74,7 @@ El comando es idempotente: si ese respaldo ya se importó, lo rechaza en vez de 
 
 Cuando Render indique **Live** y el padrón secreto esté cargado:
 
-1. Abre la URL `https://upbus-santa-cruz.onrender.com` que muestre Render. Debe redirigir siempre a HTTPS y cargar la interfaz. El 09/12/2026 se comprobó que la interfaz y `/api/sesion` responden por HTTPS, que las migraciones terminaron y que el servicio está Live.
+1. Abre la URL `https://upbus-santa-cruz.onrender.com` que muestre Render. Debe redirigir siempre a HTTPS y cargar la interfaz. El 09/12/2026 se comprobó que la interfaz y `/api/sesion` responden por HTTPS, que las migraciones terminaron y que el servicio está Live. Render mostró `padron.local.json` en **Secret Files** y el despliegue posterior terminó correctamente. El formulario de registro rechazó el código ficticio `99999999` con «código no encontrado en el padrón», sin responder 502.
 2. Registra una cuenta que exista en el archivo secreto. Un código del padrón de ejemplo no tiene por qué funcionar en este entorno.
 3. Inicia sesión y abre una ruta. Confirma en las herramientas del navegador que `/api/...` responde por HTTPS.
 4. Con dos navegadores o celulares, inicia un viaje y comprueba que la ubicación llegue por `wss://.../ws/viajes/<id>/`.
