@@ -16,6 +16,7 @@ Necesita internet, por eso no corre en la app: lo corre una persona con el coman
 `rutas/datos/recorridos/`. La app lo toma de ahí sin conectarse a nada.
 """
 import json
+import time
 from datetime import datetime
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
@@ -25,12 +26,13 @@ from django.conf import settings
 from comun.geo import distancia_en_metros
 from comun.rechazos import Rechazo
 
-MAXIMO_DE_PUNTOS = 100  # lo que acepta por pedido el servidor público de OSRM
+MAXIMO_DE_PUNTOS = 10  # el servidor público de OSRM rechaza `match` con más («TooBig»)
 JUNTOS_M = 30  # dos puntas a menos de esto ya están unidas
 RADIO_MINIMO_M, RADIO_MAXIMO_M = 25, 100  # cuánto puede moverse cada posición para caer en una calle
 
 
 def _pedir_json(url):
+    time.sleep(1)  # el servidor público de OSRM pide no más de un pedido por segundo
     pedido = Request(url, headers={"User-Agent": "UPBus (proyecto universitario)"})
     with urlopen(pedido, timeout=60) as respuesta:
         return json.load(respuesta)
@@ -66,7 +68,7 @@ def _respuesta(pedir, url):
 
 
 def _trozos(posiciones):
-    """De a 100 posiciones; cada trozo empieza donde terminó el anterior, para que no queden huecos."""
+    """De a 10 posiciones; cada trozo empieza donde terminó el anterior, para que no queden huecos."""
     inicio = 0
     while inicio < len(posiciones) - 1:
         yield posiciones[inicio:inicio + MAXIMO_DE_PUNTOS]

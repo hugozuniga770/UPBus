@@ -93,15 +93,16 @@ def test_une_por_las_calles_los_tramos_que_match_deja_sueltos():
     assert max(distancia_en_metros(a, b) for a, b in zip(puntos, puntos[1:])) < 220
 
 
-def test_mas_de_100_posiciones_van_en_trozos_que_se_tocan():
-    posiciones = [posicion(-17.7988, -63.17 - i * 0.0003, i) for i in range(150)]
+def test_mas_de_10_posiciones_van_en_trozos_que_se_tocan():
+    """El servidor público de OSRM responde «TooBig» a un `match` de más de 10 posiciones."""
+    posiciones = [posicion(-17.7988, -63.17 - i * 0.0003, i) for i in range(25)]
     osrm = OsrmFalso()
 
     puntos = calles.recorrido_por_las_calles(posiciones, pedir=osrm)
 
-    assert osrm.servicios() == ["match", "match"]
-    assert [len(urlparse(u).path.split("/")[-1].split(";")) for u in osrm.pedidos] == [100, 51]
-    assert len(puntos) == 150
+    assert osrm.servicios() == ["match", "match", "match"]
+    assert [len(urlparse(u).path.split("/")[-1].split(";")) for u in osrm.pedidos] == [10, 10, 7]
+    assert len(puntos) == 25
 
 
 def test_si_osrm_no_puede_lo_dice():
