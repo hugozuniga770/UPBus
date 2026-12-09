@@ -16,11 +16,11 @@ def ya_tiene_cuenta(persona):
     ).exists()
 
 
-def cuenta_desde_el_padron(persona):
+def cuenta_desde_el_padron(persona, correo=None):
     rol = reglas.rol_desde_el_padron(persona)
     es_admin = rol == Usuario.Rol.ADMINISTRADOR
     return Usuario(
-        correo=Usuario.objects.normalize_email(persona["correo"]).lower(),
+        correo=Usuario.objects.normalize_email(correo or persona["correo"]).lower(),
         codigo=str(persona["codigo"]),
         nombre=persona["nombre"],
         rol=rol,
@@ -35,11 +35,12 @@ def registrar(codigo, correo, contrasena, confirmacion):
     """HU-01: crea la cuenta de una persona que está en el padrón."""
     persona = buscar_por_codigo(codigo)
     reglas.verificar_persona_en_padron(persona)
-    reglas.verificar_correo_del_padron(persona, correo)
+    correo_de_la_cuenta = reglas.correo_para_la_cuenta(persona, correo)
     reglas.verificar_persona_activa(persona)
     reglas.verificar_sin_cuenta(ya_tiene_cuenta(persona))
+    reglas.verificar_correo_libre(Usuario.objects.filter(correo__iexact=correo_de_la_cuenta).exists())
     reglas.verificar_contrasenas_iguales(contrasena, confirmacion)
-    cuenta = cuenta_desde_el_padron(persona)
+    cuenta = cuenta_desde_el_padron(persona, correo_de_la_cuenta)
     reglas.verificar_contrasena(contrasena, cuenta)
     cuenta.set_password(contrasena)
     cuenta.save()

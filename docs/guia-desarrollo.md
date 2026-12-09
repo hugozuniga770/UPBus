@@ -42,7 +42,7 @@ npm run dev
 
 Abre <http://localhost:5173>. Vite le pasa a Django (puerto 8000) todo lo que empieza con `/api`, `/admin`, `/static` y `/ws`, así los dos comparten el mismo origen y funcionan la cookie de sesión y el token CSRF.
 
-**Tu cuenta.** Con el padrón de ejemplo, regístrate con `70001` y `hugo.zuniga@upb.example` (administrador) o con `70004` e `ismael@upb.example` (estudiante). Con la lista de la clase (`padron/padron.local.json`, que Hugo pasa por privado y no está en GitHub), cada uno usa su código y su correo. Cómo se arma esa lista: [`padron/LEEME.md`](../padron/LEEME.md).
+**Tu cuenta.** Con el padrón de ejemplo, regístrate con `70001` y `hugo.zuniga@upb.example` (administrador) o con `70004` e `ismael@upb.example` (estudiante). Con la lista de la clase (`padron/padron.local.json`, que Hugo pasa por privado y no está en GitHub), cada uno usa su código y su correo; quien figura con `<código>@upb.example` se registra con su correo de la UPB (C-43). Cómo se arma esa lista: [`padron/LEEME.md`](../padron/LEEME.md).
 
 ## 2. Comandos
 
