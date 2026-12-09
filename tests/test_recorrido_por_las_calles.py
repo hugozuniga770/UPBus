@@ -105,6 +105,22 @@ def test_mas_de_10_posiciones_van_en_trozos_que_se_tocan():
     assert len(puntos) == 25
 
 
+def test_quita_la_ida_y_vuelta_que_deja_el_gps_con_el_bus_detenido():
+    """Como en REG-01 entre Parque Urbano y Banco Ganadero: el camino se mete 150 m y vuelve."""
+    inicio, esquina, fin = (-17.7988, -63.1700), (-17.7988, -63.1710), (-17.7988, -63.1730)
+    ida_y_vuelta = [list(inicio), list(esquina), [-17.8002, -63.1710], list(esquina), list(fin)]
+
+    assert calles.quitar_vueltas(ida_y_vuelta, paradas=[inicio, fin]) == [list(inicio), list(esquina), list(fin)]
+
+
+def test_no_quita_una_vuelta_si_una_parada_esta_en_ella():
+    inicio, esquina, fin = (-17.7988, -63.1700), (-17.7988, -63.1710), (-17.7988, -63.1730)
+    parada_en_la_vuelta = (-17.8002, -63.1710)
+    ida_y_vuelta = [list(inicio), list(esquina), list(parada_en_la_vuelta), list(esquina), list(fin)]
+
+    assert calles.quitar_vueltas(ida_y_vuelta, paradas=[inicio, parada_en_la_vuelta, fin]) == ida_y_vuelta
+
+
 def test_si_osrm_no_puede_lo_dice():
     posiciones = [posicion(-17.7988, -63.17 - i * 0.001, i * 10) for i in range(3)]
 

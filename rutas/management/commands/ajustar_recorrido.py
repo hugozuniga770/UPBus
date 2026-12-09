@@ -55,6 +55,7 @@ class Command(BaseCommand):
                 datos.get("puntos", []),
                 primera_parada=paradas[0] if paradas else None,
                 ultima_parada=paradas[-1] if paradas else None,
+                paradas=paradas,
             )
         except Rechazo as rechazo:
             raise CommandError(rechazo.causa) from rechazo

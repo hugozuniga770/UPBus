@@ -23,11 +23,14 @@ from urllib.request import Request, urlopen
 
 from django.conf import settings
 
-from comun.geo import distancia_en_metros
+from comun.geo import distancia_a_recorrido, distancia_en_metros
 from comun.rechazos import Rechazo
 
 MAXIMO_DE_PUNTOS = 10  # el servidor público de OSRM rechaza `match` con más («TooBig»)
 JUNTOS_M = 30  # dos puntas a menos de esto ya están unidas
+PARADA_SOBRE_EL_CAMINO_M = 30  # al quitar una vuelta, ninguna parada puede quedar más lejos que esto
+VUELTA_M = 25  # si el camino vuelve a menos de esto de un punto ya recorrido…
+VUELTA_MINIMA_M = 60  # …después de andar más que esto, es un lazo o una ida y vuelta
 RADIO_MINIMO_M, RADIO_MAXIMO_M = 25, 40  # cuánto puede moverse cada posición; el servidor público no acepta más de 40 m
 
 
@@ -105,10 +108,44 @@ def _agregar(camino, tramo):
     camino.extend(tramo)
 
 
-def recorrido_por_las_calles(posiciones, primera_parada=None, ultima_parada=None, pedir=None):
+def _cerca_de_todas(camino, paradas, distancias):
+    return all(distancia_a_recorrido(p, camino) <= max(d, PARADA_SOBRE_EL_CAMINO_M)
+               for p, d in zip(paradas, distancias))
+
+
+def quitar_vueltas(camino, paradas=()):
+    """Quita los lazos y las idas y vueltas que deja el GPS cuando salta con el bus lento o detenido.
+
+    Si el camino vuelve a pasar cerca de un punto por el que ya pasó, se salta lo que hay en medio,
+    salvo que alguna parada quede lejos del camino sin ese tramo.
+    En REG-01, entre Parque Urbano y Banco Ganadero el GPS dejaba 2,6 km de vueltas para 0,5 km.
+    """
+    camino = [tuple(p) for p in camino]
+    paradas = [tuple(p) for p in paradas]
+    distancias = [distancia_a_recorrido(p, camino) for p in paradas]
+    andado = [0.0]
+    for a, b in zip(camino, camino[1:]):
+        andado.append(andado[-1] + distancia_en_metros(a, b))
+    resultado, i = [], 0
+    while i < len(camino):
+        if not resultado or distancia_en_metros(resultado[-1], camino[i]) >= 1:
+            resultado.append(camino[i])
+        siguiente = i + 1
+        for j in range(len(camino) - 1, i + 1, -1):
+            if (andado[j] - andado[i] > VUELTA_MINIMA_M
+                    and distancia_en_metros(camino[i], camino[j]) < VUELTA_M
+                    and _cerca_de_todas(resultado + camino[j:], paradas, distancias)):
+                siguiente = j
+                break
+        i = siguiente
+    return [list(p) for p in resultado]
+
+
+def recorrido_por_las_calles(posiciones, primera_parada=None, ultima_parada=None, pedir=None, paradas=()):
     """Puntos [latitud, longitud] que siguen las calles, de la primera a la última parada.
 
     `posiciones` son los puntos de un respaldo del modo registro, en el orden en que se tomaron.
+    `paradas`, todas las de la ruta: ninguna queda lejos del camino al quitar las vueltas.
     """
     pedir = pedir or _pedir_json
     posiciones = sorted(posiciones, key=lambda p: p["tomado_en"])
@@ -127,4 +164,5 @@ def recorrido_por_las_calles(posiciones, primera_parada=None, ultima_parada=None
         camino = inicio
     if ultima_parada and distancia_en_metros(camino[-1], ultima_parada) > JUNTOS_M:
         _agregar(camino, _por_las_calles(camino[-1], ultima_parada, pedir))
+    camino = quitar_vueltas(camino, paradas)
     return [[round(lat, 6), round(lng, 6)] for lat, lng in camino]
