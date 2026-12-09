@@ -31,6 +31,16 @@ Los detalles vigentes del plan están en [Free Deploys](https://render.com/docs/
 5. En el servicio web, abre **Environment > Secret Files** y crea un archivo llamado `padron.local.json`; Render lo expondrá como `/etc/secrets/padron.local.json`. Pega como contenido el archivo generado con `importar_padron`; no lo copies a una variable visible ni al repositorio.
 6. Confirma que `UPBUS_PADRON` valga `/etc/secrets/padron.local.json` y ejecuta el despliegue.
 
+### 3.1 El padrón de la clase (`padron.local.json`)
+
+Agregado el 09/12/2026, cuando Sebastian preguntó de dónde sacarlo para el paso 5.
+
+- Es la lista real de la clase: 28 personas (25 estudiantes y los 3 integrantes como administradores), con su código, nombre y correo. Hugo la armó el 18/11/2026 con `importar_padron` desde la lista de la clase de OneDrive (C-20).
+- **No está en GitHub ni hay que subirla:** el repositorio es público y `.gitignore` la deja afuera. Por eso no aparece al clonar.
+- Quien publica la consigue de una de dos formas: se la pide a Hugo, que la pasa **por privado** (WhatsApp o Drive), o la genera con la lista de OneDrive y `importar_padron`, como dice [`padron/LEEME.md`](../padron/LEEME.md).
+- En Render va **solo** como Secret File (paso 5). Nunca en un issue, un Pull Request, un commit ni una variable de entorno visible.
+- Sin ese archivo, en Render el registro falla, porque `UPBUS_PADRON` apunta a `/etc/secrets/padron.local.json`. Para probar el despliegue sin datos reales, se puede pegar en ese Secret File el contenido de `padron/padron.json` (el de ejemplo) y cambiarlo después por el de la clase.
+
 El comando de arranque hace, en orden:
 
 ```text

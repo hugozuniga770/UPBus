@@ -20,7 +20,7 @@ Si existe `padron.local.json`, UPBus usa ese; si no, el de ejemplo. Las pruebas 
 
 3. El comando busca las columnas «Código», «Nombre» (o «Nombres» y «Apellidos») y «Correo». Los correos que no son de la UPB (`@upb.edu`) se reemplazan por `<código>@upb.example`.
 
-Cada integrante corre el comando en su computadora. El servidor de la demo también lo necesita.
+Cada integrante corre el comando en su computadora. El servidor de la demo también lo necesita: en Render se carga como Secret File ([guía de despliegue](../docs/guia-despliegue.md), sección 3.1). Si no tienes la lista de OneDrive, pídele a Hugo el `padron.local.json` por privado (WhatsApp o Drive); nunca por GitHub.
 
 ## Formato
 
