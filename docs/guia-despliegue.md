@@ -3,7 +3,9 @@
 - Proyecto: UPBus — Buses UPB en tiempo real (UPB Santa Cruz)
 - Responsable: Sebastian Cruz
 - Fecha: 25/11/2026 · Tarea T22 · Issue [#17](https://github.com/hugozuniga770/UPBus/issues/17)
-- Estado: configuración en `develop` (PR #26); falta publicar en Render
+- Estado al 09/12/2026: Blueprint creado desde `develop`, PostgreSQL disponible y servicio web **Live**. Pendiente: cargar el padrón privado como Secret File y comprobar registro, sesión y WebSocket con cuentas de la clase.
+- URL pública: https://upbus-santa-cruz.onrender.com
+- Blueprint: https://dashboard.render.com/blueprint/exs-dccko8s9v7es73d50520/resources
 
 ## 1. Decisión
 
@@ -18,6 +20,7 @@ Fuentes oficiales: [Web Services](https://render.com/docs/web-services), [WebSoc
 - El servicio se suspende después de 15 minutos sin tráfico y la primera visita puede tardar mientras vuelve a arrancar. Las solicitudes HTTP y los mensajes entrantes de conexiones WebSocket cuentan como tráfico.
 - El disco del contenedor es efímero. Por eso los usuarios, viajes y mensajes van en PostgreSQL, no en el archivo SQLite del contenedor.
 - La base PostgreSQL gratuita vence a los 30 días. Para la demostración se debe crear o renovar cerca de la fecha de uso y conservar un respaldo si hace falta.
+- La base creada el 09/12/2026 indica vencimiento el **08/01/2027** en Render. El plan gratuito no incluye copias de seguridad administradas.
 - El padrón real nunca se incluye en la imagen ni en Git. Se carga con la opción **Secret File** de Render.
 
 Los detalles vigentes del plan están en [Free Deploys](https://render.com/docs/free) y la carga segura del padrón en [Environment Variables and Secrets](https://render.com/docs/configure-environment-variables).
@@ -25,11 +28,11 @@ Los detalles vigentes del plan están en [Free Deploys](https://render.com/docs/
 ## 3. Publicar desde `develop`
 
 1. Integra el Pull Request de T22 en `develop`. No publiques desde `main` ni subas cambios directos a `develop`.
-2. En Render, elige **New > Blueprint** y conecta `hugozuniga770/UPBus`.
+2. En Render, elige **Blueprints > New Blueprint Instance**. Se puede usar la URL pública `https://github.com/hugozuniga770/UPBus` sin conceder acceso a la cuenta de GitHub.
 3. Selecciona la rama `develop`. Render leerá `render.yaml` y propondrá `upbus-santa-cruz` y `upbus-db`, ambos con plan gratuito.
-4. Antes de desplegar, revisa que `UPBUS_DEBUG` sea `0`, que `UPBUS_SECRET_KEY` tenga un valor generado y que `DATABASE_URL` venga de `upbus-db`.
+4. Revisa que `UPBUS_DEBUG` sea `0`, que `UPBUS_SECRET_KEY` tenga un valor generado y que `DATABASE_URL` venga de `upbus-db`. El Blueprint del 09/12/2026 creó ambos recursos en plan Free y el primer despliegue pasó las migraciones y la comprobación de salud.
 5. En el servicio web, abre **Environment > Secret Files** y crea un archivo llamado `padron.local.json`; Render lo expondrá como `/etc/secrets/padron.local.json`. Pega como contenido el archivo generado con `importar_padron`; no lo copies a una variable visible ni al repositorio.
-6. Confirma que `UPBUS_PADRON` valga `/etc/secrets/padron.local.json` y ejecuta el despliegue.
+6. Confirma que `UPBUS_PADRON` valga `/etc/secrets/padron.local.json` y vuelve a desplegar después de crear el Secret File. **La app publicada no acepta registros de la clase hasta cargar ese archivo.**
 
 El comando de arranque hace, en orden:
 
@@ -69,9 +72,9 @@ El comando es idempotente: si ese respaldo ya se importó, lo rechaza en vez de 
 
 ## 5. Comprobación
 
-Cuando Render indique **Live**:
+Cuando Render indique **Live** y el padrón secreto esté cargado:
 
-1. Abre la URL `https://upbus-santa-cruz.onrender.com` que muestre Render. Debe redirigir siempre a HTTPS y cargar la interfaz.
+1. Abre la URL `https://upbus-santa-cruz.onrender.com` que muestre Render. Debe redirigir siempre a HTTPS y cargar la interfaz. El 09/12/2026 se comprobó que la interfaz y `/api/sesion` responden por HTTPS, que las migraciones terminaron y que el servicio está Live.
 2. Registra una cuenta que exista en el archivo secreto. Un código del padrón de ejemplo no tiene por qué funcionar en este entorno.
 3. Inicia sesión y abre una ruta. Confirma en las herramientas del navegador que `/api/...` responde por HTTPS.
 4. Con dos navegadores o celulares, inicia un viaje y comprueba que la ubicación llegue por `wss://.../ws/viajes/<id>/`.
@@ -81,11 +84,11 @@ Si la primera visita devuelve temporalmente 502, espera a que el evento de despl
 
 ## 6. Actualizar
 
-Los cambios futuros entran a `develop` por Pull Request. Al actualizar esa rama, Render reconstruye el contenedor y ejecuta las migraciones. El padrón permanece como secreto del servicio y la base permanece separada del contenedor.
+Los cambios futuros entran a `develop` por Pull Request. Este Blueprint se creó con la URL pública del repositorio, sin conectar GitHub a Render; por eso las actualizaciones requieren **Manual sync** en el Blueprint o **Manual Deploy** en el servicio web. Render no ofrece Auto-Deploy de la rama con esta conexión. El padrón permanece como secreto del servicio y la base permanece separada del contenedor.
 
 Antes de la demostración, revisa la fecha de vencimiento de PostgreSQL y ejecuta las comprobaciones de la sección 5.
 
 ## 7. Participación y asistencia utilizada
 
 - **Sebastian Cruz:** responsable de T22, de la elección del hosting y de la publicación.
-- **Asistencia de IA:** Sebastian usó OpenAI Codex para consultar la documentación oficial de Render, preparar la configuración, las pruebas y esta guía.
+- **Asistencia de IA:** Sebastian usó OpenAI Codex para consultar la documentación oficial de Render, preparar la configuración, las pruebas, esta guía y crear y verificar el Blueprint del 09/12/2026.
