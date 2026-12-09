@@ -80,7 +80,7 @@ def test_la_precision_del_gps_limita_cuanto_se_mueve_cada_posicion():
 
     calles.recorrido_por_las_calles(posiciones, pedir=osrm)
 
-    assert parse_qs(urlparse(osrm.pedidos[0]).query)["radiuses"] == ["25;40;100;25"]
+    assert parse_qs(urlparse(osrm.pedidos[0]).query)["radiuses"] == ["25;40;40;25"]
 
 
 def test_une_por_las_calles_los_tramos_que_match_deja_sueltos():

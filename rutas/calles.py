@@ -28,7 +28,7 @@ from comun.rechazos import Rechazo
 
 MAXIMO_DE_PUNTOS = 10  # el servidor público de OSRM rechaza `match` con más («TooBig»)
 JUNTOS_M = 30  # dos puntas a menos de esto ya están unidas
-RADIO_MINIMO_M, RADIO_MAXIMO_M = 25, 100  # cuánto puede moverse cada posición para caer en una calle
+RADIO_MINIMO_M, RADIO_MAXIMO_M = 25, 40  # cuánto puede moverse cada posición; el servidor público no acepta más de 40 m
 
 
 def _pedir_json(url):
