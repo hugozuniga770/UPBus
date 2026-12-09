@@ -2,7 +2,7 @@
 
 - Proyecto: UPBus — Buses UPB en tiempo real (UPB Santa Cruz)
 - Responsable: Sebastian Cruz
-- Fecha: 25/11/2026 · Actualizado: 09/12/2026 (de dónde sale el padrón de la clase, sección 3.1) · Tarea T22 · Issue [#17](https://github.com/hugozuniga770/UPBus/issues/17)
+- Fecha: 25/11/2026 · Tarea T22 · Issue [#17](https://github.com/hugozuniga770/UPBus/issues/17)
 - Estado: configuración en `develop` (PR #26); falta publicar en Render
 
 ## 1. Decisión
@@ -28,10 +28,12 @@ Los detalles vigentes del plan están en [Free Deploys](https://render.com/docs/
 2. En Render, elige **New > Blueprint** y conecta `hugozuniga770/UPBus`.
 3. Selecciona la rama `develop`. Render leerá `render.yaml` y propondrá `upbus-santa-cruz` y `upbus-db`, ambos con plan gratuito.
 4. Antes de desplegar, revisa que `UPBUS_DEBUG` sea `0`, que `UPBUS_SECRET_KEY` tenga un valor generado y que `DATABASE_URL` venga de `upbus-db`.
-5. En el servicio web, abre **Environment > Secret Files** y crea un archivo llamado `padron.local.json`; Render lo expondrá como `/etc/secrets/padron.local.json`. Pega como contenido el archivo generado con `importar_padron` (sección 3.1); no lo copies a una variable visible ni al repositorio.
+5. En el servicio web, abre **Environment > Secret Files** y crea un archivo llamado `padron.local.json`; Render lo expondrá como `/etc/secrets/padron.local.json`. Pega como contenido el archivo generado con `importar_padron`; no lo copies a una variable visible ni al repositorio.
 6. Confirma que `UPBUS_PADRON` valga `/etc/secrets/padron.local.json` y ejecuta el despliegue.
 
 ### 3.1 El padrón de la clase (`padron.local.json`)
+
+Agregado el 09/12/2026, cuando Sebastian preguntó de dónde sacarlo para el paso 5.
 
 - Es la lista real de la clase: 28 personas (25 estudiantes y los 3 integrantes como administradores), con su código, nombre y correo. Hugo la armó el 18/11/2026 con `importar_padron` desde la lista de la clase de OneDrive (C-20).
 - **No está en GitHub ni hay que subirla:** el repositorio es público y `.gitignore` la deja afuera. Por eso no aparece al clonar.
