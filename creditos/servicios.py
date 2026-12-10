@@ -5,15 +5,17 @@ mientras se calcula el saldo, para que dos operaciones a la vez no lo dejen en
 negativo (BUS-RC-03). En SQLite la transacción ya es única; en PostgreSQL
 (T22) lo asegura `select_for_update`.
 """
+from uuid import uuid4
+
 from django.db import transaction
-from django.db.models import Sum
+from django.db.models import Q, Sum
 
 from comun.rechazos import NoExiste
 from comun.tiempo import ahora as ahora_local
 from cuentas.models import Usuario
 
 from . import reglas
-from .models import Movimiento, Recarga
+from .models import Movimiento, PagoDeViaje, Recarga
 
 MOVIMIENTOS_QUE_SE_MUESTRAN = 50
 RECARGAS_QUE_SE_MUESTRAN = 20
@@ -175,3 +177,158 @@ def retirar(usuario, monto, id_cliente, ahora=ahora_local):
         creado_en=ahora(),
     )
     return movimiento, True
+
+
+# ---- HU-12: pago del viaje y comprobantes (BUS-RF-16) ----
+
+def _comprobante():
+    return f"PAGO-{uuid4().hex[:12].upper()}"
+
+
+def _pago_con_datos(pago):
+    return (
+        PagoDeViaje.objects.select_related(
+            "estudiante", "viaje__ruta", "viaje__horario", "viaje__chofer", "marcado_por"
+        )
+        .get(pk=pago.pk)
+    )
+
+
+@transaction.atomic
+def pagar_viaje(usuario, viaje_id, id_cliente, ahora=None):
+    """Cobra 5 créditos, abona al chofer y entrega un comprobante idempotente."""
+    from viajes.models import Viaje
+
+    reglas.verificar_estudiante(usuario)
+    viaje_pk = getattr(viaje_id, "pk", viaje_id)
+    viaje = Viaje.objects.select_related("ruta", "horario", "chofer").filter(pk=viaje_pk).first()
+    if viaje is None:
+        raise NoExiste("el viaje no existe")
+    reglas.verificar_viaje_en_curso(viaje)
+
+    repetido = PagoDeViaje.objects.filter(id_cliente=id_cliente).first()
+    if repetido is not None:
+        reglas.verificar_mismo_reenvio(
+            repetido.estudiante_id == usuario.pk and repetido.viaje_id == viaje.pk
+        )
+        return _pago_con_datos(repetido), False
+    reglas.verificar_no_pago_antes(
+        PagoDeViaje.objects.filter(viaje=viaje, estudiante=usuario).exists()
+    )
+
+    estudiante = _cuenta_bloqueada(usuario.pk)
+    chofer = _cuenta_bloqueada(viaje.chofer_id)
+    reglas.verificar_saldo_para_pagar(saldo_de(estudiante))
+    momento = ahora() if ahora else ahora_local()
+    comprobante = _comprobante()
+    pago = PagoDeViaje.objects.create(
+        viaje=viaje,
+        estudiante=estudiante,
+        monto=reglas.PRECIO_DEL_VIAJE,
+        medio=PagoDeViaje.Medio.CREDITOS,
+        id_cliente=id_cliente,
+        pagado_en=momento,
+    )
+    Movimiento.objects.create(
+        cuenta=estudiante,
+        tipo=Movimiento.Tipo.PAGO,
+        monto=-pago.monto,
+        hecho_por=estudiante,
+        viaje=viaje,
+        comprobante=comprobante,
+        creado_en=momento,
+    )
+    Movimiento.objects.create(
+        cuenta=chofer,
+        tipo=Movimiento.Tipo.PAGO,
+        monto=pago.monto,
+        hecho_por=estudiante,
+        viaje=viaje,
+        creado_en=momento,
+    )
+    return _pago_con_datos(pago), True
+
+
+def _verificar_viaje_y_chofer(usuario, viaje_id):
+    from viajes.models import Viaje
+
+    viaje_pk = getattr(viaje_id, "pk", viaje_id)
+    viaje = Viaje.objects.select_related("ruta", "horario", "chofer").filter(pk=viaje_pk).first()
+    if viaje is None:
+        raise NoExiste("el viaje no existe")
+    reglas.verificar_pago_en_efectivo(usuario, viaje)
+    return viaje
+
+
+@transaction.atomic
+def marcar_pago_en_efectivo(usuario, viaje_id, estudiante_id, ahora=None):
+    """Registra el pago en efectivo sin tocar el saldo de ninguna cuenta."""
+    viaje = _verificar_viaje_y_chofer(usuario, viaje_id)
+    estudiante = Usuario.objects.filter(pk=estudiante_id).first()
+    if estudiante is None:
+        raise NoExiste("el estudiante no existe")
+    existente = PagoDeViaje.objects.filter(viaje=viaje, estudiante=estudiante).first()
+    if existente is not None:
+        reglas.verificar_no_pago_antes(True)
+    pago = PagoDeViaje.objects.create(
+        viaje=viaje,
+        estudiante=estudiante,
+        monto=reglas.PRECIO_DEL_VIAJE,
+        medio=PagoDeViaje.Medio.EFECTIVO,
+        marcado_por=usuario,
+        pagado_en=ahora() if ahora else ahora_local(),
+    )
+    return _pago_con_datos(pago), True
+
+
+def pagos_del_viaje(usuario, viaje_id, buscar=""):
+    """Lista comprobantes del chofer, filtrables por código, nombre o comprobante."""
+    viaje = _verificar_viaje_y_chofer(usuario, viaje_id)
+    pagos = PagoDeViaje.objects.filter(viaje=viaje).select_related(
+        "estudiante", "viaje__ruta", "viaje__horario", "marcado_por"
+    )
+    termino = (buscar or "").strip()
+    if termino:
+        pagos = pagos.filter(
+            Q(estudiante__codigo__icontains=termino)
+            | Q(estudiante__nombre__icontains=termino)
+            | Q(estudiante__correo__icontains=termino)
+            | Q(id_cliente__icontains=termino)
+        )
+    return viaje, list(pagos.order_by("estudiante__nombre", "pk"))
+
+
+@transaction.atomic
+def devolver_pagos_de_viaje(viaje, ahora=None):
+    """Devuelve los pagos con créditos al cancelar el viaje (BUS-RF-17)."""
+    creditos = PagoDeViaje.objects.filter(
+        viaje=viaje, medio=PagoDeViaje.Medio.CREDITOS
+    ).select_related("estudiante")
+    for pago in creditos:
+        if Movimiento.objects.filter(
+            cuenta=pago.estudiante, viaje=viaje, tipo=Movimiento.Tipo.DEVOLUCION
+        ).exists():
+            continue
+        estudiante = _cuenta_bloqueada(pago.estudiante_id)
+        chofer = _cuenta_bloqueada(viaje.chofer_id)
+        momento = ahora() if ahora else ahora_local()
+        comprobante = Movimiento.objects.filter(
+            cuenta=estudiante, viaje=viaje, tipo=Movimiento.Tipo.PAGO
+        ).values_list("comprobante", flat=True).first()
+        Movimiento.objects.create(
+            cuenta=estudiante,
+            tipo=Movimiento.Tipo.DEVOLUCION,
+            monto=pago.monto,
+            hecho_por=viaje.chofer,
+            viaje=viaje,
+            comprobante=f"{comprobante}-DEV" if comprobante else None,
+            creado_en=momento,
+        )
+        Movimiento.objects.create(
+            cuenta=chofer,
+            tipo=Movimiento.Tipo.DEVOLUCION,
+            monto=-pago.monto,
+            hecho_por=viaje.chofer,
+            viaje=viaje,
+            creado_en=momento,
+        )

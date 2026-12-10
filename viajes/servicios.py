@@ -70,6 +70,23 @@ def terminar_viaje(usuario, viaje_id, ahora=None):
     return viaje
 
 
+@transaction.atomic
+def cancelar_viaje(usuario, viaje_id, ahora=None):
+    """Cancela el viaje y devuelve los pagos con créditos (HU-12 CA6)."""
+    viaje = buscar_viaje(viaje_id)
+    reglas.verificar_es_su_viaje(viaje, usuario)
+    reglas.verificar_cancelable(viaje)
+    momento = ahora or ahora_local()
+    viaje.estado = Viaje.Estado.CANCELADO
+    viaje.terminado_en = momento
+    viaje.save(update_fields=["estado", "terminado_en"])
+    from creditos.servicios import devolver_pagos_de_viaje
+
+    devolver_pagos_de_viaje(viaje, ahora=lambda: momento)
+    cerrar_avisos_del_viaje(viaje)
+    return viaje
+
+
 def _datos_de_posicion(viaje, latitud, longitud, tomada_en):
     return {
         "tipo": "posicion",

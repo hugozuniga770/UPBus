@@ -3,7 +3,7 @@
 - Proyecto: UPBus — Buses UPB en tiempo real (UPB Santa Cruz)
 - Integrantes: Hugo Zuñiga (Product Owner), Andrés Laura Vargas (Scrum Master) y Sebastian Cruz
 - Docente: Ing. Alejandro Rodríguez (Certificación I) · Aprobado por Hugo Zuñiga, como Product Owner, el 26/11/2026
-- Actualizado: 09/12/2026 · HU-01: con el correo de ejemplo en el padrón, el registro acepta el correo de la UPB (C-43, dos pruebas de soporte). El 08/12/2026: HU-11 (recarga y ajustes de créditos) y HU-13 (retiro del chofer) en verde, a cargo de Hugo (C-42): 61 de 75 criterios. El 30/11/2026: la corrección de T19 de Sebastian (#37) suma dos pruebas de soporte en pytest y una en Vitest. El 27/11/2026 (mediodía): historias y criterios en el formato de la guía del docente: cada historia con su frase Como … quiero … para … y su revisión INVEST, y cada criterio con su tipo, escrito como condición verificable; los Dado/Cuando/Entonces quedan como escenario de prueba (C-41). Antes, ese día: HU-09, HU-10 y HU07-CA6 en verde con T16 (C-40): 54 de 75 criterios y 13 historias completas. El 26/11/2026: aprobado por el Product Owner (T02) y HU-07 en verde salvo CA6 (T14). El 25/11/2026: revisión del Product Owner (PO25): HU-07 CA3, HU-10, HU-11, HU-12 y HU-16, con dos criterios nuevos (HU10-CA5 y HU11-CA5), 75 en total (C-28 a C-32). Antes, ese día: HU18-CA2 con las horas medidas desde la salida programada (C-23)
+- Actualizado: 09/12/2026 · HU-12 (pago, comprobantes, efectivo y devolución) en verde con T17: 67 de 75 criterios y 16 historias completas. HU-01: con el correo de ejemplo en el padrón, el registro acepta el correo de la UPB (C-43, dos pruebas de soporte). El 08/12/2026: HU-11 (recarga y ajustes de créditos) y HU-13 (retiro del chofer) en verde, a cargo de Hugo (C-42): 61 de 75 criterios. El 30/11/2026: la corrección de T19 de Sebastian (#37) suma dos pruebas de soporte en pytest y una en Vitest. El 27/11/2026 (mediodía): historias y criterios en el formato de la guía del docente: cada historia con su frase Como … quiero … para … y su revisión INVEST, y cada criterio con su tipo, escrito como condición verificable; los Dado/Cuando/Entonces quedan como escenario de prueba (C-41). Antes, ese día: HU-09, HU-10 y HU07-CA6 en verde con T16 (C-40): 54 de 75 criterios y 13 historias completas. El 26/11/2026: aprobado por el Product Owner (T02) y HU-07 en verde salvo CA6 (T14). El 25/11/2026: revisión del Product Owner (PO25): HU-07 CA3, HU-10, HU-11, HU-12 y HU-16, con dos criterios nuevos (HU10-CA5 y HU11-CA5), 75 en total (C-28 a C-32). Antes, ese día: HU18-CA2 con las horas medidas desde la salida programada (C-23)
 - Fecha: 18/11/2026 · Sprint 1 · Tarea T02 del [plan](sesion-08-09-plan.md) · Issue: [#2](https://github.com/hugozuniga770/UPBus/issues/2) · Milestone: Sprint 1
 - Requisitos: [Sesión 6](sesion-06-requisitos.md) · Secuencias: [diagramas-secuencia.md](diagramas-secuencia.md) · Cambios: [cambios.md](cambios.md) · Siglas: [glosario.md](glosario.md)
 
@@ -68,7 +68,7 @@ Una buena historia es **I**ndependiente, **N**egociable, **V**aliosa, **E**stima
 | HU-09 | Depende de HU-06 y HU-07 | Sí: sumó la sugerencia de RF-12 (C-21) | Ayuda a salir a tiempo; la hora aproximada de HU-06 cubre lo principal | T16 · 6 h-p, con HU-10 | Sí · sprint 3 | Sí: 5 criterios, 5 en verde |
 | HU-10 | Depende de HU-07 | Sí: abordaje automático el 25/11 (C-30) | Saber quién va en el bus y cerrar los avisos | T16 · 6 h-p, con HU-09 | Sí · sprint 3 | Sí: 5 criterios, 5 en verde |
 | HU-11 | Sí | Sí: ajustes del administrador el 25/11 (C-29) | Pagar sin efectivo; el docente pidió créditos en vez de QR | T17 · 10 h-p, con HU-12 | Sí, si T17 va en dos PR · sprints 3 y 4 | Sí: 5 criterios, 5 en verde |
-| HU-12 | Depende de HU-05 y HU-11 | Sí: subir ya no cobra (C-31) | Reemplaza el efectivo y deja comprobante | T17 · 10 h-p, con HU-11 | Sí · sprint 4 | Sí: 6 criterios, por hacer |
+| HU-12 | Depende de HU-05 y HU-11 | Sí: subir ya no cobra (C-31) | Reemplaza el efectivo y deja comprobante | T17 · 10 h-p, con HU-11 | Sí · sprint 4 | Sí: 6 criterios, 6 en verde |
 | HU-13 | Depende del saldo de HU-11; los pagos de HU-12 lo llenan (C-42) | Sí | El chofer cobra lo que pagaron con créditos | T18 · 3 h-p | Sí · sprint 4 | Sí: 2 criterios, 2 en verde |
 | HU-14 | Depende de HU-07 (solo confirmados) | Sí: respuestas rápidas provisionales | Avisar sin llamar ni usar WhatsApp (ENT-02) | T19 · 8 h-p, con HU-15 | Sí · sprint 4 | Sí: 3 criterios, 3 en verde |
 | HU-15 | Sí | Sí | Reemplaza el grupo de WhatsApp de cada ruta (ENT-02) | T19 · 8 h-p, con HU-14 | Sí · sprint 4 | Sí: 2 criterios, 2 en verde |
@@ -481,12 +481,12 @@ Escenarios de prueba:
 
 | # | Criterio de aceptación | Tipo | Estado |
 |---|---|---|---|
-| CA1 | El estudiante paga un viaje en curso con 5 créditos: se le descuentan, se suman al saldo del chofer y queda un comprobante con su ID, el código, el correo y el nombre del estudiante, la ruta, el viaje, la fecha, la hora y el monto. | Funcional | ⏳ |
-| CA2 | Sin saldo suficiente, el pago se rechaza con «saldo insuficiente: paga en efectivo», no se cobra nada y el saldo no cambia. | Manejo de errores | ⏳ |
-| CA3 | Un viaje se paga una sola vez: un reenvío del mismo pago (mismo `id_cliente`) no cobra de nuevo ni duplica el comprobante, y pagar otra vez ese viaje se rechaza con «ya pagaste este viaje». | Regla de negocio | ⏳ |
-| CA4 | Al final de la ruta, el chofer ve los comprobantes de su viaje con el total y encuentra cada uno por el código o el nombre del estudiante, marcado «pagado». | Funcional | ⏳ |
-| CA5 | El chofer marca que un estudiante pagó en efectivo: aparece en la lista como «pagó en efectivo», sin movimiento de créditos. | Funcional | ⏳ |
-| CA6 | Si el viaje se cancela, el estudiante recupera sus créditos, se descuentan del saldo del chofer y quedan los dos movimientos: el pago y la devolución. | Regla de negocio | ⏳ |
+| CA1 | El estudiante paga un viaje en curso con 5 créditos: se le descuentan, se suman al saldo del chofer y queda un comprobante con su ID, el código, el correo y el nombre del estudiante, la ruta, el viaje, la fecha, la hora y el monto. | Funcional | ✅ |
+| CA2 | Sin saldo suficiente, el pago se rechaza con «saldo insuficiente: paga en efectivo», no se cobra nada y el saldo no cambia. | Manejo de errores | ✅ |
+| CA3 | Un viaje se paga una sola vez: un reenvío del mismo pago (mismo `id_cliente`) no cobra de nuevo ni duplica el comprobante, y pagar otra vez ese viaje se rechaza con «ya pagaste este viaje». | Regla de negocio | ✅ |
+| CA4 | Al final de la ruta, el chofer ve los comprobantes de su viaje con el total y encuentra cada uno por el código o el nombre del estudiante, marcado «pagado». | Funcional | ✅ |
+| CA5 | El chofer marca que un estudiante pagó en efectivo: aparece en la lista como «pagó en efectivo», sin movimiento de créditos. | Funcional | ✅ |
+| CA6 | Si el viaje se cancela, el estudiante recupera sus créditos, se descuentan del saldo del chofer y quedan los dos movimientos: el pago y la devolución. | Regla de negocio | ✅ |
 
 Escenarios de prueba:
 
@@ -871,26 +871,26 @@ La relación criterio → test → archivo de código está en `docs/trazabilida
 | HU-09 | 5 | 5 | 0 |
 | HU-10 | 5 | 5 | 0 |
 | HU-11 | 5 | 5 | 0 |
-| HU-12 | 6 | 0 | 6 |
+| HU-12 | 6 | 6 | 0 |
 | HU-13 | 2 | 2 | 0 |
 | HU-14 | 3 | 3 | 0 |
 | HU-15 | 2 | 2 | 0 |
 | HU-16 | 4 | 0 | 4 |
 | HU-17 | 4 | 0 | 4 |
 | HU-18 | 5 | 5 | 0 |
-| **Total** | **75** | **61** | **14** |
+| **Total** | **75** | **67** | **8** |
 
 Por tipo de criterio:
 
 | Tipo | Criterios | Test en verde | Por hacer |
 |---|---:|---:|---:|
-| Funcional | 30 | 24 | 6 |
-| Regla de negocio | 33 | 26 | 7 |
-| Manejo de errores | 7 | 6 | 1 |
+| Funcional | 30 | 27 | 3 |
+| Regla de negocio | 33 | 28 | 5 |
+| Manejo de errores | 7 | 7 | 0 |
 | No funcional | 5 | 5 | 0 |
-| **Total** | **75** | **61** | **14** |
+| **Total** | **75** | **67** | **8** |
 
-Además de los 61 tests de criterios, hay 35 tests de soporte en pytest (importar el padrón, registrarse con el correo de la UPB cuando el padrón trae el de ejemplo (C-43), importar un respaldo, las horas del viaje real de la Ruta Sur, los WebSockets del viaje y de los chats, la notificación de mensajes al chofer, la validación de consultas, programar viajes desde el panel, cerrar los avisos al terminar el viaje, calibrar la distancia de llegada, no sugerir seguir si el bus va a tiempo, los reenvíos de la recarga y del retiro, rechazar una recarga, quién puede recargar o retirar y el motivo de un ajuste, 12 del simulador de T23 y 4 del despliegue de T22) y 38 pruebas de interfaz en Vitest: 18 de criterios (HU01-CA3, HU02-CA3, HU05-CA1, HU07-CA1, HU07-CA2, HU08-CA1 y CA4 en una misma prueba, HU10-CA1, HU10-CA2 y CA4 en una misma prueba, HU11-CA1, HU11-CA2, HU13-CA1, HU13-CA2, HU14-CA1 a CA3, HU15-CA1, HU15-CA2 y HU18-CA5) y 20 de soporte (el cliente de la API, la cola y el respaldo del modo registro, la pantalla del chofer, la consulta del viaje en curso, el aviso de mensajes nuevos, el panel de demo, la cámara del mapa, los tramos sin grabar del recorrido y aprobar una recarga desde el panel del administrador). Las pruebas de soporte no cuentan como criterios. Tampoco las 27 de punta a punta (T21), que corren la app real en el navegador con varias cuentas a la vez ([trazabilidad](trazabilidad.md), sección 2).
+Además de los 67 tests de criterios, hay 35 tests de soporte en pytest (importar el padrón, registrarse con el correo de la UPB cuando el padrón trae el de ejemplo (C-43), importar un respaldo, las horas del viaje real de la Ruta Sur, los WebSockets del viaje y de los chats, la notificación de mensajes al chofer, la validación de consultas, programar viajes desde el panel, cerrar los avisos al terminar el viaje, calibrar la distancia de llegada, no sugerir seguir si el bus va a tiempo, los reenvíos de la recarga y del retiro, rechazar una recarga, quién puede recargar o retirar y el motivo de un ajuste, 12 del simulador de T23 y 4 del despliegue de T22) y 40 pruebas de interfaz en Vitest: 20 de criterios (las anteriores y HU12-CA1 y HU12-CA4) y 20 de soporte (el cliente de la API, la cola y el respaldo del modo registro, la pantalla del chofer, la consulta del viaje en curso, el aviso de mensajes nuevos, el panel de demo, la cámara del mapa, los tramos sin grabar del recorrido y aprobar una recarga desde el panel del administrador). Las pruebas de soporte no cuentan como criterios. Tampoco las 27 de punta a punta (T21), que corren la app real en el navegador con varias cuentas a la vez ([trazabilidad](trazabilidad.md), sección 2).
 
 ## 8. Participación y asistencia utilizada
 
@@ -901,6 +901,8 @@ Además de los 61 tests de criterios, hay 35 tests de soporte en pytest (importa
 - **Sebastian Cruz:** implementó, verificó y corrigió tras la revisión HU-14 y HU-15 (T19, issue #14), incluidos sus canales privados y pantallas para celular.
 - **Hugo Zuñiga (30/11/2026):** unió `develop` en la rama de la corrección de T19 (#37) y resolvió sus conflictos con T16, el mapa y el formato C-41, sin cambiar lo que hace la corrección, con asistencia de Claude (Anthropic).
 - **Hugo Zuñiga (08/12/2026):** implementó HU-11 (recarga y ajustes de créditos, la parte de T17 que tomó por C-42) y HU-13 (T18), con los tests de sus criterios primero, con asistencia de Claude (Anthropic).
+- **Sebastian Cruz (09/12/2026):** implementó HU-12 (T17): pagos con créditos, comprobantes, registro de efectivo, lista filtrable del chofer y devolución al cancelar, con los seis tests de criterios primero y la pantalla del viaje.
+- **Asistencia de IA:** Sebastian usó OpenAI Codex para implementar y verificar HU-12 siguiendo la skill `implementar-historia` del repositorio.
 - **Asistencia de IA:** se usó Claude (Anthropic) para pasar los criterios de la sesión 6 a la forma Dado/Cuando/Entonces, proponer los nombres de los tests, dibujar los estados y la actividad del modo registro, y escribir los tests de la base; el 25/11/2026, para ajustar HU18-CA2 con lo que mostró el primer viaje real (C-23) y, esa noche, para pasar las decisiones del Product Owner a HU-07, HU-10, HU-11, HU-12 y HU-16. Sebastian usó OpenAI Codex para implementar y probar HU-05, HU-06, HU-14 y HU-15 siguiendo la skill `implementar-historia` del repositorio.
 - **Andrés Laura Vargas:** implementó HU-08 (T15, issue #10): proponer una parada tocando el recorrido, aprobarla o rechazarla, y las paradas activas.
 - **Andrés Laura Vargas:** implementó HU-09 y HU-10 (T16, issue #11), con HU07-CA6: el aviso de bus cerca, la sugerencia de seguir, «He subido», «Subió», «No se presentó» y el abordaje automático.

@@ -10,7 +10,10 @@ from .serializadores import (
     AjusteEntrada,
     RecargaEntrada,
     RetiroEntrada,
+    PagoEntrada,
+    PagoEfectivoEntrada,
     movimiento_a_dict,
+    pago_a_dict,
     recarga_a_dict,
 )
 
@@ -84,3 +87,29 @@ class RetirosVista(APIView):
             {"movimiento": movimiento_a_dict(movimiento), "saldo": servicios.saldo_de(request.user)},
             status=_codigo(creado),
         )
+
+
+class PagosDelViajeVista(APIView):
+    """HU-12. Lista los comprobantes del viaje y su total."""
+
+    def get(self, request, viaje_id):
+        _, pagos = servicios.pagos_del_viaje(request.user, viaje_id, request.query_params.get("buscar"))
+        return Response({"pagos": [pago_a_dict(pago) for pago in pagos], "total": sum(p.monto for p in pagos)})
+
+    def post(self, request, viaje_id):
+        datos = leer(PagoEntrada, request.data)
+        pago, creado = servicios.pagar_viaje(
+            request.user, viaje_id, datos["id_cliente"]
+        )
+        return Response({"pago": pago_a_dict(pago)}, status=_codigo(creado))
+
+
+class PagoEnEfectivoVista(APIView):
+    """HU-12. El chofer registra el efectivo sin mover créditos."""
+
+    def post(self, request, viaje_id):
+        datos = leer(PagoEfectivoEntrada, request.data)
+        pago, creado = servicios.marcar_pago_en_efectivo(
+            request.user, viaje_id, datos["estudiante"]
+        )
+        return Response({"pago": pago_a_dict(pago)}, status=_codigo(creado))

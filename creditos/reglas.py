@@ -9,6 +9,7 @@ from cuentas.reglas import verificar_es_administrador
 RECARGA_MINIMA = 5
 MULTIPLO_DE_LA_RECARGA = 5
 SALDO_INSUFICIENTE = "saldo insuficiente"
+PRECIO_DEL_VIAJE = 5
 
 __all__ = [
     "verificar_es_administrador",
@@ -18,9 +19,14 @@ __all__ = [
     "verificar_motivo",
     "verificar_monto_del_ajuste",
     "verificar_saldo_suficiente",
+    "verificar_saldo_para_pagar",
     "verificar_es_chofer",
     "verificar_monto_del_retiro",
     "verificar_mismo_reenvio",
+    "verificar_estudiante",
+    "verificar_viaje_en_curso",
+    "verificar_no_pago_antes",
+    "verificar_pago_en_efectivo",
 ]
 
 
@@ -59,6 +65,11 @@ def verificar_saldo_suficiente(saldo, monto_a_restar):
         raise Rechazo(SALDO_INSUFICIENTE)
 
 
+def verificar_saldo_para_pagar(saldo):
+    if saldo < PRECIO_DEL_VIAJE:
+        raise Rechazo("saldo insuficiente: paga en efectivo")
+
+
 # ---- HU-13: retiro del saldo del chofer (BUS-RF-18) ----
 
 def verificar_es_chofer(usuario):
@@ -76,3 +87,25 @@ def verificar_monto_del_retiro(monto):
 def verificar_mismo_reenvio(es_la_misma_operacion):
     if not es_la_misma_operacion:
         raise Rechazo("identificador de operación ya usado")
+
+
+# ---- HU-12: pago y comprobante (BUS-RF-16 y BUS-RF-17) ----
+
+def verificar_estudiante(usuario):
+    if not usuario.puede_actuar_como_estudiante:
+        raise SinPermiso("solo un estudiante puede pagar el viaje")
+
+
+def verificar_viaje_en_curso(viaje):
+    if viaje.estado != "en_curso":
+        raise Rechazo("el viaje no está en curso")
+
+
+def verificar_no_pago_antes(hay_pago):
+    if hay_pago:
+        raise Rechazo("ya pagaste este viaje")
+
+
+def verificar_pago_en_efectivo(usuario, viaje):
+    if viaje.chofer_id != usuario.pk and not usuario.es_administrador:
+        raise SinPermiso("solo el chofer de este viaje puede marcar pagos")

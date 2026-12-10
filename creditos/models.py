@@ -1,4 +1,4 @@
-"""Créditos: recargas y movimientos (HU-11 y HU-13; HU-12 agrega el pago).
+"""Créditos: recargas, pagos y movimientos (HU-11 a HU-13).
 
 El saldo de una cuenta es la suma de sus movimientos: nunca se guarda aparte.
 Cada recarga aprobada, ajuste o retiro es un movimiento completo o ninguno
@@ -43,6 +43,42 @@ class Recarga(models.Model):
         return f"{self.estudiante.nombre} · {self.monto} Bs · {self.get_estado_display()}"
 
 
+class PagoDeViaje(models.Model):
+    """El comprobante de un estudiante para un viaje concreto (HU-12)."""
+
+    class Medio(models.TextChoices):
+        CREDITOS = "creditos", "Créditos"
+        EFECTIVO = "efectivo", "Efectivo"
+
+    viaje = models.ForeignKey("viajes.Viaje", related_name="pagos", on_delete=models.PROTECT)
+    estudiante = models.ForeignKey(
+        settings.AUTH_USER_MODEL, related_name="pagos_de_viaje", on_delete=models.PROTECT
+    )
+    monto = models.PositiveIntegerField(default=5)
+    medio = models.CharField(max_length=10, choices=Medio.choices)
+    # Lo genera el celular para el pago con créditos; el efectivo lo marca el chofer.
+    id_cliente = models.CharField(max_length=64, unique=True, null=True, blank=True)
+    marcado_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        related_name="pagos_marcados",
+        on_delete=models.PROTECT,
+    )
+    pagado_en = models.DateTimeField()
+
+    class Meta:
+        ordering = ["pagado_en", "id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["viaje", "estudiante"], name="un_pago_por_estudiante_y_viaje"
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.estudiante.nombre} · {self.viaje} · {self.get_medio_display()}"
+
+
 class Movimiento(models.Model):
     """Un cambio del saldo de una cuenta, con signo: positivo suma y negativo resta."""
 
@@ -80,6 +116,14 @@ class Movimiento(models.Model):
     # Los retiros y ajustes llevan id_cliente: un reenvío no los repite.
     id_cliente = models.CharField(max_length=64, unique=True, null=True, blank=True)
     creado_en = models.DateTimeField()
+    viaje = models.ForeignKey(
+        "viajes.Viaje",
+        null=True,
+        blank=True,
+        related_name="movimientos_de_creditos",
+        on_delete=models.PROTECT,
+    )
+    comprobante = models.CharField(max_length=64, unique=True, null=True, blank=True)
 
     class Meta:
         ordering = ["-creado_en", "-id"]
