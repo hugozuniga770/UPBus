@@ -413,3 +413,33 @@ def _completar_abordaje(aviso, momento=None):
     al_viaje = {"tipo": "aviso_actualizado", "aviso": aviso.pk, "estado": aviso.estado}
     transaction.on_commit(lambda: _publicar_al_chofer(aviso.viaje_id, al_chofer))
     transaction.on_commit(lambda: _enviar_posicion(aviso.viaje_id, al_viaje))
+
+def confirmados_del_viaje(usuario, viaje_id, ahora=None):
+    viaje = buscar_viaje(viaje_id)
+    reglas.verificar_puede_ver_confirmados(viaje, usuario)
+    confirmados = list(
+        viaje.avisos.select_related("estudiante", "parada").filter(
+            estado=AvisoDeSubida.Estado.CONFIRMADO
+        )
+    )
+    total = len(confirmados)
+    referencia = ahora or ahora_local()
+    salida = reglas_de_rutas.salida_programada(viaje.horario.salida, referencia)
+    minutos_restantes = (salida - referencia).total_seconds() / 60
+    aviso_minimo = reglas.evaluar_aviso_minimo(total, minutos_restantes)
+    return {
+        "viaje_id": viaje.pk,
+        "estado_viaje": viaje.estado,
+        "total_confirmados": total,
+        "minimo_requerido": reglas.MINIMO_CONFIRMADOS_AVISO,
+        "aviso_minimo": aviso_minimo,
+        "confirmados": [
+            {
+                "id": a.pk,
+                "estudiante": {"id": a.estudiante_id, "nombre": a.estudiante.nombre},
+                "parada": {"id": a.parada_id, "nombre": a.parada.nombre},
+                "estado": a.estado,
+            }
+            for a in confirmados
+        ],
+    }

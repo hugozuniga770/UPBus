@@ -150,3 +150,40 @@ class PasoPorParada(models.Model):
 
     class Meta:
         ordering = ["-ocurrido_en", "-id"]
+
+class CambioDeRuta(models.Model):
+    """Propuesta de cambio en una ruta o su horario (HU-16, C-32, P-25)."""
+
+    class Estado(models.TextChoices):
+        PENDIENTE = "pendiente", "Pendiente"
+        APROBADO = "aprobado", "Aprobado"
+        RECHAZADO = "rechazado", "Rechazado"
+
+    ruta = models.ForeignKey(Ruta, related_name="cambios", on_delete=models.CASCADE)
+    horario = models.ForeignKey(
+        Horario, null=True, blank=True, related_name="cambios", on_delete=models.SET_NULL
+    )
+    propuesto_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL, related_name="cambios_de_ruta", on_delete=models.PROTECT
+    )
+    nombre = models.CharField(max_length=60, blank=True)
+    punto_de_partida = models.CharField(max_length=150, blank=True)
+    nota = models.CharField(max_length=200, blank=True)
+    recorrido = models.JSONField(null=True, blank=True)
+    salida = models.TimeField(null=True, blank=True)
+    estado = models.CharField(max_length=12, choices=Estado.choices, default=Estado.PENDIENTE)
+    creado_en = models.DateTimeField(auto_now_add=True)
+    revisado_en = models.DateTimeField(null=True, blank=True)
+    revisado_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        related_name="cambios_de_ruta_revisados",
+        on_delete=models.SET_NULL,
+    )
+
+    class Meta:
+        ordering = ["-creado_en", "-id"]
+
+    def __str__(self):
+        return f"Cambio #{self.pk} · {self.ruta} · {self.get_estado_display()}"

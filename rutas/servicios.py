@@ -18,7 +18,7 @@ from .models import (
     PasoPorParada,
     PuntoDeRegistro,
     RegistroDeRecorrido,
-    Ruta,
+    Ruta, CambioDeRuta,
 )
 
 
@@ -395,3 +395,107 @@ def cargar_registros_guardados(usuario, ruta):
         if not ya_importado:
             cargados.append({"archivo": archivo.name, **importar_registro(usuario, datos)})
     return cargados
+
+def buscar_cambio(cambio_id):
+    cambio = (
+        CambioDeRuta.objects.select_related("ruta", "horario", "propuesto_por", "revisado_por")
+        .filter(pk=cambio_id)
+        .first()
+    )
+    if cambio is None:
+        raise NoExiste("el cambio de ruta no existe")
+    return cambio
+
+
+def listar_cambios_ruta(ruta_id):
+    ruta = buscar_ruta(ruta_id)
+    return list(ruta.cambios.select_related("propuesto_por", "horario").all())
+
+
+def _aplicar_cambio_en_bd(cambio):
+    ruta = cambio.ruta
+    campos_ruta = []
+    if cambio.nombre:
+        ruta.nombre = cambio.nombre
+        campos_ruta.append("nombre")
+    if cambio.punto_de_partida:
+        ruta.punto_de_partida = cambio.punto_de_partida
+        campos_ruta.append("punto_de_partida")
+    if cambio.nota is not None and cambio.nota != "":
+        ruta.nota = cambio.nota
+        campos_ruta.append("nota")
+    if cambio.recorrido is not None:
+        ruta.recorrido = cambio.recorrido
+        campos_ruta.append("recorrido")
+    if campos_ruta:
+        ruta.save(update_fields=campos_ruta)
+
+    if cambio.horario is not None and cambio.salida is not None:
+        horario = cambio.horario
+        horario.salida = cambio.salida
+        horario.save(update_fields=["salida"])
+
+
+@transaction.atomic
+def proponer_cambio_ruta(
+    usuario,
+    ruta_id,
+    horario=None,
+    nombre="",
+    punto_de_partida="",
+    nota="",
+    recorrido=None,
+    salida=None,
+    llegada_limite=None,
+):
+    reglas.verificar_puede_modificar_ruta(usuario)
+    reglas.verificar_sin_cambio_llegada_chofer(usuario, llegada_limite)
+    ruta = buscar_ruta(ruta_id)
+    obj_horario = buscar_horario(horario)
+    reglas.verificar_horario_de_la_ruta(obj_horario, ruta)
+    if recorrido is not None:
+        for lat, lng in recorrido:
+            reglas.verificar_coordenadas(lat, lng)
+
+    cambio = CambioDeRuta.objects.create(
+        ruta=ruta,
+        horario=obj_horario,
+        propuesto_por=usuario,
+        nombre=(nombre or "").strip(),
+        punto_de_partida=(punto_de_partida or "").strip(),
+        nota=(nota or "").strip(),
+        recorrido=recorrido,
+        salida=salida,
+    )
+    if getattr(usuario, "es_administrador", False):
+        _aplicar_cambio_en_bd(cambio)
+        cambio.estado = CambioDeRuta.Estado.APROBADO
+        cambio.revisado_en = ahora_local()
+        cambio.revisado_por = usuario
+        cambio.save(update_fields=["estado", "revisado_en", "revisado_por"])
+    return cambio
+
+
+@transaction.atomic
+def aprobar_cambio_ruta(usuario, cambio_id):
+    reglas.verificar_puede_aprobar_parada(usuario)
+    cambio = buscar_cambio(cambio_id)
+    reglas.verificar_cambio_pendiente(cambio)
+    _aplicar_cambio_en_bd(cambio)
+    cambio.estado = CambioDeRuta.Estado.APROBADO
+    cambio.revisado_en = ahora_local()
+    cambio.revisado_por = usuario
+    cambio.save(update_fields=["estado", "revisado_en", "revisado_por"])
+    return cambio
+
+
+@transaction.atomic
+def rechazar_cambio_ruta(usuario, cambio_id):
+    reglas.verificar_puede_aprobar_parada(usuario)
+    cambio = buscar_cambio(cambio_id)
+    reglas.verificar_cambio_pendiente(cambio)
+    cambio.estado = CambioDeRuta.Estado.RECHAZADO
+    cambio.revisado_en = ahora_local()
+    cambio.revisado_por = usuario
+    cambio.save(update_fields=["estado", "revisado_en", "revisado_por"])
+    return cambio

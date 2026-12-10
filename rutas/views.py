@@ -14,7 +14,7 @@ from .serializadores import (
     parada_a_dict,
     registro_a_dict,
     ruta_detallada,
-    ruta_resumida,
+    ruta_resumida, cambio_a_dict, CambioRutaEntrada,
 )
 
 
@@ -117,3 +117,31 @@ class RechazarParadaVista(APIView):
     def post(self, request, parada_id):
         parada = servicios.rechazar_parada(request.user, parada_id)
         return Response({"parada": parada_a_dict(parada)})
+
+class CambiosRutaVista(APIView):
+    """HU-16. GET/POST /api/rutas/<id>/cambios"""
+
+    def get(self, request, ruta_id):
+        cambios = servicios.listar_cambios_ruta(ruta_id)
+        return Response({"cambios": [cambio_a_dict(c) for c in cambios]})
+
+    def post(self, request, ruta_id):
+        datos = leer(CambioRutaEntrada, request.data)
+        cambio = servicios.proponer_cambio_ruta(request.user, ruta_id, **datos)
+        return Response({"cambio": cambio_a_dict(cambio)}, status=status.HTTP_201_CREATED)
+
+
+class AprobarCambioRutaVista(APIView):
+    """HU-16. POST /api/cambios-ruta/<id>/aprobar"""
+
+    def post(self, request, cambio_id):
+        cambio = servicios.aprobar_cambio_ruta(request.user, cambio_id)
+        return Response({"cambio": cambio_a_dict(cambio)})
+
+
+class RechazarCambioRutaVista(APIView):
+    """HU-16. POST /api/cambios-ruta/<id>/rechazar"""
+
+    def post(self, request, cambio_id):
+        cambio = servicios.rechazar_cambio_ruta(request.user, cambio_id)
+        return Response({"cambio": cambio_a_dict(cambio)})

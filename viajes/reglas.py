@@ -7,6 +7,8 @@ from comun.rechazos import Rechazo, SinPermiso
 DISTANCIA_BUS_CERCA_M = 500  # RF-13
 DISTANCIA_BUS_ALEJADO_M = 100  # C-30, P-33
 DISTANCIA_A_BORDO_M = 50  # C-30, P-33
+MINIMO_CONFIRMADOS_AVISO = 15
+MINUTOS_ANTICIPACION_MINIMO = 30
 
 
 def verificar_es_su_viaje(viaje, usuario):
@@ -139,3 +141,19 @@ def cumple_abordaje_automatico(posicion_bus, punto_parada, ubicacion_actual, ant
     if distancia_en_metros(posicion_bus, punto_parada) <= DISTANCIA_BUS_ALEJADO_M:
         return False
     return distancia_en_metros(ubicacion_actual, posicion_bus) < DISTANCIA_A_BORDO_M
+
+def verificar_puede_ver_confirmados(viaje, usuario):
+    if getattr(usuario, "es_administrador", False):
+        return
+    if viaje.chofer_id != usuario.pk:
+        raise SinPermiso("este viaje no es tuyo")
+
+
+def evaluar_aviso_minimo(total_confirmados, minutos_hasta_salida):
+    if minutos_hasta_salida is not None and minutos_hasta_salida <= MINUTOS_ANTICIPACION_MINIMO:
+        if total_confirmados < MINIMO_CONFIRMADOS_AVISO:
+            return (
+                f"Aviso de mínimo: el viaje tiene {total_confirmados} confirmados "
+                f"(mínimo requerido: {MINIMO_CONFIRMADOS_AVISO})."
+            )
+    return None
