@@ -1,7 +1,7 @@
 # Trazabilidad: requisito → criterio → test → código
 
 - Proyecto: UPBus — Buses UPB en tiempo real (UPB Santa Cruz)
-- Fecha: 18/11/2026 · Actualizado: 10/12/2026 (escenarios «He subido» y «Abordaje automático» del simulador, T23). El 09/12/2026: recorrido por las calles (C-44) y registro con el correo de la UPB cuando el padrón trae el de ejemplo (C-43). El 08/12/2026: HU-11 y HU-13, con sus pruebas de soporte y la de punta a punta de los créditos (C-42). El 30/11/2026: pruebas de soporte de la corrección de T19 (#37). El 27/11/2026: columna «Tipo» de cada criterio (C-41, mediodía); antes, T16 y las pruebas de soporte de la cámara del mapa. El 25/11/2026: C-23, C-25; 75 criterios desde C-29 y C-30 · Tarea T21 (empezada con la base) · Issue: [#16](https://github.com/hugozuniga770/UPBus/issues/16)
+- Fecha: 18/11/2026 · Actualizado: 10/12/2026 (escenarios «He subido» y «Abordaje automático» del simulador, T23, y prueba del despliegue automático con el Deploy Hook, T22). El 09/12/2026: recorrido por las calles (C-44) y registro con el correo de la UPB cuando el padrón trae el de ejemplo (C-43). El 08/12/2026: HU-11 y HU-13, con sus pruebas de soporte y la de punta a punta de los créditos (C-42). El 30/11/2026: pruebas de soporte de la corrección de T19 (#37). El 27/11/2026: columna «Tipo» de cada criterio (C-41, mediodía); antes, T16 y las pruebas de soporte de la cámara del mapa. El 25/11/2026: C-23, C-25; 75 criterios desde C-29 y C-30 · Tarea T21 (empezada con la base) · Issue: [#16](https://github.com/hugozuniga770/UPBus/issues/16)
 - Criterios completos: [Sesión 7](sesion-07-modelos.md) · Requisitos: [Sesión 6](sesion-06-requisitos.md)
 
 ## 0. Cómo se mantiene
@@ -104,6 +104,7 @@ No son criterios: prueban herramientas que usan las historias.
 | `tests/test_despliegue.py::test_T22_django_entrega_la_interfaz_compilada` | Django entrega la aplicación React en rutas del navegador como `/rutas` |
 | `tests/test_despliegue.py::test_T22_render_no_incluye_secretos_y_arranca_con_asgi` | El plan gratuito no contiene secretos y el contenedor arranca la aplicación ASGI con Daphne |
 | `tests/test_despliegue.py::test_T22_produccion_registra_errores_y_desarrollo_usa_finders` | Los errores de Django llegan a la consola de Render y WhiteNoise usa los buscadores locales solo en desarrollo |
+| `tests/test_despliegue.py::test_T22_despliega_en_render_solo_si_pasan_las_pruebas_en_develop` | La integración continua llama al Deploy Hook de Render solo en `develop` y después de las tres pruebas, y la URL del hook no está en el repositorio |
 | `frontend/src/paginas/Demo.test.jsx` (3 pruebas) | El panel de demo manda el escenario, la ruta, la parada y la velocidad elegidos, también en el abordaje automático, y muestra la causa de un rechazo |
 | `frontend/src/componentes/AvisosDelViaje.test.jsx` | «Van a subir» marca los mensajes directos nuevos y limpia la marca al abrir la conversación |
 | `frontend/src/paginas/Rutas.test.jsx` (4 pruebas de soporte) | Vuelve a buscar el viaje en curso cada 30 s. La cámara del mapa muestra la ruta entera al llegar y con «Toda la ruta», va a la parada tocada en la lista o en el mapa, y sigue al bus hasta que se arrastra el mapa; tocar el bus lo vuelve a seguir |
