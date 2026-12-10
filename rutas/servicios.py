@@ -296,9 +296,9 @@ def terminar_registro(usuario, registro_id, ahora=None):
                            marca.marcada_en, registro)
 
     if not ruta.recorrido:
-        puntos = list(registro.puntos.order_by("tomado_en").values_list("latitud", "longitud"))
+        puntos = _recorrido_del_registro(registro)
         if len(puntos) >= 2:
-            ruta.recorrido = recorrido_por_las_calles_guardado(ruta.clave) or [[lat, lng] for lat, lng in puntos]
+            ruta.recorrido = recorrido_por_las_calles_guardado(ruta.clave) or puntos
             ruta.save(update_fields=["recorrido"])
 
     reordenar_paradas(ruta)
@@ -389,14 +389,30 @@ def recorrido_por_las_calles_guardado(clave):
     return puntos if puntos and len(puntos) >= 2 else None
 
 
-def usar_el_recorrido_por_las_calles(ruta):
+def _recorrido_del_registro(registro):
+    """Las posiciones del registro en orden, como las guardó el GPS: [[latitud, longitud], ...]."""
+    puntos = registro.puntos.order_by("tomado_en", "id").values_list("latitud", "longitud")
+    return [[latitud, longitud] for latitud, longitud in puntos]
+
+
+def es_el_recorrido_grabado(ruta):
+    """Si el recorrido de la ruta es, tal cual, el que tomó el GPS en uno de sus registros."""
+    terminados = ruta.registros.filter(estado=RegistroDeRecorrido.Estado.TERMINADO)
+    return any(_recorrido_del_registro(registro) == ruta.recorrido for registro in terminados)
+
+
+def usar_el_recorrido_por_las_calles(ruta, siempre=False):
     """Cambia el recorrido grabado de la ruta por el que sigue las calles, si está en el repositorio.
 
     Una ruta que todavía no tiene recorrido no se toca: lo recibe al terminar su primer registro.
-    Devuelve si cambió.
+    Tampoco una cuyo recorrido ya no es el grabado, como uno cambiado y aprobado en la app
+    (HU-16): ese le gana al archivo (C-45). Con `siempre` lo cambia igual; así lo usa
+    `ajustar_recorrido`, para revisar en el mapa el archivo recién hecho. Devuelve si cambió.
     """
     puntos = recorrido_por_las_calles_guardado(ruta.clave)
     if not ruta.recorrido or puntos is None or ruta.recorrido == puntos:
+        return False
+    if not siempre and not es_el_recorrido_grabado(ruta):
         return False
     ruta.recorrido = puntos
     ruta.save(update_fields=["recorrido"])

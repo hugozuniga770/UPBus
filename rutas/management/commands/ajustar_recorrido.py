@@ -7,7 +7,8 @@ Uso:
 Toma el respaldo del modo registro de la ruta (el más reciente de `rutas/datos/registros/`
 si no se indica otro), lo pasa por las calles con OSRM y deja el resultado en
 `rutas/datos/recorridos/<clave>.json`. Necesita internet. Después: revisar la ruta en el
-mapa, subir el archivo en un Pull Request y, en el hosting, `cargar_rutas` lo aplica solo.
+mapa, subir el archivo en un Pull Request y, en el hosting, `cargar_rutas` lo aplica solo
+si la ruta todavía tiene el recorrido grabado (C-45). En esta base lo aplica siempre.
 """
 import json
 from datetime import datetime
@@ -85,6 +86,6 @@ class Command(BaseCommand):
             self.stdout.write(aviso(f"  {marca.get('nombre') or 'Parada'}: a {metros:.0f} m del recorrido"))
 
         ruta = Ruta.objects.filter(clave=clave).first()
-        if ruta is not None and servicios.usar_el_recorrido_por_las_calles(ruta):
+        if ruta is not None and servicios.usar_el_recorrido_por_las_calles(ruta, siempre=True):
             self.stdout.write("La ruta de esta base ya usa el recorrido nuevo.")
         self.stdout.write("Revisa la ruta en el mapa antes de subir el archivo.")
