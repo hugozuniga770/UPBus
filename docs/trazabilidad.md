@@ -1,7 +1,7 @@
 # Trazabilidad: requisito → criterio → test → código
 
 - Proyecto: UPBus — Buses UPB en tiempo real (UPB Santa Cruz)
-- Fecha: 18/11/2026 · Actualizado: 09/12/2026 (recorrido por las calles, C-44; registro con el correo de la UPB cuando el padrón trae el de ejemplo, C-43). El 08/12/2026: HU-11 y HU-13, con sus pruebas de soporte y la de punta a punta de los créditos (C-42). El 30/11/2026: pruebas de soporte de la corrección de T19 (#37). El 27/11/2026: columna «Tipo» de cada criterio (C-41, mediodía); antes, T16 y las pruebas de soporte de la cámara del mapa. El 25/11/2026: C-23, C-25; 75 criterios desde C-29 y C-30 · Tarea T21 (empezada con la base) · Issue: [#16](https://github.com/hugozuniga770/UPBus/issues/16)
+- Fecha: 18/11/2026 · Actualizado: 10/12/2026 (el despliegue no pisa un recorrido cambiado en la app, C-45). El 09/12/2026: recorrido por las calles, C-44; registro con el correo de la UPB cuando el padrón trae el de ejemplo, C-43. El 08/12/2026: HU-11 y HU-13, con sus pruebas de soporte y la de punta a punta de los créditos (C-42). El 30/11/2026: pruebas de soporte de la corrección de T19 (#37). El 27/11/2026: columna «Tipo» de cada criterio (C-41, mediodía); antes, T16 y las pruebas de soporte de la cámara del mapa. El 25/11/2026: C-23, C-25; 75 criterios desde C-29 y C-30 · Tarea T21 (empezada con la base) · Issue: [#16](https://github.com/hugozuniga770/UPBus/issues/16)
 - Criterios completos: [Sesión 7](sesion-07-modelos.md) · Requisitos: [Sesión 6](sesion-06-requisitos.md)
 
 ## 0. Cómo se mantiene
@@ -112,7 +112,7 @@ No son criterios: prueban herramientas que usan las historias.
 | `tests/test_hu11_recarga.py` (3 pruebas de soporte) | Un reenvío de la recarga con el mismo `id_cliente` no la duplica; el administrador ve las recargas pendientes y rechaza una, que ya no se puede aprobar; un chofer no pide recargas y un ajuste sin motivo se rechaza |
 | `tests/test_hu13_retiro.py` (2 pruebas de soporte) | Un reenvío del retiro no retira dos veces y solo un chofer retira su saldo |
 | `tests/test_hu01_registro.py` (2 pruebas de soporte, C-43) | Con el correo de ejemplo `<código>@upb.example` en el padrón, la persona se registra con su correo de la UPB y entra con él; no se aceptan correos de fuera de la UPB ni uno que ya usa otra cuenta, y si el padrón trae un correo de la UPB tiene que ser ese |
-| `tests/test_recorrido_por_las_calles.py` (10 pruebas de soporte, C-44) | Con un OSRM falso: las posiciones del registro se pegan a las calles, se quitan las idas y vueltas del GPS salvo que una parada esté en ellas, los tramos sueltos y las paradas de las puntas se unen por las calles, la precisión del GPS limita cuánto se mueve cada posición, más de 100 posiciones van en trozos y un error de OSRM se informa; `ajustar_recorrido` guarda el archivo de la Ruta Sur, `cargar_rutas` cambia el recorrido grabado por ese y el primer registro de una ruta lo usa |
+| `tests/test_recorrido_por_las_calles.py` (11 pruebas de soporte, C-44 y C-45) | Con un OSRM falso: las posiciones del registro se pegan a las calles, se quitan las idas y vueltas del GPS salvo que una parada esté en ellas, los tramos sueltos y las paradas de las puntas se unen por las calles, la precisión del GPS limita cuánto se mueve cada posición, más de 10 posiciones van en trozos y un error de OSRM se informa; `ajustar_recorrido` guarda el archivo de la Ruta Sur, `cargar_rutas` cambia el recorrido grabado por ese pero no uno cambiado en la app (C-45), y el primer registro de una ruta lo usa |
 | `frontend/src/paginas/Creditos.test.jsx` (1 prueba de soporte) | El administrador aprueba una recarga pendiente desde la pantalla y sale de la lista |
 
 ### Pruebas de punta a punta (T21)
@@ -139,6 +139,7 @@ Los 14 criterios restantes (HU-12, HU-16 y HU-17) están en la [sesión 7](sesio
 - **Hugo Zuñiga:** dejó la base con estos tests.
 - **Andrés Laura Vargas:** implementó HU-08 (T15) con sus cuatro tests.
 - **Andrés Laura Vargas:** implementó HU-09, HU-10 y HU07-CA6 (T16) con sus once tests.
+- **Hugo Zuñiga (10/12/2026):** agregó la prueba de soporte de C-45, que el despliegue no pise un recorrido cambiado en la app, con asistencia de Claude (Anthropic).
 - **Hugo Zuñiga (08/12/2026):** agregó la trazabilidad de HU-11 y HU-13 (C-42), sus pruebas de soporte y la de punta a punta de los créditos, con asistencia de Claude (Anthropic).
 - **Hugo Zuñiga (27/11/2026, mediodía):** agregó el tipo de cada criterio (C-41), con asistencia de Claude (Anthropic).
 - **Hugo Zuñiga (27/11/2026):** agregó la trazabilidad de T16 y la prueba de soporte de la sugerencia al revisarla, y las pruebas de soporte de la cámara del mapa y de los tramos sin grabar, con asistencia de Claude (Anthropic).
