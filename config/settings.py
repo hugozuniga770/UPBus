@@ -123,6 +123,10 @@ def _base_de_datos():
         "default": {
             "ENGINE": "django.db.backends.sqlite3",
             "NAME": os.environ.get("UPBUS_BD", str(BASE_DIR / "db.sqlite3")),
+            # La simulación del panel Demo escribe mientras otros piden cosas al servidor.
+            # Con IMMEDIATE, cada transacción toma el turno de escribir al empezar y espera
+            # hasta 20 s si otra lo tiene, en vez de fallar con «database is locked».
+            "OPTIONS": {"transaction_mode": "IMMEDIATE", "timeout": 20},
         }
     }
 
