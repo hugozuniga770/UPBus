@@ -298,7 +298,7 @@ def terminar_registro(usuario, registro_id, ahora=None):
     if not ruta.recorrido:
         puntos = list(registro.puntos.order_by("tomado_en").values_list("latitud", "longitud"))
         if len(puntos) >= 2:
-            ruta.recorrido = [[lat, lng] for lat, lng in puntos]
+            ruta.recorrido = recorrido_por_las_calles_guardado(ruta.clave) or [[lat, lng] for lat, lng in puntos]
             ruta.save(update_fields=["recorrido"])
 
     reordenar_paradas(ruta)
@@ -375,6 +375,32 @@ def importar_registro(usuario, datos):
 
 
 REGISTROS_GUARDADOS = Path(__file__).resolve().parent / "datos" / "registros"
+RECORRIDOS_POR_LAS_CALLES = Path(__file__).resolve().parent / "datos" / "recorridos"
+
+
+def recorrido_por_las_calles_guardado(clave):
+    """El recorrido de la ruta ajustado a las calles (`ajustar_recorrido`, C-44), o `None`."""
+    archivo = RECORRIDOS_POR_LAS_CALLES / f"{clave}.json"
+    if not archivo.exists():
+        return None
+    with open(archivo, encoding="utf-8") as contenido:
+        datos = json.load(contenido)
+    puntos = datos.get("puntos") if datos.get("formato") == "upbus-recorrido" else None
+    return puntos if puntos and len(puntos) >= 2 else None
+
+
+def usar_el_recorrido_por_las_calles(ruta):
+    """Cambia el recorrido grabado de la ruta por el que sigue las calles, si está en el repositorio.
+
+    Una ruta que todavía no tiene recorrido no se toca: lo recibe al terminar su primer registro.
+    Devuelve si cambió.
+    """
+    puntos = recorrido_por_las_calles_guardado(ruta.clave)
+    if not ruta.recorrido or puntos is None or ruta.recorrido == puntos:
+        return False
+    ruta.recorrido = puntos
+    ruta.save(update_fields=["recorrido"])
+    return True
 
 
 def cargar_registros_guardados(usuario, ruta):

@@ -215,3 +215,7 @@ UPBUS_PADRON = os.environ.get("UPBUS_PADRON") or None
 # BUS-RF-11: metros a los que el bus «llega» a una parada. Se calibra con los
 # viajes de prueba sin cambiar el código (C-34).
 UPBUS_RADIO_DE_LLEGADA_M = float(os.environ.get("UPBUS_RADIO_DE_LLEGADA_M", "50"))
+
+# C-44: ruteador de OpenStreetMap con el que `ajustar_recorrido` pasa un registro
+# grabado a las calles. La app no lo usa mientras corre.
+UPBUS_OSRM_URL = os.environ.get("UPBUS_OSRM_URL", "https://router.project-osrm.org")

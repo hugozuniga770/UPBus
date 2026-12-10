@@ -15,6 +15,7 @@ from django.core.management import call_command
 from comun.geo import distancia_en_metros
 from comun.rechazos import Rechazo
 from comun.tiempo import ZONA_HORARIA
+from rutas import servicios as servicios_de_rutas
 from rutas.models import Parada, PasoPorParada, RegistroDeRecorrido, Ruta
 from viajes import simulador
 from viajes.models import AvisoDeSubida, Viaje
@@ -180,7 +181,7 @@ def test_el_panel_carga_el_recorrido_grabado_si_la_ruta_no_lo_tiene(cliente_de, 
     ]
     assert segunda.json()["simulacion"]["notas"] == []  # la segunda vez ya lo tiene
     ruta_sur.refresh_from_db()
-    assert len(ruta_sur.recorrido) == 96
+    assert ruta_sur.recorrido == servicios_de_rutas.recorrido_por_las_calles_guardado("sur")  # C-44
     assert ruta_sur.paradas.filter(estado=Parada.Estado.APROBADA).count() == 9
     assert RegistroDeRecorrido.objects.get(ruta=ruta_sur).usuario == hugo
 
