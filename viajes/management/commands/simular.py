@@ -4,6 +4,7 @@ Uso:
     python manage.py simular --lista
     python manage.py simular recorrido --ruta sur --velocidad 10
     python manage.py simular no_se_presenta --ruta sur --parada "Banco Ganadero"
+    python manage.py simular abordaje_automatico --ruta sur --sin-esperar
 
 Usa los mismos servicios que la app. Los viajes simulados no enseñan horas (C-28).
 """
@@ -22,11 +23,11 @@ class Command(BaseCommand):
     help = "Simula un viaje con los mismos servicios de la app (T23)"
 
     def add_arguments(self, parser):
-        parser.add_argument("escenario", nargs="?", help="recorrido o no_se_presenta")
+        parser.add_argument("escenario", nargs="?", help="recorrido, no_se_presenta, he_subido o abordaje_automatico")
         parser.add_argument("--ruta", default="sur", help="Clave de la ruta; por defecto, sur (la grabada en REG-01)")
         parser.add_argument("--horario", help="Hora de salida, por ejemplo 06:40; por defecto, el primer ingreso")
         parser.add_argument("--velocidad", type=float, default=10, help="Cuántas veces más rápido que el real (1 a 60)")
-        parser.add_argument("--parada", help="Nombre de la parada del estudiante (no_se_presenta)")
+        parser.add_argument("--parada", help="Nombre de la parada del estudiante (no_se_presenta, he_subido y abordaje_automatico)")
         parser.add_argument("--sin-esperar", action="store_true", help="Corre sin esperas, para probar")
         parser.add_argument("--lista", action="store_true", help="Muestra los escenarios")
 

@@ -94,6 +94,56 @@ def test_el_estudiante_que_no_sube_queda_no_se_presento(ruta):
     assert any("no se presentó" in nota for nota in resumen["notas"])
 
 
+def test_el_estudiante_toca_he_subido_cuando_llega_el_bus(ruta):
+    resumen = simulador.correr("he_subido", ruta.clave, reloj=reloj_de_prueba())
+
+    aviso = AvisoDeSubida.objects.get(viaje_id=resumen["viaje"])
+    assert aviso.parada.nombre == "Sevilla"
+    assert aviso.estado == "a_bordo"
+    assert aviso.ubicacion_en is None  # al subir deja de compartir su ubicación
+    assert "Estudiante de la simulación tocó «He subido» en Sevilla" in resumen["notas"]
+    assert not any("no se presentó" in nota for nota in resumen["notas"])
+
+
+def test_el_estudiante_sube_sin_tocar_nada_y_la_app_lo_detecta(ruta, monkeypatch):
+    """HU10-CA5: su ubicación va con el bus, así que queda A bordo sin que nadie toque nada."""
+    def nadie_toca_nada(*args, **kwargs):
+        raise AssertionError("en este escenario nadie toca «He subido» ni «Subió»")
+
+    monkeypatch.setattr(simulador.servicios, "marcar_a_bordo", nadie_toca_nada)
+
+    resumen = simulador.correr("abordaje_automatico", ruta.clave, reloj=reloj_de_prueba())
+
+    aviso = AvisoDeSubida.objects.get(viaje_id=resumen["viaje"])
+    assert aviso.parada.nombre == "Sevilla"
+    assert aviso.estado == "a_bordo"
+    assert aviso.ubicacion_en is None
+    notas = resumen["notas"]
+    subio = notas.index("Estudiante de la simulación sube al bus en Sevilla sin tocar nada")
+    detectado = notas.index("La app detectó que Estudiante de la simulación subió: a bordo")
+    en_petrol = notas.index("El bus está en Petrol")
+    assert subio < detectado < en_petrol  # lo detecta antes de la parada siguiente
+
+
+def test_en_la_ruta_sur_grabada_la_app_detecta_que_subio(sebastian):
+    call_command("cargar_rutas", stdout=StringIO())
+    call_command("importar_registro", str(REG_01), "--usuario", "70002", stdout=StringIO())
+
+    resumen = simulador.correr("abordaje_automatico", "sur", reloj=reloj_de_prueba())
+
+    aviso = AvisoDeSubida.objects.get(viaje_id=resumen["viaje"])
+    assert aviso.estado == "a_bordo"
+    assert "La app detectó que Estudiante de la simulación subió: a bordo" in resumen["notas"]
+
+
+@pytest.mark.parametrize("escenario", ["he_subido", "abordaje_automatico"])
+def test_para_subir_elige_una_parada_antes_de_la_ultima(ruta, escenario):
+    with pytest.raises(Rechazo, match="elige una parada antes de la última: el estudiante sube y sigue en el bus"):
+        simulador.correr(escenario, ruta.clave, reloj=reloj_de_prueba(), parada="Campos")
+
+    assert not Viaje.objects.exists()
+
+
 def test_rechaza_una_ruta_sin_recorrido(ruta_norte):
     with pytest.raises(Rechazo, match="la ruta no tiene recorrido: grábala con el modo registro"):
         simulador.correr("recorrido", ruta_norte.clave, reloj=reloj_de_prueba())
@@ -138,7 +188,7 @@ def test_el_administrador_corre_un_escenario_desde_el_panel(cliente_de, hugo, ru
 
     assert respuesta.status_code == 202
     panel = cliente_de(hugo).get("/api/simulaciones").json()
-    assert [e["clave"] for e in panel["escenarios"]] == ["recorrido", "no_se_presenta"]
+    assert [e["clave"] for e in panel["escenarios"]] == ["recorrido", "no_se_presenta", "he_subido", "abordaje_automatico"]
     simulacion = panel["simulaciones"][0]
     assert simulacion["estado"] == "terminada"
     assert Viaje.objects.get(pk=simulacion["viaje"]).simulado

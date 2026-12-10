@@ -11,7 +11,14 @@ const COLOR = {
   detenida: "bg-fondo text-suave",
   fallo: "bg-[#fdecea] text-[#8a1c13]",
 };
-const NOMBRE_DEL_ESCENARIO = { recorrido: "Recorrido", no_se_presenta: "No se presenta" };
+const NOMBRE_DEL_ESCENARIO = {
+  recorrido: "Recorrido",
+  no_se_presenta: "No se presenta",
+  he_subido: "He subido",
+  abordaje_automatico: "Abordaje automático",
+};
+// Escenarios con un estudiante que avisa «Voy a subir» en la parada que se elija.
+const CON_ESTUDIANTE = ["no_se_presenta", "he_subido", "abordaje_automatico"];
 const campo = "mt-1 w-full rounded-xl border border-black/10 bg-white px-3 py-2.5";
 
 /** T23: el administrador corre escenarios con los mismos servicios que la app. */
@@ -66,7 +73,7 @@ export default function Demo() {
   async function iniciar(evento) {
     evento.preventDefault();
     const envio = { escenario: datos.escenario, ruta: Number(datos.ruta), velocidad: Number(datos.velocidad) };
-    if (datos.escenario === "no_se_presenta" && datos.parada) envio.parada = Number(datos.parada);
+    if (CON_ESTUDIANTE.includes(datos.escenario) && datos.parada) envio.parada = Number(datos.parada);
     try {
       const { simulacion } = await api.iniciarSimulacion(envio);
       setMensaje({
@@ -118,7 +125,7 @@ export default function Demo() {
             ))}
           </select>
         </label>
-        {datos.escenario === "no_se_presenta" && (
+        {CON_ESTUDIANTE.includes(datos.escenario) && (
           <label className="block text-sm font-semibold text-tinta">
             Parada del estudiante
             <select value={datos.parada} onChange={cambiar("parada")} className={campo}>
