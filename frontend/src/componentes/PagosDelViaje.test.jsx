@@ -15,6 +15,19 @@ const PAGO = {
 };
 
 describe("Pagos del viaje (HU-12)", () => {
+  it("HU12-CA5 el chofer marca efectivo solo a un pasajero pendiente", async () => {
+    document.cookie = "csrftoken=abc123; path=/";
+    const ana = { id: 7, nombre: "Ana", codigo: "70006" };
+    servidorFalso({
+      "GET /api/viajes/17/pagos": [200, { pagos: [PAGO], pendientes: [ana], total: 5 }],
+      "POST /api/viajes/17/pagos/efectivo": [201, { pago: { ...PAGO, id: 10, estudiante: ana, estado: "pagó en efectivo", medio: "efectivo" } }],
+    });
+    render(<PagosDelViaje viaje={VIAJE} esChofer />);
+    await userEvent.click(await screen.findByRole("button", { name: "Marcar efectivo de Ana" }));
+    expect(await screen.findByText(/pagó en efectivo/)).toBeVisible();
+    expect(screen.queryByRole("button", { name: /efectivo/i })).toBeNull();
+    expect(screen.getByText("Total: 10 créditos")).toBeVisible();
+  });
   it("HU12-CA1 permite pagar cinco créditos y muestra el comprobante", async () => {
     document.cookie = "csrftoken=abc123; path=/";
     const fetchFalso = servidorFalso({

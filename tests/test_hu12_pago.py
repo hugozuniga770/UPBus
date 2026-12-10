@@ -5,7 +5,8 @@ import pytest
 
 from creditos import servicios as servicios_creditos
 from creditos.models import Movimiento, PagoDeViaje
-from viajes.models import Viaje
+from rutas.models import Parada
+from viajes.models import AvisoDeSubida, Viaje
 
 pytestmark = pytest.mark.django_db
 
@@ -131,7 +132,16 @@ def test_HU12_CA5_el_chofer_marca_que_pago_en_efectivo(
 ):
     viaje = crear_viaje(ruta_norte, horario_0640, marco)
 
-    respuesta = cliente_de(marco).post(
+    cliente = cliente_de(marco)
+    url = f"/api/viajes/{viaje.pk}/pagos"
+    assert cliente.post(f"{url}/efectivo", {"estudiante": ismael.pk}).status_code == 400
+    parada = Parada.objects.create(ruta=ruta_norte, nombre="Sevilla", orden=1, latitud=-17, longitud=-63)
+    aviso = AvisoDeSubida.objects.create(viaje=viaje, estudiante=ismael, parada=parada)
+    assert [p["id"] for p in cliente.get(url).json()["pendientes"]] == [ismael.pk]
+    aviso.estado = AvisoDeSubida.Estado.A_BORDO
+    aviso.save(update_fields=["estado"])
+    assert [p["id"] for p in cliente.get(url).json()["pendientes"]] == [ismael.pk]
+    respuesta = cliente.post(
         f"/api/viajes/{viaje.pk}/pagos/efectivo",
         {"estudiante": ismael.pk},
         format="json",
@@ -140,6 +150,7 @@ def test_HU12_CA5_el_chofer_marca_que_pago_en_efectivo(
     assert respuesta.status_code == 201
     assert respuesta.json()["pago"]["estado"] == "pagó en efectivo"
     assert respuesta.json()["pago"]["medio"] == "efectivo"
+    assert cliente.get(url).json()["pendientes"] == []
     assert not Movimiento.objects.exists()
     assert servicios_creditos.saldo_de(ismael) == 0
     assert servicios_creditos.saldo_de(marco) == 0

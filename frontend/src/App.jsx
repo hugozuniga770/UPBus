@@ -27,7 +27,7 @@ export default function App() {
             <Route path="creditos" element={<Creditos />} />
             <Route
               path="viajes"
-              element={<RutaProtegida roles={["chofer", "estudiante", "administrador"]}><Viajes /></RutaProtegida>}
+              element={<RutaProtegida roles={["chofer"]}><Viajes /></RutaProtegida>}
             />
             <Route
               path="modo-registro"

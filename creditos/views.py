@@ -14,6 +14,7 @@ from .serializadores import (
     PagoEfectivoEntrada,
     movimiento_a_dict,
     pago_a_dict,
+    persona_a_dict,
     recarga_a_dict,
 )
 
@@ -93,8 +94,11 @@ class PagosDelViajeVista(APIView):
     """HU-12. Lista los comprobantes del viaje y su total."""
 
     def get(self, request, viaje_id):
-        _, pagos = servicios.pagos_del_viaje(request.user, viaje_id, request.query_params.get("buscar"))
-        return Response({"pagos": [pago_a_dict(pago) for pago in pagos], "total": sum(p.monto for p in pagos)})
+        pagos, pendientes = servicios.pagos_del_viaje(request.user, viaje_id, request.query_params.get("buscar"))
+        return Response({
+            "pagos": [pago_a_dict(pago) for pago in pagos], "total": sum(p.monto for p in pagos),
+            "pendientes": [persona_a_dict(p) for p in pendientes],
+        })
 
     def post(self, request, viaje_id):
         datos = leer(PagoEntrada, request.data)

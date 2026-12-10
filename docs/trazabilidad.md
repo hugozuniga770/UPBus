@@ -64,11 +64,11 @@
 | HU11-CA3 | Regla de negocio | RF-15 | `tests/test_hu11_recarga.py::test_HU11_CA3_acepta_el_minimo_de_5` | `creditos.reglas.verificar_monto_de_recarga` | — |
 | HU11-CA4 | Regla de negocio | RF-15 | `tests/test_hu11_recarga.py::test_HU11_CA4_solo_el_administrador_aprueba` | `creditos.reglas.verificar_es_administrador`, `creditos.servicios.aprobar_recarga` | — |
 | HU11-CA5 | Funcional | RF-15 | `tests/test_hu11_recarga.py::test_HU11_CA5_el_administrador_da_y_quita_creditos` | `creditos.servicios.ajustar`, `creditos.reglas.verificar_saldo_suficiente` | — |
-| HU12-CA1 | Funcional | RF-16 | `tests/test_hu12_pago.py::test_HU12_CA1_paga_el_viaje_con_5_creditos` | `creditos.servicios.pagar_viaje`, `creditos.models.PagoDeViaje`, `creditos.serializadores.pago_a_dict` | `frontend/src/componentes/PagosDelViaje.test.jsx` |
+| HU12-CA1 | Funcional | RF-16 | `tests/test_hu12_pago.py::test_HU12_CA1_paga_el_viaje_con_5_creditos` | `creditos.servicios.pagar_viaje`, `creditos.models.PagoDeViaje`, `creditos.serializadores.pago_a_dict` | `frontend/src/paginas/Rutas.test.jsx`, `frontend/src/componentes/PagosDelViaje.test.jsx` |
 | HU12-CA2 | Manejo de errores | RF-16 | `tests/test_hu12_pago.py::test_HU12_CA2_sin_saldo_paga_en_efectivo` | `creditos.reglas.verificar_saldo_para_pagar` | — |
 | HU12-CA3 | Regla de negocio | RF-16 | `tests/test_hu12_pago.py::test_HU12_CA3_un_mismo_pago_se_cobra_una_vez` | `creditos.servicios.pagar_viaje`, `creditos.reglas.verificar_mismo_reenvio` | — |
 | HU12-CA4 | Funcional | RF-16 | `tests/test_hu12_pago.py::test_HU12_CA4_el_chofer_ve_los_pagos_de_su_viaje` | `creditos.servicios.pagos_del_viaje`, `frontend/src/componentes/PagosDelViaje.jsx` | `frontend/src/componentes/PagosDelViaje.test.jsx` |
-| HU12-CA5 | Funcional | RF-16 | `tests/test_hu12_pago.py::test_HU12_CA5_el_chofer_marca_que_pago_en_efectivo` | `creditos.servicios.marcar_pago_en_efectivo` | `frontend/src/componentes/PagosDelViaje.jsx` |
+| HU12-CA5 | Funcional | RF-16 | `tests/test_hu12_pago.py::test_HU12_CA5_el_chofer_marca_que_pago_en_efectivo` | `creditos.servicios.marcar_pago_en_efectivo` | `frontend/src/componentes/PagosDelViaje.test.jsx` |
 | HU12-CA6 | Regla de negocio | RF-17 | `tests/test_hu12_pago.py::test_HU12_CA6_devuelve_los_creditos_si_se_cancela_el_viaje` | `viajes.servicios.cancelar_viaje`, `creditos.servicios.devolver_pagos_de_viaje` | — |
 | HU13-CA1 | Funcional | RF-18 | `tests/test_hu13_retiro.py::test_HU13_CA1_retira_todo_su_saldo` | `creditos.servicios.retirar` | `frontend/src/paginas/Creditos.test.jsx` |
 | HU13-CA2 | Manejo de errores | RF-18 | `tests/test_hu13_retiro.py::test_HU13_CA2_rechaza_un_retiro_mayor_al_saldo` | `creditos.reglas.verificar_saldo_suficiente`, `creditos.servicios.retirar` | `frontend/src/paginas/Creditos.test.jsx` |
@@ -136,7 +136,7 @@ Corren la app real en Chromium, con varias cuentas a la vez: el servidor con sus
 
 ## 3. Criterios por hacer
 
-Los 14 criterios restantes (HU-12, HU-16 y HU-17) están en la [sesión 7](sesion-07-modelos.md), cada uno con el nombre de su test, y en el issue de su tarea. Cuando se terminan, sus filas pasan a la sección 1.
+Los 8 criterios restantes (HU-16 y HU-17) están en la [sesión 7](sesion-07-modelos.md), cada uno con el nombre de su test, y en el issue de su tarea. Cuando se terminan, sus filas pasan a la sección 1.
 
 ## 4. Participación y asistencia utilizada
 

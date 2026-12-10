@@ -270,6 +270,7 @@ def marcar_pago_en_efectivo(usuario, viaje_id, estudiante_id, ahora=None):
     existente = PagoDeViaje.objects.filter(viaje=viaje, estudiante=estudiante).first()
     if existente is not None:
         reglas.verificar_no_pago_antes(True)
+    reglas.verificar_pasajero_pendiente(_pasajeros_pendientes(viaje).filter(pk=estudiante.pk).exists())
     pago = PagoDeViaje.objects.create(
         viaje=viaje,
         estudiante=estudiante,
@@ -279,6 +280,16 @@ def marcar_pago_en_efectivo(usuario, viaje_id, estudiante_id, ahora=None):
         pagado_en=ahora() if ahora else ahora_local(),
     )
     return _pago_con_datos(pago), True
+
+
+def _pasajeros_pendientes(viaje):
+    from viajes.models import AvisoDeSubida, Viaje
+
+    if viaje.estado not in (Viaje.Estado.EN_CURSO, Viaje.Estado.TERMINADO):
+        return Usuario.objects.none()
+    return Usuario.objects.filter(
+        avisos_de_subida__viaje=viaje, avisos_de_subida__estado__in=AvisoDeSubida.ACTIVOS,
+    ).exclude(pk__in=viaje.pagos.values("estudiante_id"))
 
 
 def pagos_del_viaje(usuario, viaje_id, buscar=""):
@@ -295,7 +306,10 @@ def pagos_del_viaje(usuario, viaje_id, buscar=""):
             | Q(estudiante__correo__icontains=termino)
             | Q(id_cliente__icontains=termino)
         )
-    return viaje, list(pagos.order_by("estudiante__nombre", "pk"))
+    pendientes = _pasajeros_pendientes(viaje)
+    if termino:
+        pendientes = pendientes.filter(Q(codigo__icontains=termino) | Q(nombre__icontains=termino))
+    return list(pagos.order_by("estudiante__nombre", "pk")), list(pendientes.order_by("nombre"))
 
 
 @transaction.atomic

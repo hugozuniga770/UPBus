@@ -109,3 +109,8 @@ def verificar_no_pago_antes(hay_pago):
 def verificar_pago_en_efectivo(usuario, viaje):
     if viaje.chofer_id != usuario.pk and not usuario.es_administrador:
         raise SinPermiso("solo el chofer de este viaje puede marcar pagos")
+
+
+def verificar_pasajero_pendiente(es_pendiente):
+    if not es_pendiente:
+        raise Rechazo("el estudiante no está confirmado ni a bordo de este viaje")
