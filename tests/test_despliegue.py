@@ -59,3 +59,16 @@ def test_T22_produccion_registra_errores_y_desarrollo_usa_finders():
     assert configuracion.LOGGING["handlers"]["console"]["class"] == "logging.StreamHandler"
     assert configuracion.WHITENOISE_AUTOREFRESH is configuracion.DEBUG
     assert configuracion.WHITENOISE_USE_FINDERS is configuracion.DEBUG
+
+
+def test_T22_despliega_en_render_solo_si_pasan_las_pruebas_en_develop():
+    """El Blueprint no despliega solo (guía de despliegue, sección 6): lo hace el Deploy Hook."""
+    raiz = Path(__file__).resolve().parent.parent
+    flujo = (raiz / ".github" / "workflows" / "pruebas.yml").read_text(encoding="utf-8")
+    assert "\n  desplegar:\n" in flujo
+    trabajo = flujo.split("\n  desplegar:\n", 1)[1]
+
+    assert "needs: [servidor, interfaz, punta_a_punta]" in trabajo
+    assert "if: github.event_name == 'push' && github.ref == 'refs/heads/develop'" in trabajo
+    assert "RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}" in trabajo
+    assert "api.render.com" not in flujo  # la URL del hook es secreta: nunca va en el repositorio

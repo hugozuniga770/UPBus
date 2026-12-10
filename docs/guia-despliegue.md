@@ -4,6 +4,7 @@
 - Responsable: Sebastian Cruz
 - Fecha: 25/11/2026 · Tarea T22 · Issue [#17](https://github.com/hugozuniga770/UPBus/issues/17)
 - Estado al 09/12/2026: Blueprint creado desde `develop`, PostgreSQL disponible, padrón privado cargado como Secret File y servicio web **Live**. El registro con un código ficticio devuelve el rechazo esperado del padrón. Pendiente: comprobar registro válido, sesión, WebSocket y persistencia con una cuenta autorizada.
+- 10/12/2026: el despliegue es automático con el Deploy Hook cuando un cambio entra a `develop` y pasan las pruebas (sección 6).
 - URL pública: https://upbus-santa-cruz.onrender.com
 - Blueprint: https://dashboard.render.com/blueprint/exs-dccko8s9v7es73d50520/resources
 
@@ -94,7 +95,14 @@ Si la primera visita devuelve temporalmente 502, espera a que el evento de despl
 
 ## 6. Actualizar
 
-Los cambios futuros entran a `develop` por Pull Request. Este Blueprint se creó con la URL pública del repositorio, sin conectar GitHub a Render; por eso las actualizaciones requieren **Manual sync** en el Blueprint o **Manual Deploy** en el servicio web. Render no ofrece Auto-Deploy de la rama con esta conexión. El padrón permanece como secreto del servicio y la base permanece separada del contenedor.
+Los cambios futuros entran a `develop` por Pull Request. Este Blueprint se creó con la URL pública del repositorio, sin conectar GitHub a Render, y Render no ofrece Auto-Deploy de la rama con esta conexión. El padrón permanece como secreto del servicio y la base permanece separada del contenedor.
+
+Desde el 10/12/2026 el despliegue es automático con el **Deploy Hook** del servicio ([documentación](https://render.com/docs/deploy-hooks)): cuando un cambio entra a `develop` y pasan las tres pruebas de la integración continua, el trabajo «Desplegar en Render» de `.github/workflows/pruebas.yml` llama al hook y Render despliega el último commit de `develop`, igual que con **Manual Deploy**.
+
+- La URL del hook está en Render, en el servicio web: **Settings › Deploy › Deploy Hook**. Es secreta: va solo en el secreto `RENDER_DEPLOY_HOOK` del repositorio (**Settings › Secrets and variables › Actions**), nunca en un issue, un Pull Request, un commit ni el grupo.
+- Si falta el secreto, el trabajo avisa y termina sin fallar: hay que desplegar con **Manual Deploy**.
+- Si la URL se filtra, en Render se toca **Regenerate hook** y se guarda la nueva en el secreto.
+- Un cambio en `render.yaml` (variables, plan, recursos) sigue necesitando **Manual sync** en el Blueprint: el hook solo vuelve a desplegar el código.
 
 Antes de la demostración, revisa la fecha de vencimiento de PostgreSQL y ejecuta las comprobaciones de la sección 5.
 
@@ -102,3 +110,4 @@ Antes de la demostración, revisa la fecha de vencimiento de PostgreSQL y ejecut
 
 - **Sebastian Cruz:** responsable de T22, de la elección del hosting y de la publicación.
 - **Asistencia de IA:** Sebastian usó OpenAI Codex para consultar la documentación oficial de Render, preparar la configuración, las pruebas, esta guía y crear y verificar el Blueprint del 09/12/2026.
+- **Hugo Zuñiga (10/12/2026):** agregó el despliegue automático con el Deploy Hook (sección 6), con asistencia de Claude (Anthropic), que escribió el trabajo de la integración continua, su prueba de soporte y esta sección.
