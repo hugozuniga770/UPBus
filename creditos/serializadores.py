@@ -3,6 +3,8 @@ from rest_framework import serializers
 
 from comun.tiempo import a_hora_local
 
+from .models import Movimiento
+
 
 class RecargaEntrada(serializers.Serializer):
     id_cliente = serializers.CharField(max_length=64)
@@ -19,6 +21,14 @@ class AjusteEntrada(serializers.Serializer):
 class RetiroEntrada(serializers.Serializer):
     id_cliente = serializers.CharField(max_length=64)
     monto = serializers.IntegerField()
+
+
+class PagoEntrada(serializers.Serializer):
+    id_cliente = serializers.CharField(max_length=64)
+
+
+class PagoEfectivoEntrada(serializers.Serializer):
+    estudiante = serializers.IntegerField()
 
 
 def _hora(momento):
@@ -51,4 +61,37 @@ def movimiento_a_dict(movimiento):
         "motivo": movimiento.motivo,
         "hecho_por": persona_a_dict(movimiento.hecho_por),
         "creado_en": _hora(movimiento.creado_en),
+    }
+
+
+def pago_a_dict(pago):
+    estado = "pagó en efectivo" if pago.medio == "efectivo" else "pagado"
+    viaje = pago.viaje
+    return {
+        "id": pago.pk,
+        "comprobante": (
+            Movimiento.objects.filter(cuenta=pago.estudiante, viaje=viaje, tipo="pago")
+            .values_list("comprobante", flat=True)
+            .first()
+        ),
+        "estudiante": {
+            "id": pago.estudiante_id,
+            "nombre": pago.estudiante.nombre,
+            "codigo": pago.estudiante.codigo,
+            "correo": pago.estudiante.correo,
+        },
+        "ruta": {
+            "id": viaje.ruta_id,
+            "clave": viaje.ruta.clave,
+            "nombre": viaje.ruta.nombre,
+        },
+        "viaje": viaje.pk,
+        "fecha": viaje.fecha.isoformat(),
+        "hora": _hora(pago.pagado_en),
+        "monto": pago.monto,
+        "medio": pago.medio,
+        "estado": estado,
+        "id_cliente": pago.id_cliente,
+        "pagado_en": _hora(pago.pagado_en),
+        "marcado_por": persona_a_dict(pago.marcado_por),
     }

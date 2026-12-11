@@ -9,6 +9,7 @@ import ChatDirecto from "../componentes/ChatDirecto.jsx";
 import Mapa from "../componentes/Mapa.jsx";
 import { tramosSinGrabar } from "../componentes/recorrido.js";
 import VoyASubir from "../componentes/VoyASubir.jsx";
+import PagosDelViaje from "../componentes/PagosDelViaje.jsx";
 import { useSesion } from "../sesion/SesionContexto.jsx";
 
 const SENTIDO = { ingreso: "Ingreso", salida: "Salida" };
@@ -457,6 +458,9 @@ export default function Rutas() {
               )}
             </div>
             <VoyASubir rutaId={rutaId} horarioId={horarioId} paradas={paradas} />
+            {viajeActivo?.ruta?.id === rutaId && sesion?.usuario?.puede_actuar_como_estudiante && (
+              <PagosDelViaje key={viajeActivo.id} viaje={viajeActivo} puedePagar />
+            )}
             {viajeActivo && <ChatDirecto viajeId={viajeActivo.id} />}
             <ChatDeRuta rutaId={rutaId} nombreRuta={ruta.nombre} />
             <div className="mt-3 flex flex-wrap gap-2">

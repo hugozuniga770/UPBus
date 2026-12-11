@@ -8,6 +8,7 @@ urlpatterns = [
     path("viajes/<int:viaje_id>", views.ViajeVista.as_view(), name="viaje"),
     path("viajes/<int:viaje_id>/iniciar", views.IniciarViajeVista.as_view(), name="iniciar-viaje"),
     path("viajes/<int:viaje_id>/terminar", views.TerminarViajeVista.as_view(), name="terminar-viaje"),
+    path("viajes/<int:viaje_id>/cancelar", views.CancelarViajeVista.as_view(), name="cancelar-viaje"),
     path("viajes/<int:viaje_id>/posiciones", views.PosicionesVista.as_view(), name="posiciones-viaje"),
     path("viajes/<int:viaje_id>/avisos", views.AvisosVista.as_view(), name="avisos-viaje"),
     path("viajes/<int:viaje_id>/mi-aviso", views.MiAvisoVista.as_view(), name="mi-aviso"),

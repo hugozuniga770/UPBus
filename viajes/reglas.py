@@ -29,6 +29,11 @@ def verificar_en_curso(viaje):
         raise Rechazo("el viaje no está en curso")
 
 
+def verificar_cancelable(viaje):
+    if viaje.estado not in ("programado", "en_curso"):
+        raise Rechazo("el viaje ya terminó")
+
+
 def verificar_coordenadas(latitud, longitud):
     if not coordenadas_validas(latitud, longitud):
         raise Rechazo("coordenadas no válidas")

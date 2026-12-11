@@ -44,9 +44,9 @@ describe("Bus en vivo de una ruta (HU-06)", () => {
   afterEach(() => vi.restoreAllMocks());
 
   it("vuelve a buscar el viaje en curso cada 30 segundos", async () => {
-    let actualizar;
+    const actualizaciones = [];
     vi.spyOn(globalThis, "setInterval").mockImplementation((funcion, milisegundos) => {
-      if (milisegundos === 30_000) actualizar = funcion;
+      if (milisegundos === 30_000) actualizaciones.push(funcion);
       return 27;
     });
     vi.spyOn(globalThis, "clearInterval").mockImplementation(() => {});
@@ -62,7 +62,7 @@ describe("Bus en vivo de una ruta (HU-06)", () => {
         consultasDeViaje += 1;
         const viajes = consultasDeViaje === 1
           ? []
-          : [{ id: 17, estado: "en_curso", ultima_posicion: null }];
+          : [{ id: 17, ruta: RUTA, estado: "en_curso", ultima_posicion: null }];
         return { ok: true, status: 200, json: async () => ({ viajes }) };
       }
       return { ok: false, status: 404, json: async () => ({ causa: `sin respuesta para ${url}` }) };
@@ -71,14 +71,13 @@ describe("Bus en vivo de una ruta (HU-06)", () => {
       close() {}
     });
 
-    render(<Rutas />);
+    render(<SesionContexto value={{ usuario: { rol: "estudiante", puede_actuar_como_estudiante: true } }}><Rutas /></SesionContexto>);
     expect(await screen.findByText("No hay un bus en curso en esta ruta.")).toBeInTheDocument();
-    expect(actualizar).toBeTypeOf("function");
-
-    await act(async () => actualizar());
+    await act(async () => actualizaciones.forEach(actualizar => actualizar()));
 
     await waitFor(() => expect(screen.getByText("🚌 El viaje está en curso; esperando la primera posición.")).toBeInTheDocument());
     expect(consultasDeViaje).toBe(2);
+    expect(screen.getByRole("button", { name: "Pagar 5 créditos" })).toBeVisible();
   });
 });
 

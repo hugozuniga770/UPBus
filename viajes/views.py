@@ -43,6 +43,12 @@ class TerminarViajeVista(APIView):
         return Response({"viaje": viaje_a_dict(viaje)})
 
 
+class CancelarViajeVista(APIView):
+    def post(self, request, viaje_id):
+        viaje = servicios.cancelar_viaje(request.user, viaje_id)
+        return Response({"viaje": viaje_a_dict(viaje)})
+
+
 class PosicionesVista(APIView):
     def post(self, request, viaje_id):
         datos = leer(PosicionEntrada, request.data)

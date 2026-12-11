@@ -1,7 +1,7 @@
 # Trazabilidad: requisito → criterio → test → código
 
 - Proyecto: UPBus — Buses UPB en tiempo real (UPB Santa Cruz)
-- Fecha: 18/11/2026 · Actualizado: 10/12/2026 (escenarios «He subido» y «Abordaje automático» del simulador, T23; prueba del despliegue automático con el Deploy Hook, T22; prueba de soporte de SQLite con dos escrituras a la vez, T21, y que el despliegue no pise un recorrido cambiado en la app, C-45). El 09/12/2026: recorrido por las calles (C-44) y registro con el correo de la UPB cuando el padrón trae el de ejemplo (C-43). El 08/12/2026: HU-11 y HU-13, con sus pruebas de soporte y la de punta a punta de los créditos (C-42). El 30/11/2026: pruebas de soporte de la corrección de T19 (#37). El 27/11/2026: columna «Tipo» de cada criterio (C-41, mediodía); antes, T16 y las pruebas de soporte de la cámara del mapa. El 25/11/2026: C-23, C-25; 75 criterios desde C-29 y C-30 · Tarea T21 (empezada con la base) · Issue: [#16](https://github.com/hugozuniga770/UPBus/issues/16)
+- Fecha: 18/11/2026 · Actualizado: 10/12/2026 (escenarios «He subido» y «Abordaje automático» del simulador, T23; prueba del despliegue automático con el Deploy Hook, T22; prueba de soporte de SQLite con dos escrituras a la vez, T21, y que el despliegue no pise un recorrido cambiado en la app, C-45). El 09/12/2026: HU-12, pago, comprobantes, efectivo y devolución (T17); recorrido por las calles (C-44) y registro con el correo de la UPB cuando el padrón trae el de ejemplo (C-43). El 08/12/2026: HU-11 y HU-13, con sus pruebas de soporte y la de punta a punta de los créditos (C-42). El 30/11/2026: pruebas de soporte de la corrección de T19 (#37). El 27/11/2026: columna «Tipo» de cada criterio (C-41, mediodía); antes, T16 y las pruebas de soporte de la cámara del mapa. El 25/11/2026: C-23, C-25; 75 criterios desde C-29 y C-30 · Tarea T21 (empezada con la base) · Issue: [#16](https://github.com/hugozuniga770/UPBus/issues/16)
 - Criterios completos: [Sesión 7](sesion-07-modelos.md) · Requisitos: [Sesión 6](sesion-06-requisitos.md)
 
 ## 0. Cómo se mantiene
@@ -9,7 +9,7 @@
 - Cada criterio de la sesión 7 es un test con el mismo nombre. Cuando una historia se termina, quien la hizo agrega aquí sus filas, en el mismo Pull Request.
 - «Tipo» es el tipo del criterio en la sesión 7: funcional, regla de negocio, manejo de errores o no funcional.
 - «Código» nombra el servicio, la regla o la vista que cumple el criterio, para encontrarlo rápido.
-- Al 08/12/2026 hay **61 de 75** criterios con su test en verde: 15 historias completas.
+- Al 09/12/2026 hay **67 de 75** criterios con su test en verde: 16 historias completas.
 
 ## 1. Criterios con su test (base del código)
 
@@ -64,6 +64,12 @@
 | HU11-CA3 | Regla de negocio | RF-15 | `tests/test_hu11_recarga.py::test_HU11_CA3_acepta_el_minimo_de_5` | `creditos.reglas.verificar_monto_de_recarga` | — |
 | HU11-CA4 | Regla de negocio | RF-15 | `tests/test_hu11_recarga.py::test_HU11_CA4_solo_el_administrador_aprueba` | `creditos.reglas.verificar_es_administrador`, `creditos.servicios.aprobar_recarga` | — |
 | HU11-CA5 | Funcional | RF-15 | `tests/test_hu11_recarga.py::test_HU11_CA5_el_administrador_da_y_quita_creditos` | `creditos.servicios.ajustar`, `creditos.reglas.verificar_saldo_suficiente` | — |
+| HU12-CA1 | Funcional | RF-16 | `tests/test_hu12_pago.py::test_HU12_CA1_paga_el_viaje_con_5_creditos` | `creditos.servicios.pagar_viaje`, `creditos.models.PagoDeViaje`, `creditos.serializadores.pago_a_dict` | `frontend/src/paginas/Rutas.test.jsx`, `frontend/src/componentes/PagosDelViaje.test.jsx` |
+| HU12-CA2 | Manejo de errores | RF-16 | `tests/test_hu12_pago.py::test_HU12_CA2_sin_saldo_paga_en_efectivo` | `creditos.reglas.verificar_saldo_para_pagar` | — |
+| HU12-CA3 | Regla de negocio | RF-16 | `tests/test_hu12_pago.py::test_HU12_CA3_un_mismo_pago_se_cobra_una_vez` | `creditos.servicios.pagar_viaje`, `creditos.reglas.verificar_mismo_reenvio` | — |
+| HU12-CA4 | Funcional | RF-16 | `tests/test_hu12_pago.py::test_HU12_CA4_el_chofer_ve_los_pagos_de_su_viaje` | `creditos.servicios.pagos_del_viaje`, `frontend/src/componentes/PagosDelViaje.jsx` | `frontend/src/componentes/PagosDelViaje.test.jsx` |
+| HU12-CA5 | Funcional | RF-16 | `tests/test_hu12_pago.py::test_HU12_CA5_el_chofer_marca_que_pago_en_efectivo` | `creditos.servicios.marcar_pago_en_efectivo` | `frontend/src/componentes/PagosDelViaje.test.jsx` |
+| HU12-CA6 | Regla de negocio | RF-17 | `tests/test_hu12_pago.py::test_HU12_CA6_devuelve_los_creditos_si_se_cancela_el_viaje` | `viajes.servicios.cancelar_viaje`, `creditos.servicios.devolver_pagos_de_viaje` | — |
 | HU13-CA1 | Funcional | RF-18 | `tests/test_hu13_retiro.py::test_HU13_CA1_retira_todo_su_saldo` | `creditos.servicios.retirar` | `frontend/src/paginas/Creditos.test.jsx` |
 | HU13-CA2 | Manejo de errores | RF-18 | `tests/test_hu13_retiro.py::test_HU13_CA2_rechaza_un_retiro_mayor_al_saldo` | `creditos.reglas.verificar_saldo_suficiente`, `creditos.servicios.retirar` | `frontend/src/paginas/Creditos.test.jsx` |
 | HU14-CA1 | Funcional | RF-19 | `tests/test_hu14_chat_directo.py::test_HU14_CA1_el_confirmado_le_escribe_al_chofer` | `mensajes.servicios.enviar_mensaje_directo`, `mensajes.consumers.ChatDirectoConsumer` | `frontend/src/componentes/ChatDirecto.test.jsx` |
@@ -133,7 +139,7 @@ Corren la app real en Chromium, con varias cuentas a la vez: el servidor con sus
 
 ## 3. Criterios por hacer
 
-Los 14 criterios restantes (HU-12, HU-16 y HU-17) están en la [sesión 7](sesion-07-modelos.md), cada uno con el nombre de su test, y en el issue de su tarea. Cuando se terminan, sus filas pasan a la sección 1.
+Los 8 criterios restantes (HU-16 y HU-17) están en la [sesión 7](sesion-07-modelos.md), cada uno con el nombre de su test, y en el issue de su tarea. Cuando se terminan, sus filas pasan a la sección 1.
 
 ## 4. Participación y asistencia utilizada
 

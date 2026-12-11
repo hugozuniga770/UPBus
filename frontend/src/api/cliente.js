@@ -86,7 +86,16 @@ export const api = {
   viaje: (id) => pedir("GET", `/viajes/${id}`),
   iniciarViaje: (id) => pedir("POST", `/viajes/${id}/iniciar`),
   terminarViaje: (id) => pedir("POST", `/viajes/${id}/terminar`),
+  cancelarViaje: (id) => pedir("POST", `/viajes/${id}/cancelar`),
   registrarPosicion: (id, posicion) => pedir("POST", `/viajes/${id}/posiciones`, posicion),
+
+  // HU-12: pago con créditos y comprobantes del viaje
+  pagarViaje: (viajeId, datos) => pedir("POST", `/viajes/${viajeId}/pagos`, datos),
+  pagosDelViaje: (viajeId, buscar = "") => pedir(
+    "GET",
+    `/viajes/${viajeId}/pagos${buscar ? `?buscar=${encodeURIComponent(buscar)}` : ""}`,
+  ),
+  marcarPagoEnEfectivo: (viajeId, estudiante) => pedir("POST", `/viajes/${viajeId}/pagos/efectivo`, { estudiante }),
 
   // HU-07
   avisar: (viajeId, paradaId) => pedir("POST", `/viajes/${viajeId}/avisos`, { parada: paradaId }),

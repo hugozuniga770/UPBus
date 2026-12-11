@@ -3,8 +3,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../api/cliente.js";
 import Aviso from "../componentes/Aviso.jsx";
 import AvisosDelViaje from "../componentes/AvisosDelViaje.jsx";
+import PagosDelViaje from "../componentes/PagosDelViaje.jsx";
 import Boton from "../componentes/Boton.jsx";
 import { distanciaEnMetros } from "../registro/geo.js";
+import { useSesion } from "../sesion/SesionContexto.jsx";
 
 const SEGUNDOS_ENTRE_POSICIONES = 10;
 const METROS_ENTRE_POSICIONES = 20;
@@ -23,6 +25,8 @@ function idDePosicion() {
 
 /** HU-05 y HU-06: el chofer inicia/termina y comparte la posición del bus. */
 export default function Viajes() {
+  const sesion = useSesion();
+  const usuario = sesion?.usuario ?? { rol: "chofer", puede_actuar_como_estudiante: false };
   const [viajes, setViajes] = useState([]);
   const [ocupado, setOcupado] = useState(null);
   const [error, setError] = useState("");
@@ -142,6 +146,11 @@ export default function Viajes() {
               </Boton>
             )}
             {viaje.estado === "en_curso" && <AvisosDelViaje viajeId={viaje.id} />}
+            <PagosDelViaje
+              viaje={viaje}
+              esChofer={usuario.rol === "chofer"}
+              puedePagar={usuario.puede_actuar_como_estudiante}
+            />
           </article>
         ))}
         {!viajes.length && !error && (
