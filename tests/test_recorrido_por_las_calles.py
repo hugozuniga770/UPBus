@@ -153,22 +153,52 @@ def test_el_comando_guarda_el_recorrido_de_la_ruta_sur_y_lo_aplica(db, carpeta_d
     assert "Makro Parque: a 0 m del recorrido" in salida.getvalue()
 
 
-def test_cargar_rutas_cambia_el_recorrido_grabado_por_el_de_las_calles(db, carpeta_de_recorridos):
-    puntos = [[-17.79, -63.17], [-17.795, -63.175], [-17.80, -63.18]]
-    (carpeta_de_recorridos / "sur.json").write_text(
+def guardar_recorrido_por_las_calles(carpeta, puntos):
+    (carpeta / "sur.json").write_text(
         json.dumps({"formato": "upbus-recorrido", "ruta": "sur", "puntos": puntos}), encoding="utf-8"
     )
+
+
+def ruta_sur_con_el_recorrido_grabado(usuario):
+    """La Ruta Sur con el recorrido de REG-01 tal como lo tomó el GPS: el registro se terminó
+    antes de que existiera su archivo por las calles, como en Render antes de C-44."""
     call_command("cargar_rutas", stdout=StringIO())
-    sin_recorrido = Ruta.objects.get(clave="sur")
-    assert sin_recorrido.recorrido == []  # sin registro todavía: no se toca
-    sin_recorrido.recorrido = [[-17.79, -63.17], [-17.80, -63.18]]
-    sin_recorrido.save(update_fields=["recorrido"])
+    ruta_sur = Ruta.objects.get(clave="sur")
+    servicios.cargar_registros_guardados(usuario, ruta_sur)
+    ruta_sur.refresh_from_db()
+    return ruta_sur
+
+
+def test_cargar_rutas_cambia_el_recorrido_grabado_por_el_de_las_calles(db, hugo, carpeta_de_recorridos):
+    puntos = [[-17.79, -63.17], [-17.795, -63.175], [-17.80, -63.18]]
+    guardar_recorrido_por_las_calles(carpeta_de_recorridos, puntos)
+    call_command("cargar_rutas", stdout=StringIO())
+    assert Ruta.objects.get(clave="sur").recorrido == []  # sin registro todavía: no se toca
+    (carpeta_de_recorridos / "sur.json").unlink()
+    ruta_sur_con_el_recorrido_grabado(hugo)
+    guardar_recorrido_por_las_calles(carpeta_de_recorridos, puntos)
     salida = StringIO()
 
     call_command("cargar_rutas", stdout=salida)
 
     assert Ruta.objects.get(clave="sur").recorrido == puntos
     assert "Ruta Sur: 5 horarios y recorrido por las calles" in salida.getvalue()
+
+
+def test_cargar_rutas_no_pisa_un_recorrido_cambiado_en_la_app(db, hugo, carpeta_de_recorridos):
+    """C-45: lo aprobado en la app (HU-16) le gana al archivo, que se aplica en cada despliegue."""
+    ruta_sur = ruta_sur_con_el_recorrido_grabado(hugo)
+    aprobado = ruta_sur.recorrido[:-1] + [[-17.8190, -63.2350]]  # el último punto, movido 80 m
+    ruta_sur.recorrido = aprobado
+    ruta_sur.save(update_fields=["recorrido"])
+    guardar_recorrido_por_las_calles(carpeta_de_recorridos, [[-17.79, -63.17], [-17.80, -63.18]])
+    salida = StringIO()
+
+    call_command("cargar_rutas", stdout=salida)
+
+    assert Ruta.objects.get(clave="sur").recorrido == aprobado
+    assert ("Ruta Sur: 5 horarios; se queda con su recorrido, que ya no es el grabado, "
+            "y no usa recorridos/sur.json (C-45)") in salida.getvalue()
 
 
 def test_el_primer_registro_de_una_ruta_usa_el_recorrido_por_las_calles(db, hugo, carpeta_de_recorridos):

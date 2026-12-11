@@ -1,8 +1,9 @@
 """Carga las rutas y los horarios de la guía oficial (rutas/datos/rutas.json).
 
 Se puede correr varias veces: actualiza lo que existe y no toca las paradas,
-que salen del modo registro (HU-18). Si una ruta ya tiene recorrido y en
-`rutas/datos/recorridos/` está el suyo ajustado a las calles, usa ese (C-44).
+que salen del modo registro (HU-18). Si una ruta todavía tiene el recorrido grabado y en
+`rutas/datos/recorridos/` está el suyo ajustado a las calles, usa ese (C-44). Un recorrido
+que ya no es el grabado, como uno cambiado y aprobado en la app, se queda (C-45).
 """
 import json
 from datetime import time
@@ -12,9 +13,19 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 
 from rutas.models import Horario, Ruta
-from rutas.servicios import usar_el_recorrido_por_las_calles
+from rutas.servicios import recorrido_por_las_calles_guardado, usar_el_recorrido_por_las_calles
 
 ARCHIVO = Path(__file__).resolve().parents[2] / "datos" / "rutas.json"
+
+
+def nota_del_recorrido(ruta):
+    if usar_el_recorrido_por_las_calles(ruta):
+        return " y recorrido por las calles"
+    puntos = recorrido_por_las_calles_guardado(ruta.clave)
+    if ruta.recorrido and puntos is not None and ruta.recorrido != puntos:
+        return (f"; se queda con su recorrido, que ya no es el grabado, "
+                f"y no usa recorridos/{ruta.clave}.json (C-45)")
+    return ""
 
 
 def a_hora(texto):
@@ -48,6 +59,5 @@ class Command(BaseCommand):
                     salida=a_hora(horario["salida"]),
                     defaults={"llegada_limite": a_hora(horario.get("llegada_limite"))},
                 )
-            nota = " y recorrido por las calles" if usar_el_recorrido_por_las_calles(ruta) else ""
-            self.stdout.write(f"  {ruta.nombre}: {len(datos['horarios'])} horarios{nota}")
+            self.stdout.write(f"  {ruta.nombre}: {len(datos['horarios'])} horarios{nota_del_recorrido(ruta)}")
         self.stdout.write(self.style.SUCCESS(f"{len(rutas)} rutas cargadas."))
