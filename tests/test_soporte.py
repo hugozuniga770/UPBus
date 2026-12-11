@@ -12,13 +12,23 @@ from pathlib import Path
 import pytest
 from asgiref.sync import async_to_sync
 from channels.testing import WebsocketCommunicator
+from django.contrib import admin
 from django.core.management import CommandError, call_command
 
 from config.asgi import application
 from cuentas.management.commands.importar_padron import convertir_filas
 from rutas.models import Parada, Ruta
+from rutas.servicios import recorrido_por_las_calles_guardado
+from viajes.models import Viaje
 
 from .conftest import CAMPUS_UPB, LA_FONTANA, SEVILLA
+
+
+def test_el_administrador_puede_programar_viajes_desde_el_panel():
+    viaje_admin = admin.site._registry[Viaje]
+
+    assert viaje_admin.list_display == ("ruta", "horario", "fecha", "chofer", "estado")
+    assert viaje_admin.list_filter == ("estado", "fecha")
 
 
 def test_importar_padron_reemplaza_los_correos_que_no_son_de_la_upb():
@@ -95,4 +105,22 @@ def test_el_registro_real_de_la_ruta_sur_da_las_horas_observadas(cliente_de, seb
         ("Hot Burguer 4to anillo", "07:15"), ("Avenida Olimpica 4to anillo", "07:17"), ("Campus UPB", "07:30"),
     ]
     assert all(p["estado"] == "aprobada" for p in paradas)
-    assert len(Ruta.objects.get(clave="sur").recorrido) == 96
+    assert Ruta.objects.get(clave="sur").recorrido == recorrido_por_las_calles_guardado("sur")  # C-44
+
+
+def test_la_distancia_de_llegada_se_calibra_sin_cambiar_el_codigo(settings):
+    """C-34: la distancia de RF-11 empieza en 50 m y se calibra con UPBUS_RADIO_DE_LLEGADA_M."""
+    from types import SimpleNamespace
+
+    from comun.rechazos import Rechazo
+    from rutas import reglas
+
+    a_80_m = SimpleNamespace(punto=(SEVILLA[0] + 80 / 111_320, SEVILLA[1]))
+    assert not reglas.llego_a_la_parada(80)
+
+    settings.UPBUS_RADIO_DE_LLEGADA_M = 100
+
+    assert reglas.llego_a_la_parada(80)
+    assert not reglas.llego_a_la_parada(100)
+    with pytest.raises(Rechazo, match="ya marcaste una parada a menos de 100 m"):
+        reglas.verificar_lejos_de_las_otras_marcas(SEVILLA, [a_80_m])

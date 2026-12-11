@@ -1,7 +1,10 @@
 """Servicios de rutas y del modo registro: leen, preguntan a las reglas y guardan."""
+import json
 from collections import defaultdict
+from pathlib import Path
 
 from django.db import transaction
+from django.db.models import Q
 from django.utils.dateparse import parse_datetime
 
 from comun.rechazos import NoExiste, Rechazo
@@ -15,7 +18,7 @@ from .models import (
     PasoPorParada,
     PuntoDeRegistro,
     RegistroDeRecorrido,
-    Ruta,
+    Ruta, CambioDeRuta,
 )
 
 
@@ -41,12 +44,68 @@ def buscar_horario(horario_id):
     return horario
 
 
+def buscar_parada(parada_id):
+    parada = Parada.objects.select_related("ruta").filter(pk=parada_id).first()
+    if parada is None:
+        raise NoExiste("la parada no existe")
+    return parada
+
+
 def paradas_visibles(ruta, usuario):
-    """Las aprobadas para todos; las propuestas también para choferes y administradores."""
+    """Las aprobadas para todos; las propuestas para choferes, administradores y su autor."""
     paradas = ruta.paradas.exclude(estado=Parada.Estado.RECHAZADA)
     if getattr(usuario, "rol", None) not in ("chofer", "administrador"):
-        paradas = paradas.filter(estado=Parada.Estado.APROBADA)
+        if getattr(usuario, "is_authenticated", False):
+            paradas = paradas.filter(Q(estado=Parada.Estado.APROBADA) | Q(creada_por=usuario))
+        else:
+            paradas = paradas.filter(estado=Parada.Estado.APROBADA)
     return list(paradas.order_by("orden", "id"))
+
+
+# ---- HU-08: paradas propuestas y su aprobación ----
+
+@transaction.atomic
+def proponer_parada(usuario, ruta_id, nombre, latitud, longitud):
+    ruta = buscar_ruta(ruta_id)
+    reglas.verificar_coordenadas(latitud, longitud)
+    punto = (latitud, longitud)
+    reglas.verificar_cerca_del_recorrido(punto, ruta.recorrido)
+    existentes = list(ruta.paradas.exclude(estado=Parada.Estado.RECHAZADA))
+    reglas.verificar_lejos_de_paradas_existentes(punto, existentes)
+    nombre_limpio = (nombre or "").strip() or f"Parada propuesta {len(existentes) + 1}"
+    parada = Parada.objects.create(
+        ruta=ruta,
+        nombre=nombre_limpio,
+        latitud=latitud,
+        longitud=longitud,
+        orden=len(existentes) + 1,
+        estado=Parada.Estado.PROPUESTA,
+        creada_por=usuario if getattr(usuario, "is_authenticated", False) else None,
+    )
+    reordenar_paradas(ruta)
+    return parada
+
+
+@transaction.atomic
+def aprobar_parada(usuario, parada_id):
+    reglas.verificar_puede_aprobar_parada(usuario)
+    parada = buscar_parada(parada_id)
+    reglas.verificar_parada_propuesta(parada)
+    parada.estado = Parada.Estado.APROBADA
+    parada.save(update_fields=["estado"])
+    reordenar_paradas(parada.ruta)
+    return parada
+
+
+@transaction.atomic
+def rechazar_parada(usuario, parada_id):
+    reglas.verificar_puede_aprobar_parada(usuario)
+    parada = buscar_parada(parada_id)
+    reglas.verificar_parada_propuesta(parada)
+    parada.estado = Parada.Estado.RECHAZADA
+    parada.save(update_fields=["estado"])
+    reordenar_paradas(parada.ruta)
+    return parada
 
 
 def minutos_aprendidos(parada, horario):
@@ -237,9 +296,9 @@ def terminar_registro(usuario, registro_id, ahora=None):
                            marca.marcada_en, registro)
 
     if not ruta.recorrido:
-        puntos = list(registro.puntos.order_by("tomado_en").values_list("latitud", "longitud"))
+        puntos = _recorrido_del_registro(registro)
         if len(puntos) >= 2:
-            ruta.recorrido = [[lat, lng] for lat, lng in puntos]
+            ruta.recorrido = recorrido_por_las_calles_guardado(ruta.clave) or puntos
             ruta.save(update_fields=["recorrido"])
 
     reordenar_paradas(ruta)
@@ -313,3 +372,181 @@ def importar_registro(usuario, datos):
     resumen = terminar_registro(usuario, registro.pk)
     resumen["marcas_omitidas"] = omitidas
     return resumen
+
+
+REGISTROS_GUARDADOS = Path(__file__).resolve().parent / "datos" / "registros"
+RECORRIDOS_POR_LAS_CALLES = Path(__file__).resolve().parent / "datos" / "recorridos"
+
+
+def recorrido_por_las_calles_guardado(clave):
+    """El recorrido de la ruta ajustado a las calles (`ajustar_recorrido`, C-44), o `None`."""
+    archivo = RECORRIDOS_POR_LAS_CALLES / f"{clave}.json"
+    if not archivo.exists():
+        return None
+    with open(archivo, encoding="utf-8") as contenido:
+        datos = json.load(contenido)
+    puntos = datos.get("puntos") if datos.get("formato") == "upbus-recorrido" else None
+    return puntos if puntos and len(puntos) >= 2 else None
+
+
+def _recorrido_del_registro(registro):
+    """Las posiciones del registro en orden, como las guardó el GPS: [[latitud, longitud], ...]."""
+    puntos = registro.puntos.order_by("tomado_en", "id").values_list("latitud", "longitud")
+    return [[latitud, longitud] for latitud, longitud in puntos]
+
+
+def es_el_recorrido_grabado(ruta):
+    """Si el recorrido de la ruta es, tal cual, el que tomó el GPS en uno de sus registros."""
+    terminados = ruta.registros.filter(estado=RegistroDeRecorrido.Estado.TERMINADO)
+    return any(_recorrido_del_registro(registro) == ruta.recorrido for registro in terminados)
+
+
+def usar_el_recorrido_por_las_calles(ruta, siempre=False):
+    """Cambia el recorrido grabado de la ruta por el que sigue las calles, si está en el repositorio.
+
+    Una ruta que todavía no tiene recorrido no se toca: lo recibe al terminar su primer registro.
+    Tampoco una cuyo recorrido ya no es el grabado, como uno cambiado y aprobado en la app
+    (HU-16): ese le gana al archivo (C-45). Con `siempre` lo cambia igual; así lo usa
+    `ajustar_recorrido`, para revisar en el mapa el archivo recién hecho. Devuelve si cambió.
+    """
+    puntos = recorrido_por_las_calles_guardado(ruta.clave)
+    if not ruta.recorrido or puntos is None or ruta.recorrido == puntos:
+        return False
+    if not siempre and not es_el_recorrido_grabado(ruta):
+        return False
+    ruta.recorrido = puntos
+    ruta.save(update_fields=["recorrido"])
+    return True
+
+
+def cargar_registros_guardados(usuario, ruta):
+    """Importa los respaldos del repositorio que son de esta ruta y todavía no están en la base.
+
+    Así una base nueva (otra laptop, el hosting) tiene el recorrido grabado sin correr
+    `importar_registro` a mano. Quien los carga queda como quien importa (C-25, C-37).
+    """
+    cargados = []
+    for archivo in sorted(REGISTROS_GUARDADOS.glob("*.json")):
+        with open(archivo, encoding="utf-8") as contenido:
+            datos = json.load(contenido)
+        if datos.get("formato") != "upbus-registro" or datos.get("ruta", {}).get("clave") != ruta.clave:
+            continue
+        ya_importado = RegistroDeRecorrido.objects.filter(
+            id_cliente=datos["id_cliente"], estado=RegistroDeRecorrido.Estado.TERMINADO
+        ).exists()
+        if not ya_importado:
+            cargados.append({"archivo": archivo.name, **importar_registro(usuario, datos)})
+    return cargados
+
+
+def buscar_cambio(cambio_id):
+    cambio = (
+        CambioDeRuta.objects.select_related("ruta", "horario", "propuesto_por", "revisado_por")
+        .filter(pk=cambio_id)
+        .first()
+    )
+    if cambio is None:
+        raise NoExiste("el cambio de ruta no existe")
+    return cambio
+
+
+def listar_cambios_ruta(ruta_id):
+    ruta = buscar_ruta(ruta_id)
+    return list(ruta.cambios.select_related("propuesto_por", "horario").all())
+
+
+def _aplicar_cambio_en_bd(cambio):
+    ruta = cambio.ruta
+    campos_ruta = []
+    if cambio.nombre:
+        ruta.nombre = cambio.nombre
+        campos_ruta.append("nombre")
+    if cambio.punto_de_partida:
+        ruta.punto_de_partida = cambio.punto_de_partida
+        campos_ruta.append("punto_de_partida")
+    if cambio.nota is not None and cambio.nota != "":
+        ruta.nota = cambio.nota
+        campos_ruta.append("nota")
+    if cambio.recorrido is not None:
+        ruta.recorrido = cambio.recorrido
+        campos_ruta.append("recorrido")
+    if campos_ruta:
+        ruta.save(update_fields=campos_ruta)
+
+    if cambio.horario is not None:
+        horario = cambio.horario
+        campos_horario = []
+        if cambio.salida is not None:
+            horario.salida = cambio.salida
+            campos_horario.append("salida")
+        if cambio.llegada_limite is not None:
+            horario.llegada_limite = cambio.llegada_limite
+            campos_horario.append("llegada_limite")
+        if campos_horario:
+            horario.save(update_fields=campos_horario)
+
+
+@transaction.atomic
+def proponer_cambio_ruta(
+    usuario,
+    ruta_id,
+    horario=None,
+    nombre="",
+    punto_de_partida="",
+    nota="",
+    recorrido=None,
+    salida=None,
+    llegada_limite=None,
+):
+    reglas.verificar_puede_modificar_ruta(usuario)
+    reglas.verificar_sin_cambio_llegada_chofer(usuario, llegada_limite)
+    ruta = buscar_ruta(ruta_id)
+    obj_horario = buscar_horario(horario)
+    reglas.verificar_horario_de_la_ruta(obj_horario, ruta)
+    if recorrido is not None:
+        for lat, lng in recorrido:
+            reglas.verificar_coordenadas(lat, lng)
+
+    cambio = CambioDeRuta.objects.create(
+        ruta=ruta,
+        horario=obj_horario,
+        propuesto_por=usuario,
+        nombre=(nombre or "").strip(),
+        punto_de_partida=(punto_de_partida or "").strip(),
+        nota=(nota or "").strip(),
+        recorrido=recorrido,
+        salida=salida,
+        llegada_limite=llegada_limite,
+    )
+    if getattr(usuario, "es_administrador", False):
+        _aplicar_cambio_en_bd(cambio)
+        cambio.estado = CambioDeRuta.Estado.APROBADO
+        cambio.revisado_en = ahora_local()
+        cambio.revisado_por = usuario
+        cambio.save(update_fields=["estado", "revisado_en", "revisado_por"])
+    return cambio
+
+
+@transaction.atomic
+def aprobar_cambio_ruta(usuario, cambio_id):
+    reglas.verificar_puede_revisar_cambio(usuario)
+    cambio = buscar_cambio(cambio_id)
+    reglas.verificar_cambio_pendiente(cambio)
+    _aplicar_cambio_en_bd(cambio)
+    cambio.estado = CambioDeRuta.Estado.APROBADO
+    cambio.revisado_en = ahora_local()
+    cambio.revisado_por = usuario
+    cambio.save(update_fields=["estado", "revisado_en", "revisado_por"])
+    return cambio
+
+
+@transaction.atomic
+def rechazar_cambio_ruta(usuario, cambio_id):
+    reglas.verificar_puede_revisar_cambio(usuario)
+    cambio = buscar_cambio(cambio_id)
+    reglas.verificar_cambio_pendiente(cambio)
+    cambio.estado = CambioDeRuta.Estado.RECHAZADO
+    cambio.revisado_en = ahora_local()
+    cambio.revisado_por = usuario
+    cambio.save(update_fields=["estado", "revisado_en", "revisado_por"])
+    return cambio

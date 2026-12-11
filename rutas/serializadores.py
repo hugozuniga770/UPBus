@@ -100,3 +100,54 @@ def registro_a_dict(registro):
             for marca in registro.marcas.all()
         ],
     }
+
+
+class PropuestaParadaEntrada(serializers.Serializer):
+    nombre = serializers.CharField(max_length=120, required=False, allow_blank=True)
+    latitud = serializers.FloatField()
+    longitud = serializers.FloatField()
+
+
+def parada_a_dict(parada, hora_aproximada=None):
+    return {
+        "id": parada.pk,
+        "ruta": parada.ruta_id,
+        "nombre": parada.nombre,
+        "latitud": parada.latitud,
+        "longitud": parada.longitud,
+        "orden": parada.orden,
+        "estado": parada.estado,
+        "creada_por": parada.creada_por.nombre if parada.creada_por else None,
+        "hora_aproximada": _hora(hora_aproximada),
+    }
+
+
+class CambioRutaEntrada(serializers.Serializer):
+    horario = serializers.IntegerField(required=False, allow_null=True)
+    nombre = serializers.CharField(max_length=60, required=False, allow_blank=True)
+    punto_de_partida = serializers.CharField(max_length=150, required=False, allow_blank=True)
+    nota = serializers.CharField(max_length=200, required=False, allow_blank=True)
+    recorrido = serializers.ListField(
+        child=serializers.ListField(child=serializers.FloatField(), min_length=2, max_length=2),
+        required=False,
+        allow_null=True,
+    )
+    salida = serializers.TimeField(required=False, allow_null=True)
+    llegada_limite = serializers.TimeField(required=False, allow_null=True)
+
+
+def cambio_a_dict(cambio):
+    return {
+        "id": cambio.pk,
+        "ruta": cambio.ruta_id,
+        "horario": cambio.horario_id,
+        "propuesto_por": {"id": cambio.propuesto_por_id, "nombre": cambio.propuesto_por.nombre},
+        "nombre": cambio.nombre,
+        "punto_de_partida": cambio.punto_de_partida,
+        "nota": cambio.nota,
+        "recorrido": cambio.recorrido,
+        "salida": _hora(cambio.salida),
+        "llegada_limite": _hora(cambio.llegada_limite),
+        "estado": cambio.estado,
+        "creado_en": a_hora_local(cambio.creado_en).isoformat(),
+    }

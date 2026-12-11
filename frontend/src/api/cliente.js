@@ -76,6 +76,61 @@ export const api = {
   // HU-04
   rutas: () => pedir("GET", "/rutas"),
   ruta: (id, horario) => pedir("GET", `/rutas/${id}${horario ? `?horario=${horario}` : ""}`),
+  // HU-05 y HU-06
+  viajes: (filtros = {}) => {
+    const consulta = new URLSearchParams(
+      Object.entries(filtros).filter(([, valor]) => valor !== undefined && valor !== null && valor !== ""),
+    );
+    return pedir("GET", `/viajes${consulta.size ? `?${consulta}` : ""}`);
+  },
+  viaje: (id) => pedir("GET", `/viajes/${id}`),
+  iniciarViaje: (id) => pedir("POST", `/viajes/${id}/iniciar`),
+  terminarViaje: (id) => pedir("POST", `/viajes/${id}/terminar`),
+  cancelarViaje: (id) => pedir("POST", `/viajes/${id}/cancelar`),
+  registrarPosicion: (id, posicion) => pedir("POST", `/viajes/${id}/posiciones`, posicion),
+
+  // HU-12: pago con créditos y comprobantes del viaje
+  pagarViaje: (viajeId, datos) => pedir("POST", `/viajes/${viajeId}/pagos`, datos),
+  pagosDelViaje: (viajeId, buscar = "") => pedir(
+    "GET",
+    `/viajes/${viajeId}/pagos${buscar ? `?buscar=${encodeURIComponent(buscar)}` : ""}`,
+  ),
+  marcarPagoEnEfectivo: (viajeId, estudiante) => pedir("POST", `/viajes/${viajeId}/pagos/efectivo`, { estudiante }),
+
+  // HU-07
+  avisar: (viajeId, paradaId) => pedir("POST", `/viajes/${viajeId}/avisos`, { parada: paradaId }),
+  miAviso: (viajeId) => pedir("GET", `/viajes/${viajeId}/mi-aviso`),
+  avisosDelViaje: (viajeId) => pedir("GET", `/viajes/${viajeId}/avisos`),
+  cancelarAviso: (avisoId) => pedir("POST", `/avisos/${avisoId}/cancelar`),
+  compartirUbicacion: (avisoId, ubicacion) => pedir("POST", `/avisos/${avisoId}/ubicacion`, ubicacion),
+  // HU-14 y HU-15
+  mensajesDirectos: (viajeId, estudianteId) => pedir(
+    "GET",
+    `/viajes/${viajeId}/mensajes${estudianteId ? `?estudiante=${estudianteId}` : ""}`,
+  ),
+  enviarMensajeDirecto: (viajeId, datos) => pedir("POST", `/viajes/${viajeId}/mensajes`, datos),
+  membresiaDeRuta: (rutaId) => pedir("GET", `/rutas/${rutaId}/miembro`),
+  elegirRuta: (rutaId) => pedir("POST", `/rutas/${rutaId}/miembro`),
+  mensajesDeRuta: (rutaId) => pedir("GET", `/rutas/${rutaId}/mensajes`),
+  enviarMensajeDeRuta: (rutaId, datos) => pedir("POST", `/rutas/${rutaId}/mensajes`, datos),
+
+  // HU-11 y HU-13: créditos, recargas, ajustes y retiro del chofer
+  creditos: () => pedir("GET", "/creditos"),
+  pedirRecarga: (datos) => pedir("POST", "/recargas", datos),
+  recargasPendientes: () => pedir("GET", "/recargas"),
+  aprobarRecarga: (id) => pedir("POST", `/recargas/${id}/aprobar`),
+  rechazarRecarga: (id) => pedir("POST", `/recargas/${id}/rechazar`),
+  ajustarCreditos: (datos) => pedir("POST", "/ajustes", datos),
+  retirar: (datos) => pedir("POST", "/retiros", datos),
+
+  // HU-10
+  marcarSubio: (avisoId) => pedir("POST", `/avisos/${avisoId}/subio`),
+  marcarNoSePresento: (avisoId) => pedir("POST", `/avisos/${avisoId}/no-se-presento`),
+
+  // T23: panel de demo
+  simulaciones: () => pedir("GET", "/simulaciones"),
+  iniciarSimulacion: (datos) => pedir("POST", "/simulaciones", datos),
+  detenerSimulacion: (id) => pedir("POST", `/simulaciones/${id}/detener`),
   // HU-18
   iniciarRegistro: (datos) => pedir("POST", "/registros", datos),
   registroEnCurso: () => pedir("GET", "/registros/en-curso"),
@@ -83,4 +138,9 @@ export const api = {
   enviarPuntos: (registroId, puntos) => pedir("POST", `/registros/${registroId}/puntos`, { puntos }),
   terminarRegistro: (registroId) => pedir("POST", `/registros/${registroId}/terminar`),
   cancelarRegistro: (registroId) => pedir("POST", `/registros/${registroId}/cancelar`),
+
+  // HU-08
+  proponerParada: (rutaId, datos) => pedir("POST", `/rutas/${rutaId}/paradas`, datos),
+  aprobarParada: (paradaId) => pedir("POST", `/paradas/${paradaId}/aprobar`),
+  rechazarParada: (paradaId) => pedir("POST", `/paradas/${paradaId}/rechazar`),
 };
