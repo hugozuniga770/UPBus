@@ -91,6 +91,7 @@ def aprobar_recarga(usuario, recarga_id, ahora=ahora_local):
     reglas.verificar_es_administrador(usuario)
     recarga = _recarga_bloqueada(recarga_id)
     reglas.verificar_recarga_pendiente(recarga)
+    reglas.verificar_no_es_su_recarga(recarga, usuario)
     momento = ahora()
     recarga.estado = Recarga.Estado.APROBADA
     recarga.revisada_por = usuario
@@ -112,6 +113,7 @@ def rechazar_recarga(usuario, recarga_id, ahora=ahora_local):
     reglas.verificar_es_administrador(usuario)
     recarga = _recarga_bloqueada(recarga_id)
     reglas.verificar_recarga_pendiente(recarga)
+    reglas.verificar_no_es_su_recarga(recarga, usuario)
     recarga.estado = Recarga.Estado.RECHAZADA
     recarga.revisada_por = usuario
     recarga.revisada_en = ahora()
@@ -134,6 +136,7 @@ def ajustar(usuario, cuenta_id, monto, motivo, id_cliente, ahora=ahora_local):
             and repetido.monto == monto
         )
         return repetido, False
+    reglas.verificar_no_es_su_cuenta(usuario, cuenta_id)
     reglas.verificar_motivo(motivo)
     reglas.verificar_monto_del_ajuste(monto)
     cuenta = _cuenta_bloqueada(cuenta_id)

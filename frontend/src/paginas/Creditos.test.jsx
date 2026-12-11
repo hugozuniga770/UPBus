@@ -132,4 +132,33 @@ describe("Créditos (HU-11 y HU-13)", () => {
     expect(screen.queryByRole("list", { name: "Recargas pendientes" })).not.toBeInTheDocument();
     expect(screen.getByText("No hay recargas por aprobar.")).toBeInTheDocument();
   });
+
+  it("la recarga del administrador aparece en sus pendientes, pero la revisa otro administrador (C-46)", async () => {
+    const recargaDeHugo = { ...RECARGA_DE_ISMAEL, id: 10, estudiante: { id: 1, nombre: "Hugo Zuñiga", codigo: "70001" } };
+    const respuestas = {
+      "GET /api/creditos": [200, SIN_NADA],
+      "GET /api/recargas": [200, { recargas: [] }],
+      "GET /api/usuarios": [200, {
+        usuarios: [
+          { ...HUGO, codigo: "70001", correo: "hugo@upb.example", activa: true },
+          { ...ISMAEL, codigo: "70004", correo: "ismael@upb.example", activa: true },
+        ],
+      }],
+      "POST /api/recargas": [201, { recarga: recargaDeHugo }],
+    };
+    servidorFalso(respuestas);
+
+    abrirComo(HUGO);
+    expect(await screen.findByText("No hay recargas por aprobar.")).toBeInTheDocument();
+    respuestas["GET /api/recargas"] = [200, { recargas: [recargaDeHugo] }];
+    await escribir("Monto en Bs", "20");
+    await userEvent.click(screen.getByRole("button", { name: "Pedir recarga" }));
+
+    expect(await screen.findByText(/cuando otro administrador la aprueba/)).toBeInTheDocument();
+    const pendientes = await screen.findByRole("list", { name: "Recargas pendientes" });
+    expect(pendientes).toHaveTextContent("Es tuya: la revisa otro administrador");
+    expect(screen.queryByRole("button", { name: /Aprobar la recarga/ })).not.toBeInTheDocument();
+    const cuentas = within(screen.getByRole("combobox")).getAllByRole("option").map((o) => o.textContent);
+    expect(cuentas).toEqual(["Elige una cuenta", "Ismael · 70004"]);
+  });
 });
