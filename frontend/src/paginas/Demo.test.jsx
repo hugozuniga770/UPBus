@@ -8,6 +8,8 @@ import Demo from "./Demo.jsx";
 const ESCENARIOS = [
   { clave: "recorrido", descripcion: "El bus recorre la ruta de punta a punta." },
   { clave: "no_se_presenta", descripcion: "Un estudiante avisa y no sube." },
+  { clave: "he_subido", descripcion: "Un estudiante avisa y toca «He subido»." },
+  { clave: "abordaje_automatico", descripcion: "Un estudiante avisa y sube sin tocar nada." },
 ];
 const RUTAS = [
   { id: 1, clave: "norte", nombre: "Ruta Norte", horarios: [] },
@@ -42,6 +44,28 @@ describe("Panel de demo (T23)", () => {
     expect(await screen.findByText(/Simulación 1 iniciada/)).toBeInTheDocument();
     const [, envio] = falso.mock.calls.find(([url, opciones]) => url === "/api/simulaciones" && opciones?.method === "POST");
     expect(JSON.parse(envio.body)).toEqual({ escenario: "no_se_presenta", ruta: 2, velocidad: 20, parada: 12 });
+  });
+
+  it("en el abordaje automático también se elige la parada del estudiante", async () => {
+    document.cookie = "csrftoken=abc123; path=/";
+    const falso = servidorFalso({
+      "GET /api/simulaciones": [200, { escenarios: ESCENARIOS, simulaciones: [] }],
+      "GET /api/rutas": [200, { rutas: RUTAS }],
+      "GET /api/rutas/2": [200, { ruta: RUTA_SUR }],
+      "POST /api/simulaciones": [202, { simulacion: { id: 2, escenario: "abordaje_automatico", ruta: "Ruta Sur", velocidad: 10, estado: "en_curso", deteniendo: false, viaje: 8, notas: [] } }],
+    });
+
+    render(<Demo />);
+    await screen.findByRole("option", { name: "Abordaje automático" });
+    expect(screen.queryByLabelText("Parada del estudiante")).not.toBeInTheDocument();
+    await userEvent.selectOptions(screen.getByLabelText("Escenario"), "abordaje_automatico");
+    expect(screen.getByText("Un estudiante avisa y sube sin tocar nada.")).toBeInTheDocument();
+    await userEvent.selectOptions(await screen.findByLabelText("Parada del estudiante"), "12");
+    await userEvent.click(screen.getByRole("button", { name: "Iniciar simulación" }));
+
+    expect(await screen.findByText(/Simulación 2 iniciada/)).toBeInTheDocument();
+    const [, envio] = falso.mock.calls.find(([url, opciones]) => url === "/api/simulaciones" && opciones?.method === "POST");
+    expect(JSON.parse(envio.body)).toEqual({ escenario: "abordaje_automatico", ruta: 2, velocidad: 10, parada: 12 });
   });
 
   it("muestra la causa si la ruta no tiene recorrido", async () => {
