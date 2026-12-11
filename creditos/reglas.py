@@ -16,6 +16,8 @@ __all__ = [
     "verificar_puede_recargar",
     "verificar_monto_de_recarga",
     "verificar_recarga_pendiente",
+    "verificar_no_es_su_recarga",
+    "verificar_no_es_su_cuenta",
     "verificar_motivo",
     "verificar_monto_del_ajuste",
     "verificar_saldo_suficiente",
@@ -47,6 +49,22 @@ def verificar_monto_de_recarga(monto):
 def verificar_recarga_pendiente(recarga):
     if recarga.estado != recarga.Estado.PENDIENTE:
         raise Rechazo("la recarga ya no está pendiente")
+
+
+def verificar_no_es_su_recarga(recarga, usuario):
+    """C-46: la recarga de un administrador la revisa otro administrador.
+
+    Un administrador no necesita créditos; si alguna vez recarga, no se aprueba a sí
+    mismo. En la app real la recarga de cualquiera se paga en la pasarela de pagos.
+    """
+    if recarga.estudiante_id == usuario.pk:
+        raise SinPermiso("tu recarga la revisa otro administrador")
+
+
+def verificar_no_es_su_cuenta(usuario, cuenta_id):
+    """C-46: un administrador no se da ni se quita créditos a sí mismo."""
+    if cuenta_id == usuario.pk:
+        raise SinPermiso("tus créditos los ajusta otro administrador")
 
 
 def verificar_motivo(motivo):

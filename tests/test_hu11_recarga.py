@@ -134,3 +134,35 @@ def test_un_chofer_no_pide_recargas_ni_un_ajuste_va_sin_motivo(cliente_de, marco
     assert sin_motivo.json()["causa"] == "escribe el motivo del ajuste"
     assert not Recarga.objects.exists()
     assert not Movimiento.objects.exists()
+
+
+# ---- C-46: la recarga de un administrador la revisa otro administrador ----
+
+def test_un_administrador_no_aprueba_ni_rechaza_su_propia_recarga(cliente_de, hugo, sebastian):
+    de_hugo = cliente_de(hugo)
+    recarga = pedir_recarga(de_hugo, 20).json()["recarga"]
+
+    aprobada_por_el = de_hugo.post(f"/api/recargas/{recarga['id']}/aprobar")
+    rechazada_por_el = de_hugo.post(f"/api/recargas/{recarga['id']}/rechazar")
+
+    assert (aprobada_por_el.status_code, rechazada_por_el.status_code) == (403, 403)
+    assert aprobada_por_el.json()["causa"] == "tu recarga la revisa otro administrador"
+    assert Recarga.objects.get().estado == "pendiente"
+    assert saldo(de_hugo) == 0
+
+    aprobada = cliente_de(sebastian).post(f"/api/recargas/{recarga['id']}/aprobar")
+
+    assert aprobada.status_code == 200
+    assert saldo(de_hugo) == 20
+    assert Movimiento.objects.get().hecho_por == sebastian
+
+
+def test_un_administrador_no_ajusta_sus_propios_creditos(cliente_de, hugo, sebastian):
+    propio = ajustar(cliente_de(hugo), hugo, 50, "demo", "ajuste-propio")
+
+    assert propio.status_code == 403
+    assert propio.json()["causa"] == "tus créditos los ajusta otro administrador"
+    assert not Movimiento.objects.exists()
+
+    assert ajustar(cliente_de(sebastian), hugo, 50, "demo", "ajuste-de-otro").status_code == 201
+    assert saldo(cliente_de(hugo)) == 50
