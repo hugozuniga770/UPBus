@@ -74,3 +74,32 @@ def test_HU16_CA4_un_estudiante_no_modifica_rutas(cliente_de, ismael, ruta_norte
     ruta_norte.refresh_from_db()
     assert ruta_norte.nombre == nombre_original
     assert CambioDeRuta.objects.filter(ruta=ruta_norte).count() == 0
+
+# ---- Pruebas de soporte (no son criterios) ----
+
+
+def test_el_administrador_cambia_la_hora_de_llegada_a_la_u(cliente_de, hugo, ruta_norte, horario_0640):
+    resp = cliente_de(hugo).post(
+        f"/api/rutas/{ruta_norte.pk}/cambios",
+        {"horario": horario_0640.pk, "llegada_limite": "07:15"},
+        format="json",
+    )
+
+    assert resp.status_code == 201
+    assert resp.json()["cambio"]["llegada_limite"] == "07:15"
+    assert resp.json()["cambio"]["estado"] == "aprobado"
+    horario_0640.refresh_from_db()
+    assert horario_0640.llegada_limite == time(7, 15)
+
+
+def test_solo_un_administrador_revisa_un_cambio_de_ruta(cliente_de, marco, ruta_norte):
+    de_marco = cliente_de(marco)
+    cambio = de_marco.post(
+        f"/api/rutas/{ruta_norte.pk}/cambios", {"nombre": "Ruta Norte B"}, format="json"
+    ).json()["cambio"]
+
+    aprobado = de_marco.post(f"/api/cambios-ruta/{cambio['id']}/aprobar")
+
+    assert aprobado.status_code == 403
+    assert aprobado.json()["causa"] == "solo un administrador puede aprobar o rechazar un cambio de ruta"
+    assert CambioDeRuta.objects.get().estado == CambioDeRuta.Estado.PENDIENTE

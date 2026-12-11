@@ -438,6 +438,7 @@ def cargar_registros_guardados(usuario, ruta):
             cargados.append({"archivo": archivo.name, **importar_registro(usuario, datos)})
     return cargados
 
+
 def buscar_cambio(cambio_id):
     cambio = (
         CambioDeRuta.objects.select_related("ruta", "horario", "propuesto_por", "revisado_por")
@@ -472,10 +473,17 @@ def _aplicar_cambio_en_bd(cambio):
     if campos_ruta:
         ruta.save(update_fields=campos_ruta)
 
-    if cambio.horario is not None and cambio.salida is not None:
+    if cambio.horario is not None:
         horario = cambio.horario
-        horario.salida = cambio.salida
-        horario.save(update_fields=["salida"])
+        campos_horario = []
+        if cambio.salida is not None:
+            horario.salida = cambio.salida
+            campos_horario.append("salida")
+        if cambio.llegada_limite is not None:
+            horario.llegada_limite = cambio.llegada_limite
+            campos_horario.append("llegada_limite")
+        if campos_horario:
+            horario.save(update_fields=campos_horario)
 
 
 @transaction.atomic
@@ -508,6 +516,7 @@ def proponer_cambio_ruta(
         nota=(nota or "").strip(),
         recorrido=recorrido,
         salida=salida,
+        llegada_limite=llegada_limite,
     )
     if getattr(usuario, "es_administrador", False):
         _aplicar_cambio_en_bd(cambio)
@@ -520,7 +529,7 @@ def proponer_cambio_ruta(
 
 @transaction.atomic
 def aprobar_cambio_ruta(usuario, cambio_id):
-    reglas.verificar_puede_aprobar_parada(usuario)
+    reglas.verificar_puede_revisar_cambio(usuario)
     cambio = buscar_cambio(cambio_id)
     reglas.verificar_cambio_pendiente(cambio)
     _aplicar_cambio_en_bd(cambio)
@@ -533,7 +542,7 @@ def aprobar_cambio_ruta(usuario, cambio_id):
 
 @transaction.atomic
 def rechazar_cambio_ruta(usuario, cambio_id):
-    reglas.verificar_puede_aprobar_parada(usuario)
+    reglas.verificar_puede_revisar_cambio(usuario)
     cambio = buscar_cambio(cambio_id)
     reglas.verificar_cambio_pendiente(cambio)
     cambio.estado = CambioDeRuta.Estado.RECHAZADO

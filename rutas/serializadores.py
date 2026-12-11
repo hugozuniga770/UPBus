@@ -121,6 +121,7 @@ def parada_a_dict(parada, hora_aproximada=None):
         "hora_aproximada": _hora(hora_aproximada),
     }
 
+
 class CambioRutaEntrada(serializers.Serializer):
     horario = serializers.IntegerField(required=False, allow_null=True)
     nombre = serializers.CharField(max_length=60, required=False, allow_blank=True)
@@ -132,7 +133,8 @@ class CambioRutaEntrada(serializers.Serializer):
         allow_null=True,
     )
     salida = serializers.TimeField(required=False, allow_null=True)
-    llegada_limite = serializers.CharField(required=False, allow_blank=True, allow_null=True)
+    llegada_limite = serializers.TimeField(required=False, allow_null=True)
+
 
 def cambio_a_dict(cambio):
     return {
@@ -145,6 +147,7 @@ def cambio_a_dict(cambio):
         "nota": cambio.nota,
         "recorrido": cambio.recorrido,
         "salida": _hora(cambio.salida),
+        "llegada_limite": _hora(cambio.llegada_limite),
         "estado": cambio.estado,
         "creado_en": a_hora_local(cambio.creado_en).isoformat(),
     }

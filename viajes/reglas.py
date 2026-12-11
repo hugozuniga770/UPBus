@@ -153,6 +153,7 @@ def cumple_abordaje_automatico(posicion_bus, punto_parada, ubicacion_actual, ant
         return False
     return distancia_en_metros(ubicacion_actual, posicion_bus) < DISTANCIA_A_BORDO_M
 
+
 def verificar_puede_ver_confirmados(viaje, usuario):
     if getattr(usuario, "es_administrador", False):
         return

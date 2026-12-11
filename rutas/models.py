@@ -151,6 +151,7 @@ class PasoPorParada(models.Model):
     class Meta:
         ordering = ["-ocurrido_en", "-id"]
 
+
 class CambioDeRuta(models.Model):
     """Propuesta de cambio en una ruta o su horario (HU-16, C-32, P-25)."""
 
@@ -171,6 +172,7 @@ class CambioDeRuta(models.Model):
     nota = models.CharField(max_length=200, blank=True)
     recorrido = models.JSONField(null=True, blank=True)
     salida = models.TimeField(null=True, blank=True)
+    llegada_limite = models.TimeField(null=True, blank=True)  # solo el administrador (C-32)
     estado = models.CharField(max_length=12, choices=Estado.choices, default=Estado.PENDIENTE)
     creado_en = models.DateTimeField(auto_now_add=True)
     revisado_en = models.DateTimeField(null=True, blank=True)
