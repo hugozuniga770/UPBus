@@ -52,7 +52,7 @@ function useEnvioUnico() {
 const mensajeDeFalla = (falla) => ({ tipo: "error", texto: falla.esDeRed ? SIN_CONEXION : falla.causa });
 
 /** HU-11: el estudiante pide una recarga; queda Pendiente hasta que la aprueba un administrador. */
-function Recargar({ recargas, alPedir }) {
+function Recargar({ recargas, alPedir, esAdministrador }) {
   const [monto, setMonto] = useState("20");
   const [mensaje, setMensaje] = useState(null);
   const [enviando, setEnviando] = useState(false);
@@ -65,7 +65,8 @@ function Recargar({ recargas, alPedir }) {
     try {
       const { recarga } = await enviarUnaVez(`recarga:${valor}`, (id) => api.pedirRecarga({ id_cliente: id, monto: valor }));
       alPedir(recarga);
-      setMensaje({ tipo: "exito", texto: `Pediste ${recarga.monto} Bs. Tu saldo sube cuando un administrador la aprueba.` });
+      const quien = esAdministrador ? "otro administrador" : "un administrador";
+      setMensaje({ tipo: "exito", texto: `Pediste ${recarga.monto} Bs. Tu saldo sube cuando ${quien} la aprueba.` });
     } catch (falla) {
       setMensaje(mensajeDeFalla(falla));
     } finally {
@@ -82,7 +83,11 @@ function Recargar({ recargas, alPedir }) {
         inputMode="numeric"
         value={monto}
         onChange={(e) => setMonto(e.target.value)}
-        ayuda="Mínimo 5 Bs, en múltiplos de 5. La aprueba un administrador."
+        ayuda={
+          esAdministrador
+            ? "Mínimo 5 Bs, en múltiplos de 5. Tu recarga la aprueba otro administrador; en la app real se paga en la pasarela de pagos."
+            : "Mínimo 5 Bs, en múltiplos de 5. La aprueba un administrador."
+        }
       />
       {mensaje && <Aviso tipo={mensaje.tipo}>{mensaje.texto}</Aviso>}
       <Boton type="submit" className="w-full" disabled={enviando}>Pedir recarga</Boton>
@@ -183,7 +188,7 @@ function Movimientos({ movimientos }) {
 }
 
 /** HU-11 (C-29): el administrador aprueba o rechaza recargas y da o quita créditos con un motivo. */
-function PanelDelAdministrador({ yo, alCambiarMiSaldo }) {
+function PanelDelAdministrador({ yo, recargasPedidas }) {
   const [pendientes, setPendientes] = useState([]);
   const [cuentas, setCuentas] = useState([]);
   const [mensaje, setMensaje] = useState(null);
@@ -191,13 +196,18 @@ function PanelDelAdministrador({ yo, alCambiarMiSaldo }) {
   const [mensajeAjuste, setMensajeAjuste] = useState(null);
   const enviarUnaVez = useEnvioUnico();
 
+  // Se vuelve a pedir cuando el mismo administrador pide una recarga, para que aparezca en la lista.
   useEffect(() => {
     api.recargasPendientes().then(({ recargas }) => setPendientes(recargas)).catch((f) => setMensaje(mensajeDeFalla(f)));
+  }, [recargasPedidas]);
+
+  // C-46: sus propios créditos los ajusta otro administrador.
+  useEffect(() => {
     api
       .usuarios()
-      .then(({ usuarios }) => setCuentas(usuarios.filter((u) => u.activa)))
+      .then(({ usuarios }) => setCuentas(usuarios.filter((u) => u.activa && u.id !== yo.id)))
       .catch((f) => setMensajeAjuste(mensajeDeFalla(f)));
-  }, []);
+  }, [yo.id]);
 
   async function revisar(recarga, aprobar) {
     try {
@@ -209,7 +219,6 @@ function PanelDelAdministrador({ yo, alCambiarMiSaldo }) {
           ? `Recarga de ${recarga.estudiante.nombre} aprobada: ${recarga.monto} créditos.`
           : `Recarga de ${recarga.estudiante.nombre} rechazada.`,
       });
-      if (aprobar && recarga.estudiante.id === yo.id) alCambiarMiSaldo();
     } catch (falla) {
       setMensaje(mensajeDeFalla(falla));
     }
@@ -227,7 +236,6 @@ function PanelDelAdministrador({ yo, alCambiarMiSaldo }) {
       );
       setMensajeAjuste({ tipo: "exito", texto: `${nombre} queda con ${saldo} créditos.` });
       setAjuste((a) => ({ ...a, monto: "", motivo: "" }));
-      if (cuenta === yo.id) alCambiarMiSaldo();
     } catch (falla) {
       setMensajeAjuste(mensajeDeFalla(falla));
     }
@@ -249,14 +257,18 @@ function PanelDelAdministrador({ yo, alCambiarMiSaldo }) {
                   {r.estudiante.codigo && <span className="text-suave"> · {r.estudiante.codigo}</span>}
                   <span className="block text-suave">{r.monto} Bs · {fecha(r.pedida_en)}</span>
                 </span>
-                <span className="flex gap-2">
-                  <Boton onClick={() => revisar(r, true)} aria-label={`Aprobar la recarga de ${r.estudiante.nombre}`}>
-                    Aprobar
-                  </Boton>
-                  <Boton variante="secundario" onClick={() => revisar(r, false)} aria-label={`Rechazar la recarga de ${r.estudiante.nombre}`}>
-                    Rechazar
-                  </Boton>
-                </span>
+                {r.estudiante.id === yo.id ? (
+                  <span className="text-xs font-semibold text-suave">Es tuya: la revisa otro administrador</span>
+                ) : (
+                  <span className="flex gap-2">
+                    <Boton onClick={() => revisar(r, true)} aria-label={`Aprobar la recarga de ${r.estudiante.nombre}`}>
+                      Aprobar
+                    </Boton>
+                    <Boton variante="secundario" onClick={() => revisar(r, false)} aria-label={`Rechazar la recarga de ${r.estudiante.nombre}`}>
+                      Rechazar
+                    </Boton>
+                  </span>
+                )}
               </li>
             ))}
           </ul>
@@ -304,6 +316,7 @@ export default function Creditos() {
   const { usuario } = useSesion();
   const [resumen, setResumen] = useState(null);
   const [error, setError] = useState("");
+  const [recargasPedidas, setRecargasPedidas] = useState(0);
   const esChofer = usuario.rol === "chofer";
   const esAdministrador = usuario.rol === "administrador";
   const puedeRecargar = Boolean(usuario.puede_actuar_como_estudiante);
@@ -322,8 +335,10 @@ export default function Creditos() {
     cargar();
   }, [cargar]);
 
-  const agregarRecarga = (recarga) =>
+  const agregarRecarga = (recarga) => {
     setResumen((r) => ({ ...r, recargas: [recarga, ...r.recargas.filter((x) => x.id !== recarga.id)] }));
+    setRecargasPedidas((n) => n + 1);
+  };
   const aplicarRetiro = ({ movimiento, saldo }) =>
     setResumen((r) => ({ ...r, saldo, movimientos: [movimiento, ...r.movimientos.filter((m) => m.id !== movimiento.id)] }));
 
@@ -344,11 +359,11 @@ export default function Creditos() {
             </>
           )}
         </section>
-        {resumen && puedeRecargar && <Recargar recargas={resumen.recargas} alPedir={agregarRecarga} />}
+        {resumen && puedeRecargar && <Recargar recargas={resumen.recargas} alPedir={agregarRecarga} esAdministrador={esAdministrador} />}
         {resumen && esChofer && <Retirar saldo={resumen.saldo} alRetirar={aplicarRetiro} />}
         {resumen && <Movimientos movimientos={resumen.movimientos} />}
       </div>
-      {esAdministrador && <PanelDelAdministrador yo={usuario} alCambiarMiSaldo={cargar} />}
+      {esAdministrador && <PanelDelAdministrador yo={usuario} recargasPedidas={recargasPedidas} />}
     </main>
   );
 }
