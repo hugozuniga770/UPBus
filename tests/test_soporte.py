@@ -18,6 +18,7 @@ from django.core.management import CommandError, call_command
 from config.asgi import application
 from cuentas.management.commands.importar_padron import convertir_filas
 from rutas.models import Parada, Ruta
+from rutas.servicios import recorrido_por_las_calles_guardado
 from viajes.models import Viaje
 
 from .conftest import CAMPUS_UPB, LA_FONTANA, SEVILLA
@@ -104,7 +105,7 @@ def test_el_registro_real_de_la_ruta_sur_da_las_horas_observadas(cliente_de, seb
         ("Hot Burguer 4to anillo", "07:15"), ("Avenida Olimpica 4to anillo", "07:17"), ("Campus UPB", "07:30"),
     ]
     assert all(p["estado"] == "aprobada" for p in paradas)
-    assert len(Ruta.objects.get(clave="sur").recorrido) == 96
+    assert Ruta.objects.get(clave="sur").recorrido == recorrido_por_las_calles_guardado("sur")  # C-44
 
 
 def test_la_distancia_de_llegada_se_calibra_sin_cambiar_el_codigo(settings):

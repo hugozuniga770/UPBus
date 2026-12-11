@@ -123,6 +123,10 @@ def _base_de_datos():
         "default": {
             "ENGINE": "django.db.backends.sqlite3",
             "NAME": os.environ.get("UPBUS_BD", str(BASE_DIR / "db.sqlite3")),
+            # La simulación del panel Demo escribe mientras otros piden cosas al servidor.
+            # Con IMMEDIATE, cada transacción toma el turno de escribir al empezar y espera
+            # hasta 20 s si otra lo tiene, en vez de fallar con «database is locked».
+            "OPTIONS": {"transaction_mode": "IMMEDIATE", "timeout": 20},
         }
     }
 
@@ -215,3 +219,7 @@ UPBUS_PADRON = os.environ.get("UPBUS_PADRON") or None
 # BUS-RF-11: metros a los que el bus «llega» a una parada. Se calibra con los
 # viajes de prueba sin cambiar el código (C-34).
 UPBUS_RADIO_DE_LLEGADA_M = float(os.environ.get("UPBUS_RADIO_DE_LLEGADA_M", "50"))
+
+# C-44: ruteador de OpenStreetMap con el que `ajustar_recorrido` pasa un registro
+# grabado a las calles. La app no lo usa mientras corre.
+UPBUS_OSRM_URL = os.environ.get("UPBUS_OSRM_URL", "https://router.project-osrm.org")

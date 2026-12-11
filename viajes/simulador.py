@@ -45,7 +45,18 @@ ESCENARIOS = {
         "Un estudiante avisa «Voy a subir», comparte su ubicación y no sube: "
         "cuando el bus llega a la parada siguiente queda «no se presentó»."
     ),
+    "he_subido": (
+        "Un estudiante avisa «Voy a subir» y comparte su ubicación; cuando llega el bus, "
+        "toca «He subido»: queda a bordo y al chofer le aparece «ha subido»."
+    ),
+    "abordaje_automatico": (
+        "Un estudiante avisa «Voy a subir», comparte su ubicación y sube sin tocar nada: "
+        "como su ubicación va con el bus, la app lo marca a bordo."
+    ),
 }
+CON_ESTUDIANTE = ("no_se_presenta", "he_subido", "abordaje_automatico")
+SUBE_AL_BUS = ("he_subido", "abordaje_automatico")
+JUNTO_AL_BUS_M = 3  # el celular del estudiante, ya dentro del bus
 
 CHOFER_DE_LA_SIMULACION = ("chofer.simulado@upbus.example", "Chofer de la simulación")
 ESTUDIANTE_DE_LA_SIMULACION = ("estudiante.simulado@upbus.example", "Estudiante de la simulación")
@@ -228,7 +239,9 @@ def preparar(escenario, ruta, horario=None, parada=None):
     ruta = _buscar_ruta(ruta)
     reglas.verificar_recorrido(ruta.recorrido)
     paradas = list(ruta.paradas.filter(estado=Parada.Estado.APROBADA).order_by("orden", "id"))
-    espera_en = _parada_del_estudiante(paradas, parada) if escenario == "no_se_presenta" else None
+    espera_en = _parada_del_estudiante(paradas, parada) if escenario in CON_ESTUDIANTE else None
+    if escenario in SUBE_AL_BUS:
+        reglas.verificar_parada_antes_de_la_ultima(espera_en, paradas)
     return ruta, _elegir_horario(ruta, horario), paradas, espera_en
 
 
@@ -241,6 +254,17 @@ def _iniciar_viaje_simulado(ruta, horario, chofer, momento):
             ruta=ruta, horario=horario, fecha=a_hora_local(momento).date(), chofer=chofer, simulado=True
         )
         return servicios.iniciar_viaje(chofer, viaje.pk, ahora=momento)
+
+
+def _junto_al_bus(punto):
+    """Dónde está el celular del estudiante que ya subió: a unos metros de la posición del bus."""
+    return (punto.latitud + JUNTO_AL_BUS_M / 111_320, punto.longitud)
+
+
+def _nota_del_aviso(estudiante, aviso, en_el_bus):
+    if en_el_bus and aviso.estado == AvisoDeSubida.Estado.A_BORDO:
+        return f"La app detectó que {estudiante.nombre} subió: a bordo"
+    return f"{estudiante.nombre}: {aviso.get_estado_display().lower()}"
 
 
 def correr(escenario, ruta, *, reloj, horario=None, parada=None, detener=None, anotar=None, al_iniciar=None):
@@ -267,7 +291,7 @@ def correr(escenario, ruta, *, reloj, horario=None, parada=None, detener=None, a
         donde_espera = (espera_en.latitud + 10 / 111_320, espera_en.longitud)  # a 10 m de la parada
 
     enviadas = compartidas = 0
-    detenida = False
+    detenida = en_el_bus = False
     compartida_en = ultima_parada = None
     anterior = 0.0
     for numero, punto in enumerate(trayecto(ruta.recorrido, paradas)):
@@ -283,17 +307,27 @@ def correr(escenario, ruta, *, reloj, horario=None, parada=None, detener=None, a
         if aviso is not None and (compartida_en is None or punto.segundos - compartida_en >= COMPARTE_CADA_S):
             aviso.refresh_from_db(fields=["estado"])
             if aviso.estado == AvisoDeSubida.Estado.CONFIRMADO:
-                servicios.compartir_ubicacion(estudiante, aviso.pk, *donde_espera, momento)
+                # Ya en el bus, su ubicación va con el bus: así la app detecta que subió (HU10-CA5).
+                donde = _junto_al_bus(punto) if en_el_bus else donde_espera
+                servicios.compartir_ubicacion(estudiante, aviso.pk, *donde, momento)
                 compartidas += 1
                 compartida_en = punto.segundos
-            else:
-                nota(f"{estudiante.nombre}: {aviso.get_estado_display().lower()}")
+                aviso.refresh_from_db(fields=["estado"])
+            if aviso.estado != AvisoDeSubida.Estado.CONFIRMADO:
+                nota(_nota_del_aviso(estudiante, aviso, en_el_bus))
                 aviso = None
         servicios.registrar_posicion(chofer, viaje.pk, f"simulador-{viaje.pk}-{numero}", punto.latitud, punto.longitud, momento)
         enviadas += 1
         if punto.parada and punto.parada != ultima_parada:
             ultima_parada = punto.parada
             nota(f"El bus está en {punto.parada}")
+            if aviso is not None and punto.parada == espera_en.nombre:
+                if escenario == "he_subido":
+                    servicios.marcar_a_bordo(estudiante, aviso.pk, momento)
+                    nota(f"{estudiante.nombre} tocó «He subido» en {espera_en.nombre}")
+                elif escenario == "abordaje_automatico":
+                    en_el_bus = True
+                    nota(f"{estudiante.nombre} sube al bus en {espera_en.nombre} sin tocar nada")
 
     viaje.refresh_from_db(fields=["estado"])
     if viaje.estado == Viaje.Estado.EN_CURSO:
