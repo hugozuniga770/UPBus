@@ -1,6 +1,7 @@
 import { BrowserRouter, Route, Routes } from "react-router";
 
 import Plantilla from "./componentes/Plantilla.jsx";
+import Creditos from "./paginas/Creditos.jsx";
 import IniciarSesion from "./paginas/IniciarSesion.jsx";
 import Demo from "./paginas/Demo.jsx";
 import Inicio from "./paginas/Inicio.jsx";
@@ -23,6 +24,7 @@ export default function App() {
           <Route element={<RutaProtegida><Plantilla /></RutaProtegida>}>
             <Route index element={<Inicio />} />
             <Route path="rutas" element={<Rutas />} />
+            <Route path="creditos" element={<Creditos />} />
             <Route
               path="viajes"
               element={<RutaProtegida roles={["chofer"]}><Viajes /></RutaProtegida>}

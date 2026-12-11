@@ -100,6 +100,12 @@ def verificar_hay_paradas(paradas):
         raise Rechazo("la ruta no tiene paradas aprobadas")
 
 
+def verificar_parada_antes_de_la_ultima(parada, paradas):
+    """En los escenarios en que el estudiante sube, tiene que quedar recorrido para seguir en el bus."""
+    if paradas and parada == paradas[-1]:
+        raise Rechazo("elige una parada antes de la última: el estudiante sube y sigue en el bus")
+
+
 def verificar_sin_simulacion_en_curso(hay_otra):
     if hay_otra:
         raise Rechazo("ya hay una simulación en curso: detenla primero")

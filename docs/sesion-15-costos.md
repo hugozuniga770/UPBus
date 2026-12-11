@@ -4,7 +4,7 @@
 - Integrantes: Hugo Zuñiga (Product Owner), Andrés Laura Vargas (Scrum Master) y Sebastian Cruz
 - Docente: Ing. Alejandro Rodríguez (Certificación I)
 - Fecha: 16/11/2026 · Sprint 1 · Issue: [#1](https://github.com/hugozuniga770/UPBus/issues/1) · Milestone: Sprint 1 · Aprobado por el Product Owner el 26/11/2026 (T01)
-- Actualizado: 27/11/2026 · avance del plan: 110 de 152 h-p (72 %), sección 10. El 25/11/2026: horas por persona según el reparto del 18/11 (C-26). El 18/11/2026: T25 y T26 suman 10 h-p (152 en total); la base del código cambia responsables y las tareas por asignar las reparte Andrés (C-18, C-19)
+- Actualizado: 08/12/2026 · avance del plan: 113 de 152 h-p (74 %) con T18 hecha; HU-11 de T17 pasa a Hugo (C-42), secciones 7 y 10. El 27/11/2026: avance del plan: 110 de 152 h-p (72 %). El 25/11/2026: horas por persona según el reparto del 18/11 (C-26). El 18/11/2026: T25 y T26 suman 10 h-p (152 en total); la base del código cambia responsables y las tareas por asignar las reparte Andrés (C-18, C-19)
 - Hoja de cálculo con las cuentas al día: «UPBus · Costos y horas» (Claude Sheets, privada del equipo)
 - Plan: [Sesiones 8–9](sesion-08-09-plan.md) · Cambios: [cambios.md](cambios.md) · Siglas: [glosario.md](glosario.md)
 
@@ -100,12 +100,12 @@ Con 142 h-p (16/11), el costo total era 10.452,69 Bs y el precio con factura, 14
 
 ## 7. Horas y costo por persona
 
-Los responsables son los del reparto del 18/11, dirigido por Andrés (C-26). Las tareas compartidas se reparten por igual: las de «Andrés y Hugo» entre dos y las de «Los tres» entre tres.
+Los responsables son los del reparto del 18/11, dirigido por Andrés (C-26). Desde el 07/12, HU-11, la mitad de T17 (5 h-p), es de Hugo (C-42). Las tareas compartidas se reparten por igual: las de «Andrés y Hugo» entre dos y las de «Los tres» entre tres.
 
 | Persona | Tareas | Horas estimadas | Costo estimado (Bs) |
 |---|---|---:|---:|
-| Hugo Zuñiga | Base del código (T05 a T10, T12 y T25), T01, T02, T04, T14, T18, T21, T23 y T24 | 88,5 | 4.864,99 |
-| Sebastian Cruz | T11, T17, T19, T22 y T26 | 37,0 | 2.033,95 |
+| Hugo Zuñiga | Base del código (T05 a T10, T12 y T25), T01, T02, T04, T14, HU-11 de T17, T18, T21, T23 y T24 | 93,5 | 5.139,85 |
+| Sebastian Cruz | T11, HU-12 de T17, T19, T22 y T26 | 32,0 | 1.759,09 |
 | Andrés Laura Vargas | T03, T13, T15, T16 y T20 | 26,5 | 1.456,75 |
 | **Total** | | **152,0** | **8.355,68** |
 
@@ -144,7 +144,7 @@ Las horas reales salen de la hoja «Registro de horas»: cada integrante anota l
 | Cierre | 13 | — | — | — | |
 | **Total** | **152** | — | — | — | |
 
-Al 27/11/2026 están hechas T00 a T16, T19, T25 y T26: **110 de 152 h-p estimadas (72 %)**. Las horas reales todavía no se registraron. Al 18/11/2026 no había horas reales registradas. T00, T04 y la base del código (T05 a T10, T12 y T25) están hechas, pero falta anotar cuánto tomaron. La base se hizo con asistencia de IA: sus horas reales mostrarán cuánto bajó el esfuerzo frente a lo estimado.
+Al 08/12/2026 están hechas T00 a T16, T18, T19, T25 y T26: **113 de 152 h-p estimadas (74 %)**; de T17 ya está HU-11, pero la tarea cuenta cuando se termine. Al 27/11/2026 eran 110 (72 %). Las horas reales todavía no se registraron. Al 18/11/2026 no había horas reales registradas. T00, T04 y la base del código (T05 a T10, T12 y T25) están hechas, pero falta anotar cuánto tomaron. La base se hizo con asistencia de IA: sus horas reales mostrarán cuánto bajó el esfuerzo frente a lo estimado.
 
 ## 11. Participación y asistencia utilizada
 

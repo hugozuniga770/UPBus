@@ -20,9 +20,30 @@ def verificar_persona_en_padron(persona):
         raise Rechazo("código no encontrado en el padrón")
 
 
-def verificar_correo_del_padron(persona, correo):
-    if persona["correo"].strip().lower() != (correo or "").strip().lower():
-        raise Rechazo("el correo no corresponde a ese código")
+DOMINIOS_UPB = ("upb.edu", "upb.edu.bo")
+DOMINIO_DE_EJEMPLO = "upb.example"
+
+
+def es_correo_upb(correo):
+    dominio = (correo or "").strip().lower().rpartition("@")[2]
+    return any(dominio == d or dominio.endswith("." + d) for d in DOMINIOS_UPB)
+
+
+def tiene_correo_de_ejemplo(persona):
+    """`importar_padron` pone `<código>@upb.example` si la lista no traía un correo de la UPB."""
+    return persona["correo"].strip().lower() == f"{persona['codigo']}@{DOMINIO_DE_EJEMPLO}".lower()
+
+
+def correo_para_la_cuenta(persona, correo):
+    """El correo con el que queda la cuenta: el del padrón o, si el padrón
+    trae el de ejemplo, el correo de la UPB que escribió la persona (C-43)."""
+    escrito = (correo or "").strip().lower()
+    if escrito == persona["correo"].strip().lower():
+        return escrito
+    if tiene_correo_de_ejemplo(persona) and es_correo_upb(escrito):
+        return escrito
+    raise Rechazo("el correo no corresponde a ese código")
+
 
 
 def verificar_persona_activa(persona):

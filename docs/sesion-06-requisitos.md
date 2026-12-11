@@ -4,7 +4,7 @@
 - Integrantes: Hugo Zuñiga (Product Owner), Andrés Laura Vargas (Scrum Master) y Sebastian Cruz
 - Docente: Ing. Alejandro Rodríguez (Certificación I) · Aprobado por Hugo Zuñiga, como Product Owner, el 26/11/2026, con la revisión de Andrés Laura Vargas (T01)
 - Fecha: 13/11/2026 · Sprint 1 · Issue: [#1](https://github.com/hugozuniga770/UPBus/issues/1) · Milestone: Sprint 1
-- Actualizado: 26/11/2026 · revisión de T01 (Andrés): RF-01 aclarado y distancia de llegada calibrable en RF-11 (C-33, C-34); entrevista ENT-07 a la encargada del servicio, por escrito (C-35); P-01, P-19 y P-26 respondidas y P-34 nueva. El 25/11/2026: revisión del Product Owner (PO25): el estudiante paga y el chofer revisa los comprobantes, abordaje automático, el administrador da y quita créditos, todo cambio de ruta con aprobación y los viajes simulados no enseñan horas (C-28 a C-32); P-07, P-13, P-22 y P-25 respondidas y P-33 nueva. Antes, ese día: las horas se miden desde la salida programada (C-23), primer viaje grabado (REG-01, Ruta Sur) y P-32. El 18/11/2026: modo registro de paradas y horas, BUS-RF-23 (C-18); padrón con la lista de la clase fuera del repositorio (C-20); criterios nuevos en RF-01, RF-02 y RF-04 (C-21); preguntas P-28 a P-31. Antes, ese mismo día: entrevista ENT-03 a Don Iván (C-16, C-17) y P-25 a P-27. El 16/11/2026: ENT-01 y ENT-02 (C-08 a C-11) y P-19 a P-24
+- Actualizado: 10/12/2026 · RF-05 y RF-23: el recorrido grabado se ajusta a las calles (C-44); RF-21: un recorrido cambiado en la app no lo reemplaza el de las calles al desplegar (C-45). El 09/12/2026: RF-01: si el padrón trae el correo de ejemplo `<código>@upb.example`, la persona se registra con su correo de la UPB (C-43). El 26/11/2026: revisión de T01 (Andrés): RF-01 aclarado y distancia de llegada calibrable en RF-11 (C-33, C-34); entrevista ENT-07 a la encargada del servicio, por escrito (C-35); P-01, P-19 y P-26 respondidas y P-34 nueva. El 25/11/2026: revisión del Product Owner (PO25): el estudiante paga y el chofer revisa los comprobantes, abordaje automático, el administrador da y quita créditos, todo cambio de ruta con aprobación y los viajes simulados no enseñan horas (C-28 a C-32); P-07, P-13, P-22 y P-25 respondidas y P-33 nueva. Antes, ese día: las horas se miden desde la salida programada (C-23), primer viaje grabado (REG-01, Ruta Sur) y P-32. El 18/11/2026: modo registro de paradas y horas, BUS-RF-23 (C-18); padrón con la lista de la clase fuera del repositorio (C-20); criterios nuevos en RF-01, RF-02 y RF-04 (C-21); preguntas P-28 a P-31. Antes, ese mismo día: entrevista ENT-03 a Don Iván (C-16, C-17) y P-25 a P-27. El 16/11/2026: ENT-01 y ENT-02 (C-08 a C-11) y P-19 a P-24
 - Historias y criterios: [Sesión 7](sesion-07-modelos.md) · Plan: [Sesiones 8–9](sesion-08-09-plan.md) · Entrevistas: [entrevistas.md](entrevistas.md) · Cambios: [cambios.md](cambios.md) · Siglas: [glosario.md](glosario.md)
 
 ## 0. Cómo leer este documento
@@ -109,7 +109,7 @@ El chofer **no** puede ver otros viajes, ver datos de estudiantes fuera de su vi
 - Entrevistas: ENT-07: la UPB podría dar un padrón real con el código y el nombre de cada estudiante, pidiéndolo a Sistemas por la jefatura de carrera. El código es una secuencia de números única y el correo institucional es `@upb.edu` (P-01).
 - Requisito: quien no tiene sesión llega a la pantalla de inicio de sesión, que lleva a «Crea tu cuenta» **[ACUERDO]** (C-33). Para crearla, la persona escribe su código **y** su correo. El sistema los busca en el padrón y, si cumplen todo, la persona elige su contraseña, la escribe dos veces, se crea su cuenta y queda con la sesión abierta. Desde entonces entra con su cuenta, que se valida con la BD y no con el padrón (RF-02). El registro se rechaza, en este orden, si:
   1. el código no existe en el padrón («código no encontrado en el padrón»);
-  2. el correo no es el de ese código («el correo no corresponde a ese código»);
+  2. el correo no es el de ese código («el correo no corresponde a ese código»). Si el padrón trae el correo de ejemplo `<código>@upb.example` (la lista de la clase no tenía un correo de la UPB), se acepta cualquier correo `@upb.edu` o `@upb.edu.bo` y la cuenta queda con ese correo, siempre que ninguna otra cuenta lo use («ya existe una cuenta con ese correo») **[ACUERDO]** (C-43);
   3. la persona está inactiva («persona no activa en el padrón»);
   4. la persona ya tiene cuenta («ya tienes una cuenta»);
   5. la contraseña y su confirmación no coinciden («las contraseñas no coinciden»). Se comprueba antes que las reglas de contraseña de Django.
@@ -158,7 +158,7 @@ El chofer **no** puede ver otros viajes, ver datos de estudiantes fuera de su vi
 ### BUS-RF-05 — Rutas, paradas y horarios
 
 - Origen: GUIA; PERFIL. Prioridad: alta.
-- Estado: **[ACUERDO]** rutas, puntos de partida y horarios (GUIA). Las paradas, su orden, el recorrido y las horas se graban con el modo registro (RF-23) **[ACUERDO, PO18]**; mientras una ruta no se grabe, se muestra sin paradas.
+- Estado: **[ACUERDO]** rutas, puntos de partida y horarios (GUIA). Las paradas, su orden, el recorrido y las horas se graban con el modo registro (RF-23) **[ACUERDO, PO18]**; mientras una ruta no se grabe, se muestra sin paradas. El recorrido grabado se ajusta a las calles con OSRM (`ajustar_recorrido`) y, si ese archivo está en el repositorio, el mapa y el simulador usan ese: el bus sigue la ruta también donde el GPS no tomó puntos (C-44).
 - Requisito: cualquier usuario ve cada ruta en un mapa, con su recorrido, sus paradas en orden, sus horarios de ingreso y salida y la hora aproximada de paso por cada parada (RF-11). Todos ven las paradas aprobadas; el chofer y el administrador ven también las propuestas. Consultar no modifica nada.
 - Criterio de aceptación:
   - Aceptación: Ismael abre la Ruta Norte y ve el recorrido, las paradas La Fontana, Sevilla, Petrol, Campos y Campus UPB, y los horarios de ingreso 06:40, 11:00, 13:00 y 15:30. Nada cambia en la BD.
@@ -318,7 +318,7 @@ El chofer **no** puede ver otros viajes, ver datos de estudiantes fuera de su vi
 - Origen: PO13. Prioridad: baja.
 - Estado: **[ACUERDO]** quién puede y que la hora de llegada a la U no se toca (PO13). Todo cambio requiere aprobación **[ACUERDO, PO25]** (C-32).
 - Entrevistas: ENT-01 cambia de ruta «casi nunca: la misma ruta nomás, siempre», porque en esa zona no hay espacio para maniobrar. Por eso es el recorte 1 propuesto en el plan (C-12). ENT-03: los cambios de ruta los decide la UPB. Se propone que el chofer solo proponga cambios y que todos los apruebe el administrador (C-17, P-25). ENT-07: los choferes deben seguir su ruta, salvo desvíos de emergencia por fuerza mayor. Un desvío así no es un cambio de ruta: no pide aprobación ni se registra (C-35).
-- Requisito: los estudiantes no modifican rutas. El chofer propone cambios a las paradas, sus horas y el recorrido de su ruta, y todo cambio queda Pendiente hasta que un administrador lo aprueba o lo rechaza **[ACUERDO, PO25]** (C-32, P-25). Los cambios que hace un administrador se aplican directamente. Nadie más que el administrador puede cambiar la hora de llegada a la U.
+- Requisito: los estudiantes no modifican rutas. El chofer propone cambios a las paradas, sus horas y el recorrido de su ruta, y todo cambio queda Pendiente hasta que un administrador lo aprueba o lo rechaza **[ACUERDO, PO25]** (C-32, P-25). Los cambios que hace un administrador se aplican directamente. Nadie más que el administrador puede cambiar la hora de llegada a la U. Un recorrido cambiado así no lo reemplaza el recorrido por las calles del repositorio cuando se despliega la app (C-45).
 - Criterio de aceptación:
   - Aceptación: Marco mueve un punto del recorrido 80 m. El cambio queda Pendiente y la ruta sigue igual.
   - Aceptación: Hugo aprueba el cambio pendiente de Marco. El cambio se aplica a la ruta.
@@ -343,7 +343,7 @@ El chofer **no** puede ver otros viajes, ver datos de estudiantes fuera de su vi
   2. Al llegar a una parada, la persona toca «Parada» y se guardan la posición, la precisión del GPS y la hora. Los minutos se cuentan desde la salida programada del horario (C-23).
   3. Si no hay señal, las marcas esperan en el celular y se envían cuando vuelve la conexión. Una marca reenviada se guarda una sola vez. La persona puede descargar un respaldo del registro, que el administrador importa después si algo falló.
 
-  Al terminar el registro, cada marca a menos de la distancia de llegada de RF-11 (50 m al empezar, C-34) de una parada que ya existe cuenta como un paso por esa parada; si no hay ninguna, se crea una parada nueva. La parada nueva queda **aprobada** si la grabó un administrador y **propuesta** si la grabó un chofer (P-28). Con los pasos se recalculan las horas aproximadas (RF-11) y el orden de las paradas, que sale de los minutos promedio de los viajes de ingreso. El primer registro con dos o más puntos da el recorrido de la ruta.
+  Al terminar el registro, cada marca a menos de la distancia de llegada de RF-11 (50 m al empezar, C-34) de una parada que ya existe cuenta como un paso por esa parada; si no hay ninguna, se crea una parada nueva. La parada nueva queda **aprobada** si la grabó un administrador y **propuesta** si la grabó un chofer (P-28). Con los pasos se recalculan las horas aproximadas (RF-11) y el orden de las paradas, que sale de los minutos promedio de los viajes de ingreso. El primer registro con dos o más puntos da el recorrido de la ruta; si su recorrido ajustado a las calles ya está en el repositorio, se usa ese (C-44).
 
   Se rechaza si:
   1. quien lo usa es un estudiante («solo un chofer o un administrador puede usar el modo registro»);
@@ -481,6 +481,8 @@ Mientras no haya respuesta, rige el valor provisional. Las que dependen de una e
 - **Asistencia de IA (25/11/2026, noche):** se usó Claude (Anthropic) para pasar esas decisiones a RF-08, RF-09, RF-14 a RF-16, RF-21 y RF-22, y proponer las distancias del abordaje automático y el momento de «no se presentó» (P-33).
 - **Hugo Zuñiga (26/11/2026):** hizo ENT-07 por correo y decidió los cambios de la revisión de T01: aclarar RF-01, calibrar la distancia de RF-11 y no guardar un historial de ubicaciones.
 - **Asistencia de IA (26/11/2026):** se usó Claude (Anthropic) para pasar ENT-07 y la revisión de T01 a este documento.
+- **Hugo Zuñiga (10/12/2026):** aceptó el recorrido de la Ruta Sur por las calles (C-44) y decidió que un recorrido cambiado en la app no lo reemplace el de las calles (C-45).
+- **Asistencia de IA (10/12/2026):** se usó Claude (Anthropic) para comparar la documentación con los Pull Requests de ese día y pasar C-44 y C-45 a RF-05, RF-21 y RF-23.
 
 ## 9. Anexo — Datos de la guía de buses (GUIA)
 

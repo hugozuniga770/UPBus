@@ -4,7 +4,7 @@
 - Docente: Ing. Alejandro Rodríguez (Certificación I)
 - Tecnología: Python con Django, Django REST Framework y Django Channels; SQLite en local y PostgreSQL en el despliegue; React con Tailwind CSS
 - Método: Scrum, con sprints de una semana ([plan](docs/sesion-08-09-plan.md))
-- Estado al 30/11/2026: Sprint 3 en curso (27/11 al 03/12). En `develop` funcionan **13 de las 18 historias**, con todos sus criterios en verde: HU-01 a HU-10, HU-14, HU-15 y HU-18 (54 de 75 criterios). Faltan los créditos (HU-11 a HU-13), modificar una ruta (HU-16) y el aviso de mínimo (HU-17), y publicar la app en Render (T22). Pruebas: 82 de pytest, 33 de Vitest y 22 de punta a punta en el navegador, que corren en cada Pull Request. La primera ruta real, la Ruta Sur, se grabó el 25/11 ([REG-01](docs/viajes-grabados.md)); el panel Demo la recorre con un bus simulado ([guía del simulador](docs/guia-simulador.md)).
+- Estado al 08/12/2026: Sprint 4 en curso (04/12 al 10/12). En `develop` funcionan **15 de las 18 historias**, con todos sus criterios en verde: HU-01 a HU-11, HU-13 a HU-15 y HU-18 (61 de 75 criterios). Faltan pagar el viaje con créditos (HU-12), modificar una ruta (HU-16) y el aviso de mínimo (HU-17), y publicar la app en Render (T22). Pruebas: 96 de pytest, 38 de Vitest y 27 de punta a punta en el navegador, que corren en cada Pull Request. La primera ruta real, la Ruta Sur, se grabó el 25/11 ([REG-01](docs/viajes-grabados.md)); el panel Demo la recorre con un bus simulado ([guía del simulador](docs/guia-simulador.md)).
 
 ## 1. Qué hace
 
@@ -65,8 +65,9 @@ config/        configuración de Django, URLs y ASGI (HTTP y WebSocket)
 comun/         Rechazo, hora de La Paz, distancias y respuestas JSON
 cuentas/       usuario, padrón, registro, sesión y usuarios (HU-01 a HU-03)
 rutas/         rutas, horarios, paradas, horas aproximadas, paradas propuestas y modo registro (HU-04, HU-08, HU-18)
-viajes/        viajes, bus en vivo, «Voy a subir», bus cerca, quién subió y simulador (HU-05 a HU-07, HU-09, HU-10); créditos por hacer
+viajes/        viajes, bus en vivo, «Voy a subir», bus cerca, quién subió y simulador (HU-05 a HU-07, HU-09, HU-10)
 mensajes/      chat directo y chat de la ruta (HU-14, HU-15)
+creditos/      saldo, recargas, ajustes del administrador y retiro del chofer (HU-11, HU-13; HU-12 por hacer)
 padron/        padrón de ejemplo; la lista de la clase va aparte y no se sube
 tests/         un test por criterio de aceptación (pytest)
 e2e/           pruebas de punta a punta en el navegador (Playwright, T21)

@@ -1,6 +1,7 @@
 # Integración continua (T07): corre las pruebas del servidor y las de la
 # interfaz por separado (BUS-RT-09) en cada Pull Request y en develop y main.
-# Desde T21 corre también las de punta a punta en el navegador (C-38).
+# Desde T21 corre también las de punta a punta en el navegador (C-38), y desde el
+# 10/12/2026, si todo pasa en develop, despliega en Render (T22).
 name: Pruebas
 
 on:
@@ -71,3 +72,24 @@ jobs:
           name: capturas-punta-a-punta
           path: e2e/capturas/
           if-no-files-found: ignore
+
+  # T22: el Blueprint de Render se creó con la URL pública del repositorio y no
+  # despliega solo. Cuando un cambio entra a develop y pasan las tres pruebas, se
+  # llama al Deploy Hook del servicio (lo mismo que «Manual Deploy»). La URL del hook
+  # es secreta: vive en el secreto RENDER_DEPLOY_HOOK de GitHub, nunca en el repositorio.
+  desplegar:
+    name: Desplegar en Render
+    needs: [servidor, interfaz, punta_a_punta]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Llamar al Deploy Hook de Render
+        env:
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK" ]; then
+            echo "::warning::Falta el secreto RENDER_DEPLOY_HOOK: despliega con Manual Deploy en Render."
+            exit 0
+          fi
+          curl --fail --silent --show-error --max-time 60 -X POST "$RENDER_DEPLOY_HOOK" > /dev/null
+          echo "Render recibió el pedido de desplegar ${GITHUB_SHA::7}: tarda unos minutos en quedar Live."

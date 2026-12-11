@@ -1,7 +1,7 @@
 # Trazabilidad: requisito → criterio → test → código
 
 - Proyecto: UPBus — Buses UPB en tiempo real (UPB Santa Cruz)
-- Fecha: 18/11/2026 · Actualizado: 30/11/2026 (pruebas de soporte de la corrección de T19, #37). El 27/11/2026: columna «Tipo» de cada criterio (C-41, mediodía); antes, T16 y las pruebas de soporte de la cámara del mapa. El 25/11/2026: C-23, C-25; 75 criterios desde C-29 y C-30 · Tarea T21 (empezada con la base) · Issue: [#16](https://github.com/hugozuniga770/UPBus/issues/16)
+- Fecha: 18/11/2026 · Actualizado: 10/12/2026 (escenarios «He subido» y «Abordaje automático» del simulador, T23; prueba del despliegue automático con el Deploy Hook, T22; prueba de soporte de SQLite con dos escrituras a la vez, T21, y que el despliegue no pise un recorrido cambiado en la app, C-45). El 09/12/2026: recorrido por las calles (C-44) y registro con el correo de la UPB cuando el padrón trae el de ejemplo (C-43). El 08/12/2026: HU-11 y HU-13, con sus pruebas de soporte y la de punta a punta de los créditos (C-42). El 30/11/2026: pruebas de soporte de la corrección de T19 (#37). El 27/11/2026: columna «Tipo» de cada criterio (C-41, mediodía); antes, T16 y las pruebas de soporte de la cámara del mapa. El 25/11/2026: C-23, C-25; 75 criterios desde C-29 y C-30 · Tarea T21 (empezada con la base) · Issue: [#16](https://github.com/hugozuniga770/UPBus/issues/16)
 - Criterios completos: [Sesión 7](sesion-07-modelos.md) · Requisitos: [Sesión 6](sesion-06-requisitos.md)
 
 ## 0. Cómo se mantiene
@@ -9,7 +9,7 @@
 - Cada criterio de la sesión 7 es un test con el mismo nombre. Cuando una historia se termina, quien la hizo agrega aquí sus filas, en el mismo Pull Request.
 - «Tipo» es el tipo del criterio en la sesión 7: funcional, regla de negocio, manejo de errores o no funcional.
 - «Código» nombra el servicio, la regla o la vista que cumple el criterio, para encontrarlo rápido.
-- Al 27/11/2026 hay **54 de 75** criterios con su test en verde: 13 historias completas.
+- Al 08/12/2026 hay **61 de 75** criterios con su test en verde: 15 historias completas.
 
 ## 1. Criterios con su test (base del código)
 
@@ -59,6 +59,13 @@
 | HU10-CA3 | Manejo de errores | RF-14 | `tests/test_hu10_quien_subio.py::test_HU10_CA3_rechaza_subir_a_un_viaje_terminado` | `viajes.reglas.verificar_viaje_abierto` | — |
 | HU10-CA4 | Funcional | RF-14 | `tests/test_hu10_quien_subio.py::test_HU10_CA4_el_chofer_marca_no_se_presento` | `viajes.servicios.marcar_no_se_presento`, `viajes.reglas.verificar_puede_marcar_no_se_presento` | `frontend/src/componentes/VoyASubir.test.jsx` |
 | HU10-CA5 | Regla de negocio | RF-14 | `tests/test_hu10_quien_subio.py::test_HU10_CA5_queda_a_bordo_si_avanza_con_el_bus` | `viajes.reglas.cumple_abordaje_automatico`, `viajes.servicios.compartir_ubicacion` | — |
+| HU11-CA1 | Funcional | RF-15 | `tests/test_hu11_recarga.py::test_HU11_CA1_la_recarga_aprobada_suma_creditos` | `creditos.servicios.pedir_recarga`, `creditos.servicios.aprobar_recarga`, `creditos.servicios.saldo_de` | `frontend/src/paginas/Creditos.test.jsx` |
+| HU11-CA2 | Regla de negocio | RF-15 | `tests/test_hu11_recarga.py::test_HU11_CA2_rechaza_un_monto_que_no_es_multiplo_de_5` | `creditos.reglas.verificar_monto_de_recarga` | `frontend/src/paginas/Creditos.test.jsx` |
+| HU11-CA3 | Regla de negocio | RF-15 | `tests/test_hu11_recarga.py::test_HU11_CA3_acepta_el_minimo_de_5` | `creditos.reglas.verificar_monto_de_recarga` | — |
+| HU11-CA4 | Regla de negocio | RF-15 | `tests/test_hu11_recarga.py::test_HU11_CA4_solo_el_administrador_aprueba` | `creditos.reglas.verificar_es_administrador`, `creditos.servicios.aprobar_recarga` | — |
+| HU11-CA5 | Funcional | RF-15 | `tests/test_hu11_recarga.py::test_HU11_CA5_el_administrador_da_y_quita_creditos` | `creditos.servicios.ajustar`, `creditos.reglas.verificar_saldo_suficiente` | — |
+| HU13-CA1 | Funcional | RF-18 | `tests/test_hu13_retiro.py::test_HU13_CA1_retira_todo_su_saldo` | `creditos.servicios.retirar` | `frontend/src/paginas/Creditos.test.jsx` |
+| HU13-CA2 | Manejo de errores | RF-18 | `tests/test_hu13_retiro.py::test_HU13_CA2_rechaza_un_retiro_mayor_al_saldo` | `creditos.reglas.verificar_saldo_suficiente`, `creditos.servicios.retirar` | `frontend/src/paginas/Creditos.test.jsx` |
 | HU14-CA1 | Funcional | RF-19 | `tests/test_hu14_chat_directo.py::test_HU14_CA1_el_confirmado_le_escribe_al_chofer` | `mensajes.servicios.enviar_mensaje_directo`, `mensajes.consumers.ChatDirectoConsumer` | `frontend/src/componentes/ChatDirecto.test.jsx` |
 | HU14-CA2 | Regla de negocio | RF-19 | `tests/test_hu14_chat_directo.py::test_HU14_CA2_rechaza_escribir_sin_estar_en_el_viaje` | `mensajes.reglas.verificar_confirmado` | `frontend/src/componentes/ChatDirecto.test.jsx` |
 | HU14-CA3 | No funcional | RF-19 | `tests/test_hu14_chat_directo.py::test_HU14_CA3_el_chofer_responde_con_una_respuesta_rapida` | `mensajes.reglas.verificar_respuesta_rapida`, `mensajes.servicios.enviar_mensaje_directo` | `frontend/src/componentes/ChatDirecto.test.jsx` |
@@ -88,7 +95,7 @@ No son criterios: prueban herramientas que usan las historias.
 | `tests/test_hu15_chat_de_ruta.py::test_el_websocket_de_ruta_solo_acepta_a_sus_miembros` | El canal de ruta acepta a sus miembros y rechaza a quien eligió otra ruta |
 | `tests/test_hu07_voy_a_subir.py::test_al_terminar_el_viaje_nadie_sigue_esperando_ni_compartiendo` | Completa HU05-CA3: al terminar el viaje, los avisos confirmados quedan «no se presentó» y se borran las ubicaciones |
 | `tests/test_soporte.py::test_el_administrador_puede_programar_viajes_desde_el_panel` | El panel de Django permite listar y filtrar los viajes que programa el administrador |
-| `tests/test_simulador.py` (12 pruebas) | El simulador de T23 recorre la ruta con los mismos servicios de la app y se detiene en cada parada; con la Ruta Sur grabada, «no se presenta» funciona y las horas aproximadas no cambian (C-28); el panel solo lo usa el administrador, corre una simulación a la vez y la puede detener; si la ruta no tiene recorrido, el panel carga el grabado en el repositorio (C-37) |
+| `tests/test_simulador.py` (17 pruebas) | El simulador de T23 recorre la ruta con los mismos servicios de la app y se detiene en cada parada; con la Ruta Sur grabada, «no se presenta» funciona y las horas aproximadas no cambian (C-28); el estudiante toca «He subido» cuando llega el bus, o sube sin tocar nada y la app lo detecta antes de la parada siguiente (HU10-CA5), también en la Ruta Sur; para subir, su parada tiene que ser antes de la última; el panel solo lo usa el administrador, corre una simulación a la vez y la puede detener; si la ruta no tiene recorrido, el panel carga el grabado en el repositorio (C-37) |
 | `frontend/src/api/cliente.test.js` (3 pruebas) | El cliente manda el token CSRF, entrega la causa del rechazo y marca la falta de señal como error de red |
 | `frontend/src/paginas/Viajes.test.jsx` (2 pruebas de soporte) | Mientras el chofer viaja, mantiene la pantalla encendida y limita los envíos del GPS por tiempo y distancia |
 | `frontend/src/registro/respaldo.test.js` (2 pruebas) | El respaldo no lleva datos de quien graba (C-25), deja fuera las marcas rechazadas y se nombra por ruta, horario y fecha |
@@ -97,10 +104,17 @@ No son criterios: prueban herramientas que usan las historias.
 | `tests/test_despliegue.py::test_T22_django_entrega_la_interfaz_compilada` | Django entrega la aplicación React en rutas del navegador como `/rutas` |
 | `tests/test_despliegue.py::test_T22_render_no_incluye_secretos_y_arranca_con_asgi` | El plan gratuito no contiene secretos y el contenedor arranca la aplicación ASGI con Daphne |
 | `tests/test_despliegue.py::test_T22_produccion_registra_errores_y_desarrollo_usa_finders` | Los errores de Django llegan a la consola de Render y WhiteNoise usa los buscadores locales solo en desarrollo |
-| `frontend/src/paginas/Demo.test.jsx` (2 pruebas) | El panel de demo manda el escenario, la ruta, la parada y la velocidad elegidos, y muestra la causa de un rechazo |
+| `tests/test_despliegue.py::test_T22_despliega_en_render_solo_si_pasan_las_pruebas_en_develop` | La integración continua llama al Deploy Hook de Render solo en `develop` y después de las tres pruebas, y la URL del hook no está en el repositorio |
+| `frontend/src/paginas/Demo.test.jsx` (3 pruebas) | El panel de demo manda el escenario, la ruta, la parada y la velocidad elegidos, también en el abordaje automático, y muestra la causa de un rechazo |
 | `frontend/src/componentes/AvisosDelViaje.test.jsx` | «Van a subir» marca los mensajes directos nuevos y limpia la marca al abrir la conversación |
 | `frontend/src/paginas/Rutas.test.jsx` (4 pruebas de soporte) | Vuelve a buscar el viaje en curso cada 30 s. La cámara del mapa muestra la ruta entera al llegar y con «Toda la ruta», va a la parada tocada en la lista o en el mapa, y sigue al bus hasta que se arrastra el mapa; tocar el bus lo vuelve a seguir |
 | `frontend/src/componentes/recorrido.test.js` (3 pruebas) | Mide distancias como el servidor y une con un tramo punteado la primera parada que queda lejos de lo grabado (REG-01 empieza en Parque Urbano, no en Makro Parque) |
+| `tests/test_hu11_recarga.py` (3 pruebas de soporte) | Un reenvío de la recarga con el mismo `id_cliente` no la duplica; el administrador ve las recargas pendientes y rechaza una, que ya no se puede aprobar; un chofer no pide recargas y un ajuste sin motivo se rechaza |
+| `tests/test_hu13_retiro.py` (2 pruebas de soporte) | Un reenvío del retiro no retira dos veces y solo un chofer retira su saldo |
+| `tests/test_hu01_registro.py` (2 pruebas de soporte, C-43) | Con el correo de ejemplo `<código>@upb.example` en el padrón, la persona se registra con su correo de la UPB y entra con él; no se aceptan correos de fuera de la UPB ni uno que ya usa otra cuenta, y si el padrón trae un correo de la UPB tiene que ser ese |
+| `tests/test_recorrido_por_las_calles.py` (11 pruebas de soporte, C-44 y C-45) | Con un OSRM falso: las posiciones del registro se pegan a las calles, se quitan las idas y vueltas del GPS salvo que una parada esté en ellas, los tramos sueltos y las paradas de las puntas se unen por las calles, la precisión del GPS limita cuánto se mueve cada posición, más de 10 posiciones van en trozos y un error de OSRM se informa; `ajustar_recorrido` guarda el archivo de la Ruta Sur, `cargar_rutas` cambia el recorrido grabado por ese pero no uno cambiado en la app (C-45), y el primer registro de una ruta lo usa |
+| `tests/test_sqlite_local.py::test_T21_dos_escrituras_a_la_vez_esperan_su_turno_en_sqlite` | Con la base SQLite de desarrollo y de la integración continua, una transacción que lee y después escribe (como `registrar_posicion` en la simulación del panel Demo) y otra que escribe en medio (como un inicio de sesión) terminan las dos: con transacciones `IMMEDIATE`, la segunda espera su turno en vez de fallar con «database is locked» |
+| `frontend/src/paginas/Creditos.test.jsx` (1 prueba de soporte) | El administrador aprueba una recarga pendiente desde la pantalla y sale de la lista |
 
 ### Pruebas de punta a punta (T21)
 
@@ -114,17 +128,21 @@ Corren la app real en Chromium, con varias cuentas a la vez: el servidor con sus
 | `e2e/test_chats.py::test_el_chat_directo_llega_en_vivo_en_los_dos_sentidos` | Valeria, confirmada, le escribe a Marco; él lo ve con su nombre y contesta con «Ya llego», que le llega en vivo | HU-14 |
 | `e2e/test_chats.py::test_el_chat_de_la_ruta_llega_a_sus_miembros` | Rosa elige la Ruta Norte y escribe; Ana la elige, ve el historial y su respuesta le llega a Rosa en vivo | HU-15 |
 | `e2e/test_demo.py::test_el_panel_demo_mueve_un_bus_simulado` | Hugo corre «Recorrido» en la Ruta Sur, que carga su recorrido grabado (C-37); Ana ve el bus simulado y Hugo lo detiene | T23 |
-| `e2e/test_pantallas.py::test_se_ve_bien_en_celular_y_computadora` (16 pruebas) | Ocho pantallas en el celular y en la computadora, cada una con su rol: no se desplazan hacia el costado y no tienen errores de JavaScript; las capturas quedan en `e2e/capturas/` | Definition of Done |
+| `e2e/test_creditos.py::test_la_recarga_aprobada_suma_y_el_chofer_retira_su_saldo` | Ana pide 20 Bs y ve la recarga Pendiente; Hugo le da 40 créditos a Marco con un motivo y aprueba la recarga de Ana, que ve sus 20 créditos; Marco retira todo y queda en 0 | HU-11, HU-13 |
+| `e2e/test_pantallas.py::test_se_ve_bien_en_celular_y_computadora` (20 pruebas) | Diez pantallas en el celular y en la computadora, cada una con su rol (`/creditos` como administrador y como chofer): no se desplazan hacia el costado y no tienen errores de JavaScript; las capturas quedan en `e2e/capturas/` | Definition of Done |
 
 ## 3. Criterios por hacer
 
-Los 21 criterios restantes (HU-11 a HU-13, HU-16 y HU-17) están en la [sesión 7](sesion-07-modelos.md), cada uno con el nombre de su test, y en el issue de su tarea. Cuando se terminan, sus filas pasan a la sección 1.
+Los 14 criterios restantes (HU-12, HU-16 y HU-17) están en la [sesión 7](sesion-07-modelos.md), cada uno con el nombre de su test, y en el issue de su tarea. Cuando se terminan, sus filas pasan a la sección 1.
 
 ## 4. Participación y asistencia utilizada
 
 - **Hugo Zuñiga:** dejó la base con estos tests.
 - **Andrés Laura Vargas:** implementó HU-08 (T15) con sus cuatro tests.
 - **Andrés Laura Vargas:** implementó HU-09, HU-10 y HU07-CA6 (T16) con sus once tests.
+- **Hugo Zuñiga (10/12/2026):** encontró por qué falló una vez la prueba de punta a punta del panel Demo («database is locked» de SQLite) y agregó la prueba de soporte de dos escrituras a la vez (T21), con asistencia de Claude (Anthropic).
+- **Hugo Zuñiga (10/12/2026):** agregó la prueba de soporte de C-45, que el despliegue no pise un recorrido cambiado en la app, con asistencia de Claude (Anthropic).
+- **Hugo Zuñiga (08/12/2026):** agregó la trazabilidad de HU-11 y HU-13 (C-42), sus pruebas de soporte y la de punta a punta de los créditos, con asistencia de Claude (Anthropic).
 - **Hugo Zuñiga (27/11/2026, mediodía):** agregó el tipo de cada criterio (C-41), con asistencia de Claude (Anthropic).
 - **Hugo Zuñiga (27/11/2026):** agregó la trazabilidad de T16 y la prueba de soporte de la sugerencia al revisarla, y las pruebas de soporte de la cámara del mapa y de los tramos sin grabar, con asistencia de Claude (Anthropic).
 - **Hugo Zuñiga (26/11/2026):** agregó la trazabilidad de HU-08 al revisar T15, con asistencia de Claude (Anthropic).

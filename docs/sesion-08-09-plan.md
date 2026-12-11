@@ -5,7 +5,7 @@
 - Integrantes: Hugo Zuñiga (Product Owner), Andrés Laura Vargas (Scrum Master) y Sebastian Cruz. Los tres son Developers.
 - Docente: Ing. Alejandro Rodríguez (Certificación I)
 - Fecha del plan: 13/11/2026 · Avance: jueves 19/11/2026 · Entrega final: martes 15/12/2026 · Aprobado por el Product Owner el 26/11/2026, con la revisión de Andrés (T01)
-- Actualizado: 27/11/2026 · T15, T16 y T19 hechas antes de su sprint: 13 de 18 historias funcionando y 110 de 152 h-p (72 %); T21 con 22 pruebas de punta a punta en cada Pull Request (C-38 a C-40); T24 empezó con el ensayo de la demo; Gantt al 27/11. El 26/11/2026: T01, T02, T03 y T13 cerradas, T14 hecha y T23 en curso (C-33 a C-36). El 25/11/2026: reparto del 18/11 en la tabla de tareas (C-26), primera ruta grabada con el modo registro (T26, C-24) y Gantt al 25/11; esa noche, evidencias de T14, T16, T17, T20 y T23 ajustadas a la revisión de las historias del Product Owner (C-28 a C-32). El 18/11/2026: base del código, tareas T25 y T26, Andrés como Scrum Master de la implementación y sesiones de sábado y domingo (C-18 a C-20). Antes, 16/11/2026: entrevistas, T23 y T24, Gantt detallado y costos (C-07, C-08, C-12, C-13)
+- Actualizado: 08/12/2026 · HU-11 (de T17) y T18 hechas por Hugo (C-42): 15 de 18 historias funcionando y 113 de 152 h-p (74 %); T17 sigue en curso con HU-12 (Sebastian). El 27/11/2026: T15, T16 y T19 hechas antes de su sprint: 13 de 18 historias funcionando y 110 de 152 h-p (72 %); T21 con 22 pruebas de punta a punta en cada Pull Request (C-38 a C-40); T24 empezó con el ensayo de la demo; Gantt al 27/11. El 26/11/2026: T01, T02, T03 y T13 cerradas, T14 hecha y T23 en curso (C-33 a C-36). El 25/11/2026: reparto del 18/11 en la tabla de tareas (C-26), primera ruta grabada con el modo registro (T26, C-24) y Gantt al 25/11; esa noche, evidencias de T14, T16, T17, T20 y T23 ajustadas a la revisión de las historias del Product Owner (C-28 a C-32). El 18/11/2026: base del código, tareas T25 y T26, Andrés como Scrum Master de la implementación y sesiones de sábado y domingo (C-18 a C-20). Antes, 16/11/2026: entrevistas, T23 y T24, Gantt detallado y costos (C-07, C-08, C-12, C-13)
 - Issue: [#1](https://github.com/hugozuniga770/UPBus/issues/1) · Milestone: Sprint 1
 - Requisitos: [Sesión 6](sesion-06-requisitos.md) · Historias: [Sesión 7](sesion-07-modelos.md) · Cambios: [cambios.md](cambios.md)
 
@@ -64,13 +64,13 @@ Las estimaciones son en horas-persona (h-p) y son **[PROPUESTA]**: no hay horas 
 | T14 | «Voy a subir» y ubicación del estudiante (HU-07) | Alerta al chofer; el aviso queda «no se presentó» si el bus llega a la parada siguiente sin que suba | 8 | Hugo | 3 | Hecho: «Voy a subir», cancelar, ubicación compartida y cierre automático; HU07-CA6 llegó con T16 el 27/11 |
 | T15 | Paradas propuestas y su aprobación (HU-08) | Proponer en el mapa; el administrador aprueba o rechaza, también las que graba un chofer; paradas activas | 8 | Andrés | 3 | Hecho: 4 criterios; proponer tocando el recorrido, aprobar o rechazar, y paradas activas (#10) |
 | T16 | Aviso de bus cerca y registro de quién subió (HU-09, HU-10) | Aviso a 500 m; sugerencia de seguir al chofer; «ha subido» en la lista del chofer, también cuando la app detecta que subió | 6 | Andrés | 3 | Hecho: 11 criterios (HU-09, HU-10 y HU07-CA6): aviso de bus cerca, sugerencia de seguir, «He subido», «Subió», «No se presentó» y abordaje automático (#11) |
-| T17 | Créditos: recarga y pago (HU-11, HU-12) | Recarga aprobada; ajustes del administrador; pago desde la app con comprobante; el chofer revisa los comprobantes y marca el efectivo | 10 | Sebastian | 3 y 4 | Por hacer |
-| T18 | Retiro del chofer (HU-13) | El chofer retira y el saldo no queda negativo | 3 | Hugo | 4 | Por hacer |
+| T17 | Créditos: recarga y pago (HU-11, HU-12) | Recarga aprobada; ajustes del administrador; pago desde la app con comprobante; el chofer revisa los comprobantes y marca el efectivo | 10 | Sebastian (HU-12) y Hugo (HU-11, C-42) | 3 y 4 | En curso: HU-11 hecha el 08/12 (Hugo); falta HU-12 (Sebastian) |
+| T18 | Retiro del chofer (HU-13) | El chofer retira y el saldo no queda negativo | 3 | Hugo | 4 | Hecha el 08/12 (C-42) |
 | T19 | Chats (HU-14, HU-15) | Chat directo y chat de ruta por WebSocket | 8 | Sebastian | 4 | Hecho: 5 criterios, canales privados e interfaz (#14) |
 | T20 | Modificación de rutas y aviso de mínimo (HU-16, HU-17) | Todo cambio del chofer pendiente de aprobación; aviso con menos de 15 | 6 | Andrés | 4 | Por hacer |
-| T21 | Trazabilidad y pruebas completas | `trazabilidad.md` completa; todos los tests en verde | 5 | Hugo | Cierre | En curso: `trazabilidad.md` al día (54 de 75 criterios) y 22 pruebas de punta a punta en el navegador en cada Pull Request (C-38); faltan las de T17, T18 y T20 |
+| T21 | Trazabilidad y pruebas completas | `trazabilidad.md` completa; todos los tests en verde | 5 | Hugo | Cierre | En curso: `trazabilidad.md` al día (61 de 75 criterios) y 27 pruebas de punta a punta en el navegador en cada Pull Request (C-38), con la de los créditos; faltan las de HU-12 y T20 |
 | T22 | Despliegue en hosting gratuito | App publicada con HTTPS | 5 | Sebastian | Cierre | En curso en #17: configuración y guía listas; falta publicar después de integrar |
-| T23 | Simulador de escenarios y panel de demo | Los escenarios corren desde la terminal y desde el panel, usando los mismos servicios que la app; los viajes simulados no cambian las horas aproximadas | 10 | Hugo | 2 a 4 | En curso: comando, panel Demo y escenarios «recorrido» y «no se presenta» unidos (PR #27); el panel carga el recorrido grabado si la ruta no lo tiene (C-37); faltan los de T16 y T17 |
+| T23 | Simulador de escenarios y panel de demo | Los escenarios corren desde la terminal y desde el panel, usando los mismos servicios que la app; los viajes simulados no cambian las horas aproximadas | 10 | Hugo | 2 a 4 | En curso: comando, panel Demo y escenarios «recorrido» y «no se presenta» unidos (PR #27); el panel carga el recorrido grabado si la ruta no lo tiene (C-37); el 09/12, el recorrido por las calles (C-44), y el 10/12, los escenarios de T16 («He subido» y abordaje automático); falta el del pago (T17) |
 | T24 | Guion y ensayo de la demo | Recorrido ensayado y cronometrado; video de respaldo | 3 | Hugo | Cierre | En curso: Andrés ensayó la demo el 26/11 y el mapa no seguía al bus; el 27/11 el mapa muestra la ruta entera, sigue al bus y centra la parada tocada (PR #39). Faltan el guion, el cronometraje y el video de respaldo |
 | T25 | Modo registro de paradas y horas (HU-18) | 5 criterios en verde; una ruta grabada desde el celular por el túnel HTTPS | 8 | Hugo | 1 | Hecho en la base (C-18) |
 | T26 | Grabar la primera ruta con el modo registro | Paradas y horas de una ruta en la app; respaldo en `rutas/datos/registros/` y viaje en `viajes-grabados.md` | 2 | Sebastian | 2 | Hecho el 25/11: Ruta Sur, ingreso de las 06:40 (REG-01) |
@@ -90,11 +90,11 @@ Esfuerzo total: **152 h-p**: 146 desde el Sprint 1 y 6 del perfil, que ya se hiz
 
 | Integrante | Tareas | Issues |
 |---|---|---|
-| Hugo Zuñiga | La base del código (T05 a T10, T12 y T25), T02, T14 («Voy a subir»), T18 (retiro), T21 (trazabilidad), T23 (simulador) y T24 (demo) | [#2](https://github.com/hugozuniga770/UPBus/issues/2), [#9](https://github.com/hugozuniga770/UPBus/issues/9), [#13](https://github.com/hugozuniga770/UPBus/issues/13), [#16](https://github.com/hugozuniga770/UPBus/issues/16), [#8](https://github.com/hugozuniga770/UPBus/issues/8), [#18](https://github.com/hugozuniga770/UPBus/issues/18) |
-| Sebastian Cruz | T26 (grabar rutas), T11 (viajes y bus en vivo), T17 (créditos), T19 (chats) y T22 (despliegue) | [#5](https://github.com/hugozuniga770/UPBus/issues/5), [#6](https://github.com/hugozuniga770/UPBus/issues/6), [#12](https://github.com/hugozuniga770/UPBus/issues/12), [#14](https://github.com/hugozuniga770/UPBus/issues/14), [#17](https://github.com/hugozuniga770/UPBus/issues/17) |
+| Hugo Zuñiga | La base del código (T05 a T10, T12 y T25), T02, T14 («Voy a subir»), HU-11 de T17 (recarga y ajustes, C-42), T18 (retiro), T21 (trazabilidad), T23 (simulador) y T24 (demo) | [#2](https://github.com/hugozuniga770/UPBus/issues/2), [#9](https://github.com/hugozuniga770/UPBus/issues/9), [#13](https://github.com/hugozuniga770/UPBus/issues/13), [#16](https://github.com/hugozuniga770/UPBus/issues/16), [#8](https://github.com/hugozuniga770/UPBus/issues/8), [#18](https://github.com/hugozuniga770/UPBus/issues/18) |
+| Sebastian Cruz | T26 (grabar rutas), T11 (viajes y bus en vivo), T17 (créditos: HU-12, pago y comprobantes), T19 (chats) y T22 (despliegue) | [#5](https://github.com/hugozuniga770/UPBus/issues/5), [#6](https://github.com/hugozuniga770/UPBus/issues/6), [#12](https://github.com/hugozuniga770/UPBus/issues/12), [#14](https://github.com/hugozuniga770/UPBus/issues/14), [#17](https://github.com/hugozuniga770/UPBus/issues/17) |
 | Andrés Laura Vargas | Revisión de T01, T03 (arquitectura), T13 (entrevistas), T15 (paradas propuestas), T16 (aviso y abordaje) y T20 (rutas y mínimo) | [#1](https://github.com/hugozuniga770/UPBus/issues/1), [#3](https://github.com/hugozuniga770/UPBus/issues/3), [#7](https://github.com/hugozuniga770/UPBus/issues/7), [#10](https://github.com/hugozuniga770/UPBus/issues/10), [#11](https://github.com/hugozuniga770/UPBus/issues/11), [#15](https://github.com/hugozuniga770/UPBus/issues/15) |
 
-Horas estimadas por persona: Hugo 88,5, Sebastian 37 y Andrés 26,5 ([sesión 15](sesion-15-costos.md), sección 7). Andrés revisa en cada Daily que las tareas avancen. Cada integrante puede trabajar su tarea con un asistente de IA siguiendo `AGENTS.md`, y lo declara en la participación de su parte.
+Horas estimadas por persona: Hugo 93,5, Sebastian 32 y Andrés 26,5 ([sesión 15](sesion-15-costos.md), sección 7); desde el 07/12, HU-11 cuenta 5 h-p de T17 para Hugo (C-42). Andrés revisa en cada Daily que las tareas avancen. Cada integrante puede trabajar su tarea con un asistente de IA siguiendo `AGENTS.md`, y lo declara en la participación de su parte.
 
 **Qué hace cada uno en el Sprint 1.** En Scrum los tres trabajan desde el primer sprint, no solo desde que empieza el código:
 
@@ -240,12 +240,12 @@ gantt
     section Sprint 3
     Mapa para la demo (Hugo, T24)           :done, mapa, 2026-11-27, 1d
     Presentación del avance                 :milestone, m27, 2026-11-27, 0d
-    T17 Créditos, parte 1 (Sebastian)       :crit, t17a, 2026-11-29, 1d
     T23 Escenarios de T16 (Hugo)            :t23b, 2026-11-29, 1d
     Review del Sprint 3                     :milestone, m3, 2026-12-03, 0d
     section Sprint 4
-    T17 Créditos, parte 2 (Sebastian)       :crit, t17b, 2026-12-05, 1d
-    T18 Retiro (Hugo)                       :crit, t18, 2026-12-06, 1d
+    T17 HU-12 pago y comprobantes (Sebastian) :crit, t17b, 2026-12-05, 1d
+    T17 HU-11 recarga y ajustes (Hugo, C-42) :done, t17a, 2026-12-07, 2d
+    T18 Retiro (Hugo, C-42)                 :done, t18, 2026-12-07, 2d
     T20 Rutas y aviso de mínimo (Andrés)    :t20, 2026-12-05, 2d
     T23 Escenarios de T17 (Hugo)            :t23c, 2026-12-05, 1d
     Review del Sprint 4                     :milestone, m4, 2026-12-10, 0d
@@ -256,7 +256,7 @@ gantt
     Entrega final                           :milestone, m5, 2026-12-15, 0d
 ```
 
-**Lo que muestra.** El Sprint 2 cerró el 26/11 con más de lo planificado: además del bus en vivo (T11) y la Ruta Sur grabada (T26), quedaron hechas T14, T15 y T19, que estaban en los sprints 3 y 4, y las pruebas de punta a punta de T21; T16 se entregó esa noche y se unió el 27/11. Al 27/11 funcionan 13 de las 18 historias y está hecho el 72 % del plan (110 de 152 h-p). Falta lo de créditos (T17 y T18), los cambios de ruta y el aviso de mínimo (T20), publicar (T22) y la demo (T23 y T24): el Sprint 3 queda con holgura y la presión pasa al Sprint 4 y al cierre. Si una sesión no alcanza, se aplican los recortes de la sección 9.
+**Lo que muestra.** El Sprint 2 cerró el 26/11 con más de lo planificado: además del bus en vivo (T11) y la Ruta Sur grabada (T26), quedaron hechas T14, T15 y T19, que estaban en los sprints 3 y 4, y las pruebas de punta a punta de T21; T16 se entregó esa noche y se unió el 27/11. Al 27/11 funcionan 13 de las 18 historias y está hecho el 72 % del plan (110 de 152 h-p). Falta lo de créditos (T17 y T18), los cambios de ruta y el aviso de mínimo (T20), publicar (T22) y la demo (T23 y T24): el Sprint 3 queda con holgura y la presión pasa al Sprint 4 y al cierre. Si una sesión no alcanza, se aplican los recortes de la sección 9. Al 08/12 funcionan 15 de las 18 historias y está hecho el 74 % del plan (113 de 152 h-p): Hugo hizo HU-11 de T17 y T18 (C-42); faltan HU-12 (Sebastian), T20 (Andrés), publicar (T22) y la demo (T23 y T24).
 
 ## 7. Disponibilidad y capacidad
 
@@ -305,7 +305,7 @@ No se recortan: registro, inicio de sesión, bus en vivo (lo que más pidieron l
 | Review Sprint 2 | 26/11/2026 | Bus en vivo en el mapa | Hecho el 26/11 (`develop` en 93f5498): bus en vivo (T11), «Voy a subir» (T14), paradas propuestas (T15), chats (T19) y pruebas de punta a punta (T21); T16 se unió el 27/11 (1bd849d) |
 | Presentación del avance | 27/11/2026 | Árbol de problemas y objetivos, historias priorizadas y presentación del avance | Lista para entregar a las 08:00 |
 | Review Sprint 3 | 03/12/2026 | «Voy a subir» de punta a punta | Pendiente; «Voy a subir», el aviso de bus cerca y quién subió ya están unidos (27/11) |
-| Review Sprint 4 | 10/12/2026 | Créditos y chats | Pendiente |
+| Review Sprint 4 | 10/12/2026 | Créditos y chats | Pendiente; los chats (T19), la recarga y los ajustes (HU-11) y el retiro (T18) ya están unidos (08/12) |
 | Entrega final | 15/12/2026 | App desplegada, pruebas en verde y demo con el simulador | Pendiente |
 
 Al cerrar cada sprint se anota aquí la fecha real y el SHA del commit de cierre.
@@ -329,6 +329,7 @@ Al cerrar cada sprint se anota aquí la fecha real y el SHA del commit de cierre
 | 26/11/2026 | T01 cerrada con la revisión de Andrés (C-33, C-34); T13 cerrada con ENT-07, sin ENT-04 a ENT-06; `sesion-12-arquitectura.md` la redacta Hugo y la revisa Andrés (C-36) | Revisión de T01, respuestas de ENT-07 y decisión del Product Owner |
 | 26/11/2026 | T15 y T19 hechas antes de su sprint; T21 suma las pruebas de punta a punta en cada Pull Request (C-38, C-39) | Avance del equipo |
 | 27/11/2026 | T16 hecha (C-40); T24 empieza con el ensayo de Andrés del 26/11: el mapa sigue al bus, centra la parada tocada y dibuja punteado el tramo sin grabar (PR #39); Gantt al 27/11 (sección 6.3) | Ensayo de la demo |
+| 07/12/2026 | HU-11 de T17 pasa a Hugo, que la hace con T18; HU-12 sigue con Sebastian; Hugo 93,5 h-p y Sebastian 32 (C-42). HU-11 y T18 se unen el 08/12 | T18 dependía del saldo de HU-11 |
 
 ## 12. Dudas abiertas
 
@@ -343,6 +344,7 @@ Las preguntas P-01 a P-34 están en la [sección 6 de los requisitos](sesion-06-
 - **Andrés Laura Vargas (Scrum Master):** dirigió el reparto del 18/11 y supervisa que las tareas se cumplan.
 - **Asistencia de IA (18/11/2026):** se usó Claude (Anthropic) para construir la base del código con Hugo, sumar T25 y T26, rehacer los totales y dibujar el Gantt actualizado.
 - **Sebastian Cruz (25/11/2026):** grabó la Ruta Sur con el modo registro (T26).
+- **Hugo Zuñiga (08/12/2026):** tomó HU-11 de T17 e hizo T18 (C-42), y actualizó el plan, con asistencia de Claude (Anthropic).
 - **Asistencia de IA (25/11/2026):** se usó Claude (Anthropic) para pasar el reparto del 18/11 a la tabla de tareas y rehacer el Gantt al 25/11.
 - **Andrés Laura Vargas (26/11/2026):** hizo T15 y T16 y ensayó la demo con el simulador, donde encontró que el mapa no seguía al bus.
 - **Sebastian Cruz (26/11/2026):** hizo T19 (chats).

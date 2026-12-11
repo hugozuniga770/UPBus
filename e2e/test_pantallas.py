@@ -17,6 +17,8 @@ PANTALLAS = [
     ("modo-registro", datos.MARCO, "/modo-registro"),
     ("usuarios", datos.HUGO, "/usuarios"),
     ("demo", datos.HUGO, "/demo"),
+    ("creditos", datos.HUGO, "/creditos"),
+    ("creditos-chofer", datos.MARCO, "/creditos"),
 ]
 
 

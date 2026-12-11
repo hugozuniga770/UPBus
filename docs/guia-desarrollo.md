@@ -42,7 +42,7 @@ npm run dev
 
 Abre <http://localhost:5173>. Vite le pasa a Django (puerto 8000) todo lo que empieza con `/api`, `/admin`, `/static` y `/ws`, así los dos comparten el mismo origen y funcionan la cookie de sesión y el token CSRF.
 
-**Tu cuenta.** Con el padrón de ejemplo, regístrate con `70001` y `hugo.zuniga@upb.example` (administrador) o con `70004` e `ismael@upb.example` (estudiante). Con la lista de la clase (`padron/padron.local.json`, que Hugo pasa por privado y no está en GitHub), cada uno usa su código y su correo. Cómo se arma esa lista: [`padron/LEEME.md`](../padron/LEEME.md).
+**Tu cuenta.** Con el padrón de ejemplo, regístrate con `70001` y `hugo.zuniga@upb.example` (administrador) o con `70004` e `ismael@upb.example` (estudiante). Con la lista de la clase (`padron/padron.local.json`, que Hugo pasa por privado y no está en GitHub), cada uno usa su código y su correo; quien figura con `<código>@upb.example` se registra con su correo de la UPB (C-43). Cómo se arma esa lista: [`padron/LEEME.md`](../padron/LEEME.md).
 
 ## 2. Comandos
 
@@ -54,9 +54,10 @@ Abre <http://localhost:5173>. Vite le pasa a Django (puerto 8000) todo lo que em
 | `cd frontend` y `npm run build` | Comprueba que la interfaz compila, como en la integración continua |
 | `pytest e2e` | Corre las pruebas de punta a punta en el navegador (T21): levanta el servidor sobre una base nueva y prueba con varias cuentas a la vez. Antes, una sola vez: `pip install -r requirements-e2e.txt` y `python -m playwright install chromium`; y `npm run build` en `frontend/` cada vez que cambie la interfaz. Las capturas quedan en `e2e/capturas/` |
 | `python manage.py makemigrations <app>` | Crea la migración después de cambiar un modelo |
-| `python manage.py cargar_rutas` | Carga o actualiza las 5 rutas y sus horarios desde `rutas/datos/rutas.json`; se puede correr varias veces |
+| `python manage.py cargar_rutas` | Carga o actualiza las 5 rutas y sus horarios desde `rutas/datos/rutas.json`; se puede correr varias veces. A una ruta que todavía tiene el recorrido grabado le pone el suyo por las calles, si está en `rutas/datos/recorridos/` (C-44); un recorrido cambiado en la app se queda (C-45) |
 | `python manage.py importar_padron <archivo> --administradores a,b,c` | Arma `padron/padron.local.json` desde la lista de la clase (.xlsx o .csv) |
 | `python manage.py importar_registro <respaldo.json> --usuario <código o correo>` | Carga un respaldo del modo registro |
+| `python manage.py ajustar_recorrido sur` | Pasa por las calles el recorrido grabado de la ruta con OSRM (necesita internet) y deja `rutas/datos/recorridos/sur.json` para revisar y subir (C-44). En tu base lo aplica enseguida. Si vuelves a generar el archivo de una ruta que ya lo usa, el despliegue no lo pone solo: no lo distingue de un recorrido cambiado en la app (C-45) |
 | `python manage.py simular recorrido --ruta sur` | Mueve un bus simulado por la ruta grabada ([guía del simulador](guia-simulador.md)); `--lista` muestra los escenarios |
 
 Para cambiar algo de la configuración (otra base, otro padrón, otro dominio o la distancia de llegada a las paradas, C-34), copia `.env.ejemplo` como `.env` y edítalo. `.env` no se sube.
@@ -68,8 +69,9 @@ config/        configuración de Django, URLs y ASGI (HTTP y WebSocket)
 comun/         lo compartido: Rechazo, hora de La Paz, distancias, respuestas JSON
 cuentas/       usuario, padrón, registro, sesión y gestión de usuarios (HU-01 a HU-03)
 rutas/         rutas, horarios, paradas, horas aproximadas, paradas propuestas y modo registro (HU-04, HU-08, HU-18)
-viajes/        viajes, bus en vivo, «Voy a subir», bus cerca, quién subió y simulador (HU-05 a HU-07, HU-09, HU-10); créditos por hacer
+viajes/        viajes, bus en vivo, «Voy a subir», bus cerca, quién subió y simulador (HU-05 a HU-07, HU-09, HU-10)
 mensajes/      chat directo y chat de la ruta (HU-14, HU-15)
+creditos/      saldo, recargas, ajustes del administrador y retiro del chofer (HU-11, HU-13; HU-12 por hacer)
 padron/        padrón de ejemplo; aquí va también padron.local.json, que no se sube
 tests/         un test por criterio de aceptación (pytest)
 e2e/           pruebas de punta a punta en el navegador, con varias cuentas a la vez (T21)
@@ -146,4 +148,4 @@ Por ejemplo, para T15 (HU-08): Ismael propone una parada tocando el recorrido, H
 ## 7. Participación y asistencia utilizada
 
 - **Hugo Zuñiga:** dejó la base del código y pidió esta guía para que el equipo pueda tomar las tareas.
-- **Asistencia de IA:** se usó Claude (Anthropic) para escribir la base y esta guía; el 26/11/2026, para agregar cómo probar con varias cuentas y cómo correr las pruebas de punta a punta (T21).
+- **Asistencia de IA:** se usó Claude (Anthropic) para escribir la base y esta guía; el 26/11/2026, para agregar cómo probar con varias cuentas y cómo correr las pruebas de punta a punta (T21); el 10/12/2026, para anotar cuándo `cargar_rutas` usa el recorrido por las calles (C-45).
