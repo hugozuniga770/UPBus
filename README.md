@@ -4,7 +4,7 @@
 - Docente: Ing. Alejandro Rodríguez (Certificación I)
 - Tecnología: Python con Django, Django REST Framework y Django Channels; SQLite en local y PostgreSQL en el despliegue; React con Tailwind CSS
 - Método: Scrum, con sprints de una semana ([plan](docs/sesion-08-09-plan.md))
-- Estado al 08/12/2026: Sprint 4 en curso (04/12 al 10/12). En `develop` funcionan **15 de las 18 historias**, con todos sus criterios en verde: HU-01 a HU-11, HU-13 a HU-15 y HU-18 (61 de 75 criterios). Faltan pagar el viaje con créditos (HU-12), modificar una ruta (HU-16) y el aviso de mínimo (HU-17), y publicar la app en Render (T22). Pruebas: 96 de pytest, 38 de Vitest y 27 de punta a punta en el navegador, que corren en cada Pull Request. La primera ruta real, la Ruta Sur, se grabó el 25/11 ([REG-01](docs/viajes-grabados.md)); el panel Demo la recorre con un bus simulado ([guía del simulador](docs/guia-simulador.md)).
+- Estado al 11/12/2026: Cierre (11/12 al 15/12; entrega final el martes 15/12). En `develop` y `main` funcionan **las 18 historias**, con sus 75 criterios en verde. HU-16 y HU-17 (T20) todavía no tienen pantalla. La app está publicada en Render y se despliega sola cuando pasan las pruebas en `develop` (T22). Pruebas: 132 de pytest, 43 de Vitest y 27 de punta a punta en el navegador, que corren en cada Pull Request. La primera ruta real, la Ruta Sur, se grabó el 25/11 ([REG-01](docs/viajes-grabados.md)); el panel Demo la recorre con un bus simulado ([guía del simulador](docs/guia-simulador.md)).
 
 ## 1. Qué hace
 

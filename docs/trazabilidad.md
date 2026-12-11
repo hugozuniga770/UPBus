@@ -1,7 +1,7 @@
 # Trazabilidad: requisito → criterio → test → código
 
 - Proyecto: UPBus — Buses UPB en tiempo real (UPB Santa Cruz)
-- Fecha: 18/11/2026 · Actualizado: 11/12/2026 (pruebas de soporte de C-46: la recarga de un administrador la revisa otro). El 10/12/2026: escenarios «He subido» y «Abordaje automático» del simulador, T23; prueba del despliegue automático con el Deploy Hook, T22; prueba de soporte de SQLite con dos escrituras a la vez, T21, y que el despliegue no pise un recorrido cambiado en la app, C-45. El 09/12/2026: HU-12, pago, comprobantes, efectivo y devolución (T17); recorrido por las calles (C-44) y registro con el correo de la UPB cuando el padrón trae el de ejemplo (C-43). El 08/12/2026: HU-11 y HU-13, con sus pruebas de soporte y la de punta a punta de los créditos (C-42). El 30/11/2026: pruebas de soporte de la corrección de T19 (#37). El 27/11/2026: columna «Tipo» de cada criterio (C-41, mediodía); antes, T16 y las pruebas de soporte de la cámara del mapa. El 25/11/2026: C-23, C-25; 75 criterios desde C-29 y C-30 · Tarea T21 (empezada con la base) · Issue: [#16](https://github.com/hugozuniga770/UPBus/issues/16)
+- Fecha: 18/11/2026 · Actualizado: 11/12/2026 (T21: HU-16 y HU-17 en verde con T20, los 75 criterios con su test; pruebas de soporte de C-46, la recarga de un administrador la revisa otro, y de la hora de llegada que cambia el administrador). El 10/12/2026: escenarios «He subido» y «Abordaje automático» del simulador, T23; prueba del despliegue automático con el Deploy Hook, T22; prueba de soporte de SQLite con dos escrituras a la vez, T21, y que el despliegue no pise un recorrido cambiado en la app, C-45. El 09/12/2026: HU-12, pago, comprobantes, efectivo y devolución (T17); recorrido por las calles (C-44) y registro con el correo de la UPB cuando el padrón trae el de ejemplo (C-43). El 08/12/2026: HU-11 y HU-13, con sus pruebas de soporte y la de punta a punta de los créditos (C-42). El 30/11/2026: pruebas de soporte de la corrección de T19 (#37). El 27/11/2026: columna «Tipo» de cada criterio (C-41, mediodía); antes, T16 y las pruebas de soporte de la cámara del mapa. El 25/11/2026: C-23, C-25; 75 criterios desde C-29 y C-30 · Tarea T21 (empezada con la base) · Issue: [#16](https://github.com/hugozuniga770/UPBus/issues/16)
 - Criterios completos: [Sesión 7](sesion-07-modelos.md) · Requisitos: [Sesión 6](sesion-06-requisitos.md)
 
 ## 0. Cómo se mantiene
@@ -9,7 +9,7 @@
 - Cada criterio de la sesión 7 es un test con el mismo nombre. Cuando una historia se termina, quien la hizo agrega aquí sus filas, en el mismo Pull Request.
 - «Tipo» es el tipo del criterio en la sesión 7: funcional, regla de negocio, manejo de errores o no funcional.
 - «Código» nombra el servicio, la regla o la vista que cumple el criterio, para encontrarlo rápido.
-- Al 09/12/2026 hay **67 de 75** criterios con su test en verde: 16 historias completas.
+- Al 11/12/2026 están **los 75 criterios** con su test en verde: las 18 historias completas. No se recortó ninguno (plan, sección 9).
 
 ## 1. Criterios con su test (base del código)
 
@@ -77,6 +77,14 @@
 | HU14-CA3 | No funcional | RF-19 | `tests/test_hu14_chat_directo.py::test_HU14_CA3_el_chofer_responde_con_una_respuesta_rapida` | `mensajes.reglas.verificar_respuesta_rapida`, `mensajes.servicios.enviar_mensaje_directo` | `frontend/src/componentes/ChatDirecto.test.jsx` |
 | HU15-CA1 | Funcional | RF-20 | `tests/test_hu15_chat_de_ruta.py::test_HU15_CA1_el_miembro_escribe_en_el_chat_de_su_ruta` | `mensajes.servicios.elegir_ruta`, `mensajes.servicios.enviar_mensaje_de_ruta`, `mensajes.consumers.ChatDeRutaConsumer` | `frontend/src/componentes/ChatDeRuta.test.jsx` |
 | HU15-CA2 | Regla de negocio | RF-20 | `tests/test_hu15_chat_de_ruta.py::test_HU15_CA2_rechaza_escribir_en_una_ruta_ajena` | `mensajes.reglas.verificar_es_miembro_de_la_ruta` | `frontend/src/componentes/ChatDeRuta.test.jsx` |
+| HU16-CA1 | Regla de negocio | RF-21 | `tests/test_hu16_modificar_ruta.py::test_HU16_CA1_todo_cambio_queda_pendiente` | `rutas.servicios.proponer_cambio_ruta`, `rutas.models.CambioDeRuta` | — |
+| HU16-CA2 | Funcional | RF-21 | `tests/test_hu16_modificar_ruta.py::test_HU16_CA2_el_administrador_aprueba_el_cambio` | `rutas.servicios.aprobar_cambio_ruta` | — |
+| HU16-CA3 | Regla de negocio | RF-21 | `tests/test_hu16_modificar_ruta.py::test_HU16_CA3_el_chofer_no_cambia_la_hora_de_llegada` | `rutas.reglas.verificar_sin_cambio_llegada_chofer` | — |
+| HU16-CA4 | Regla de negocio | RF-21, RF-03 | `tests/test_hu16_modificar_ruta.py::test_HU16_CA4_un_estudiante_no_modifica_rutas` | `rutas.reglas.verificar_puede_modificar_ruta` | — |
+| HU17-CA1 | Funcional | RF-22 | `tests/test_hu17_aviso_minimo.py::test_HU17_CA1_avisa_si_faltan_estudiantes_30_minutos_antes` | `viajes.servicios.confirmados_del_viaje`, `viajes.reglas.evaluar_aviso_minimo` | — |
+| HU17-CA2 | Regla de negocio | RF-22 | `tests/test_hu17_aviso_minimo.py::test_HU17_CA2_no_avisa_con_15_confirmados` | `viajes.reglas.evaluar_aviso_minimo` | — |
+| HU17-CA3 | Funcional | RF-22 | `tests/test_hu17_aviso_minimo.py::test_HU17_CA3_el_chofer_ve_cuantos_confirmaron` | `viajes.servicios.confirmados_del_viaje`, `viajes.views.ConfirmadosViajeVista` | — |
+| HU17-CA4 | Regla de negocio | RF-03 | `tests/test_hu17_aviso_minimo.py::test_HU17_CA4_rechaza_ver_los_confirmados_de_un_viaje_ajeno` | `viajes.reglas.verificar_puede_ver_confirmados` | — |
 | HU18-CA1 | Funcional | RF-23, RF-11 | `tests/test_hu18_modo_registro.py::test_HU18_CA1_el_primer_registro_crea_las_paradas_y_sus_horas` | `rutas.servicios.terminar_registro`, `rutas.reglas.hora_aproximada` | — |
 | HU18-CA2 | Regla de negocio | RF-23, RF-11 | `tests/test_hu18_modo_registro.py::test_HU18_CA2_un_segundo_registro_ajusta_la_hora_sin_duplicar_la_parada` | `rutas.reglas.parada_mas_cercana`, `rutas.reglas.salida_programada`, `rutas.servicios.minutos_aprendidos` | — |
 | HU18-CA3 | Regla de negocio | RF-23 | `tests/test_hu18_modo_registro.py::test_HU18_CA3_un_estudiante_no_puede_usar_el_modo_registro` | `rutas.reglas.verificar_puede_registrar` | — |
@@ -117,6 +125,7 @@ No son criterios: prueban herramientas que usan las historias.
 | `frontend/src/componentes/recorrido.test.js` (3 pruebas) | Mide distancias como el servidor y une con un tramo punteado la primera parada que queda lejos de lo grabado (REG-01 empieza en Parque Urbano, no en Makro Parque) |
 | `tests/test_hu11_recarga.py` (5 pruebas de soporte) | Un reenvío de la recarga con el mismo `id_cliente` no la duplica; el administrador ve las recargas pendientes y rechaza una, que ya no se puede aprobar; un chofer no pide recargas y un ajuste sin motivo se rechaza; la recarga de un administrador solo la aprueba otro y nadie ajusta sus propios créditos (C-46) |
 | `tests/test_hu13_retiro.py` (2 pruebas de soporte) | Un reenvío del retiro no retira dos veces y solo un chofer retira su saldo |
+| `tests/test_hu16_modificar_ruta.py` (2 pruebas de soporte) | El administrador cambia la hora de llegada a la U de un horario y se aplica al momento; un chofer no aprueba un cambio de ruta y la causa nombra el cambio de ruta, no las paradas |
 | `tests/test_hu01_registro.py` (2 pruebas de soporte, C-43) | Con el correo de ejemplo `<código>@upb.example` en el padrón, la persona se registra con su correo de la UPB y entra con él; no se aceptan correos de fuera de la UPB ni uno que ya usa otra cuenta, y si el padrón trae un correo de la UPB tiene que ser ese |
 | `tests/test_recorrido_por_las_calles.py` (11 pruebas de soporte, C-44 y C-45) | Con un OSRM falso: las posiciones del registro se pegan a las calles, se quitan las idas y vueltas del GPS salvo que una parada esté en ellas, los tramos sueltos y las paradas de las puntas se unen por las calles, la precisión del GPS limita cuánto se mueve cada posición, más de 10 posiciones van en trozos y un error de OSRM se informa; `ajustar_recorrido` guarda el archivo de la Ruta Sur, `cargar_rutas` cambia el recorrido grabado por ese pero no uno cambiado en la app (C-45), y el primer registro de una ruta lo usa |
 | `tests/test_sqlite_local.py::test_T21_dos_escrituras_a_la_vez_esperan_su_turno_en_sqlite` | Con la base SQLite de desarrollo y de la integración continua, una transacción que lee y después escribe (como `registrar_posicion` en la simulación del panel Demo) y otra que escribe en medio (como un inicio de sesión) terminan las dos: con transacciones `IMMEDIATE`, la segunda espera su turno en vez de fallar con «database is locked» |
@@ -139,7 +148,7 @@ Corren la app real en Chromium, con varias cuentas a la vez: el servidor con sus
 
 ## 3. Criterios por hacer
 
-Los 8 criterios restantes (HU-16 y HU-17) están en la [sesión 7](sesion-07-modelos.md), cada uno con el nombre de su test, y en el issue de su tarea. Cuando se terminan, sus filas pasan a la sección 1.
+Ninguno. Desde el 11/12/2026 los 75 criterios de la [sesión 7](sesion-07-modelos.md) están en la sección 1 con su test en verde, y no se recortó ninguno. HU-16 y HU-17 todavía no tienen pantalla (T20, #15): sus criterios se prueban por la API.
 
 ## 4. Participación y asistencia utilizada
 
@@ -149,6 +158,8 @@ Los 8 criterios restantes (HU-16 y HU-17) están en la [sesión 7](sesion-07-mod
 - **Hugo Zuñiga (10/12/2026):** encontró por qué falló una vez la prueba de punta a punta del panel Demo («database is locked» de SQLite) y agregó la prueba de soporte de dos escrituras a la vez (T21), con asistencia de Claude (Anthropic).
 - **Hugo Zuñiga (10/12/2026):** agregó la prueba de soporte de C-45, que el despliegue no pise un recorrido cambiado en la app, con asistencia de Claude (Anthropic).
 - **Hugo Zuñiga (11/12/2026):** agregó las pruebas de soporte de C-46 (la recarga de un administrador la revisa otro), con asistencia de Claude (Anthropic).
+- **Andrés Laura Vargas (10/12/2026):** implementó HU-16 y HU-17 (T20) con sus 8 tests de criterios.
+- **Hugo Zuñiga (11/12/2026):** revisó y unió T20, agregó sus filas a la sección 1 y dos pruebas de soporte (la hora de llegada que cambia el administrador y la causa al revisar un cambio de ruta), con asistencia de Claude (Anthropic).
 - **Hugo Zuñiga (08/12/2026):** agregó la trazabilidad de HU-11 y HU-13 (C-42), sus pruebas de soporte y la de punta a punta de los créditos, con asistencia de Claude (Anthropic).
 - **Hugo Zuñiga (27/11/2026, mediodía):** agregó el tipo de cada criterio (C-41), con asistencia de Claude (Anthropic).
 - **Hugo Zuñiga (27/11/2026):** agregó la trazabilidad de T16 y la prueba de soporte de la sugerencia al revisarla, y las pruebas de soporte de la cámara del mapa y de los tramos sin grabar, con asistencia de Claude (Anthropic).

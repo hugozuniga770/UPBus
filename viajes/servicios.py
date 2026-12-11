@@ -431,6 +431,7 @@ def _completar_abordaje(aviso, momento=None):
     transaction.on_commit(lambda: _publicar_al_chofer(aviso.viaje_id, al_chofer))
     transaction.on_commit(lambda: _enviar_posicion(aviso.viaje_id, al_viaje))
 
+
 def confirmados_del_viaje(usuario, viaje_id, ahora=None):
     viaje = buscar_viaje(viaje_id)
     reglas.verificar_puede_ver_confirmados(viaje, usuario)

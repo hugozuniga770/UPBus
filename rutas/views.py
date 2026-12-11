@@ -118,6 +118,7 @@ class RechazarParadaVista(APIView):
         parada = servicios.rechazar_parada(request.user, parada_id)
         return Response({"parada": parada_a_dict(parada)})
 
+
 class CambiosRutaVista(APIView):
     """HU-16. GET/POST /api/rutas/<id>/cambios"""
 

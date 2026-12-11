@@ -126,6 +126,7 @@ class NoSePresentoVista(APIView):
         aviso = servicios.marcar_no_se_presento(request.user, aviso_id)
         return Response({"aviso": aviso_a_dict(aviso)})
 
+
 class ConfirmadosViajeVista(APIView):
     """HU-17. GET /api/viajes/<id>/confirmados"""
 

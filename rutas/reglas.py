@@ -157,6 +157,7 @@ def verificar_parada_propuesta(parada):
     if parada.estado != "propuesta":
         raise Rechazo("esa parada no está pendiente de aprobación")
 
+
 def verificar_puede_modificar_ruta(usuario):
     if getattr(usuario, "rol", None) not in ("chofer", "administrador"):
         raise SinPermiso("solo un chofer o un administrador puede modificar una ruta")
@@ -165,6 +166,12 @@ def verificar_puede_modificar_ruta(usuario):
 def verificar_sin_cambio_llegada_chofer(usuario, llegada_limite):
     if llegada_limite and not getattr(usuario, "es_administrador", False):
         raise Rechazo("no puedes cambiar la hora de llegada a la U")
+
+
+def verificar_puede_revisar_cambio(usuario):
+    if not getattr(usuario, "es_administrador", False):
+        raise SinPermiso("solo un administrador puede aprobar o rechazar un cambio de ruta")
+
 
 def verificar_cambio_pendiente(cambio):
     if cambio.estado != "pendiente":
