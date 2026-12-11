@@ -1,4 +1,5 @@
 """Vistas HTTP de viajes: reciben, llaman al servicio y responden."""
+from django.utils.dateparse import parse_datetime
 from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -124,3 +125,12 @@ class NoSePresentoVista(APIView):
     def post(self, request, aviso_id):
         aviso = servicios.marcar_no_se_presento(request.user, aviso_id)
         return Response({"aviso": aviso_a_dict(aviso)})
+
+class ConfirmadosViajeVista(APIView):
+    """HU-17. GET /api/viajes/<id>/confirmados"""
+
+    def get(self, request, viaje_id):
+        ahora_param = request.query_params.get("ahora")
+        momento = parse_datetime(ahora_param) if ahora_param else None
+        datos = servicios.confirmados_del_viaje(request.user, viaje_id, ahora=momento)
+        return Response(datos)

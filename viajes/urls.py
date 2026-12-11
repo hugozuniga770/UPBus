@@ -18,4 +18,5 @@ urlpatterns = [
     path("simulaciones/<int:simulacion_id>/detener", views.DetenerSimulacionVista.as_view(), name="detener-simulacion"),
     path("avisos/<int:aviso_id>/subio", views.SubioVista.as_view(), name="subio-aviso"),
     path("avisos/<int:aviso_id>/no-se-presento", views.NoSePresentoVista.as_view(), name="no-se-presento-aviso"),
+    path("viajes/<int:viaje_id>/confirmados", views.ConfirmadosViajeVista.as_view(), name="confirmados-viaje"),
 ]
