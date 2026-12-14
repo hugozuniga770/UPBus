@@ -16,9 +16,10 @@ const NOMBRE_DEL_ESCENARIO = {
   no_se_presenta: "No se presenta",
   he_subido: "He subido",
   abordaje_automatico: "Abordaje automático",
+  pago: "Pago desde la app",
 };
 // Escenarios con un estudiante que avisa «Voy a subir» en la parada que se elija.
-const CON_ESTUDIANTE = ["no_se_presenta", "he_subido", "abordaje_automatico"];
+const CON_ESTUDIANTE = ["no_se_presenta", "he_subido", "abordaje_automatico", "pago"];
 const campo = "mt-1 w-full rounded-xl border border-black/10 bg-white px-3 py-2.5";
 
 /** T23: el administrador corre escenarios con los mismos servicios que la app. */
