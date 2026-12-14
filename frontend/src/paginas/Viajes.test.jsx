@@ -87,4 +87,13 @@ describe("Viajes del chofer (HU-05)", () => {
       expect(envios).toHaveLength(2);
     });
   });
+
+  it("un viaje programado todavía no muestra comprobantes", async () => {
+    servidorFalso({ "GET /api/viajes": [200, { viajes: [VIAJE] }] });
+
+    render(<Viajes />);
+
+    expect(await screen.findByRole("button", { name: "Iniciar viaje" })).toBeInTheDocument();
+    expect(screen.queryByText("Comprobantes del viaje")).toBeNull();
+  });
 });

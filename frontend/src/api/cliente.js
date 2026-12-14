@@ -96,6 +96,9 @@ export const api = {
     `/viajes/${viajeId}/pagos${buscar ? `?buscar=${encodeURIComponent(buscar)}` : ""}`,
   ),
   marcarPagoEnEfectivo: (viajeId, estudiante) => pedir("POST", `/viajes/${viajeId}/pagos/efectivo`, { estudiante }),
+  // C-47: a quien subió sin la app, por su código exacto
+  marcarEfectivoPorCodigo: (viajeId, codigo) => pedir("POST", `/viajes/${viajeId}/pagos/efectivo`, { codigo }),
+  miPago: (viajeId) => pedir("GET", `/viajes/${viajeId}/mi-pago`),
 
   // HU-07
   avisar: (viajeId, paradaId) => pedir("POST", `/viajes/${viajeId}/avisos`, { parada: paradaId }),

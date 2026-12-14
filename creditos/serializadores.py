@@ -28,7 +28,15 @@ class PagoEntrada(serializers.Serializer):
 
 
 class PagoEfectivoEntrada(serializers.Serializer):
-    estudiante = serializers.IntegerField()
+    """Un pasajero de la lista (`estudiante`) o, si subió sin la app, su `codigo` (C-47)."""
+
+    estudiante = serializers.IntegerField(required=False)
+    codigo = serializers.CharField(max_length=20, required=False)
+
+    def validate(self, datos):
+        if ("estudiante" in datos) == ("codigo" in datos):
+            raise serializers.ValidationError({"estudiante": "indica el estudiante o su código"})
+        return datos
 
 
 def _hora(momento):
@@ -94,4 +102,14 @@ def pago_a_dict(pago):
         "id_cliente": pago.id_cliente,
         "pagado_en": _hora(pago.pagado_en),
         "marcado_por": persona_a_dict(pago.marcado_por),
+    }
+
+
+def viaje_por_pagar_a_dict(viaje):
+    return {
+        "id": viaje.pk,
+        "ruta": {"id": viaje.ruta_id, "clave": viaje.ruta.clave, "nombre": viaje.ruta.nombre},
+        "fecha": viaje.fecha.isoformat(),
+        "horario": {"salida": viaje.horario.salida.strftime("%H:%M"), "sentido": viaje.horario.sentido},
+        "estado": viaje.estado,
     }
