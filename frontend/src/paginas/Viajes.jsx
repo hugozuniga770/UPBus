@@ -146,11 +146,13 @@ export default function Viajes() {
               </Boton>
             )}
             {viaje.estado === "en_curso" && <AvisosDelViaje viajeId={viaje.id} />}
-            <PagosDelViaje
-              viaje={viaje}
-              esChofer={usuario.rol === "chofer"}
-              puedePagar={usuario.puede_actuar_como_estudiante}
-            />
+            {(viaje.estado === "en_curso" || viaje.estado === "terminado") && (
+              <PagosDelViaje
+                viaje={viaje}
+                esChofer={usuario.rol === "chofer"}
+                puedePagar={usuario.puede_actuar_como_estudiante}
+              />
+            )}
           </article>
         ))}
         {!viajes.length && !error && (

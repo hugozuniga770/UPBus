@@ -12,4 +12,5 @@ urlpatterns = [
     path("retiros", views.RetirosVista.as_view(), name="retiros"),
     path("viajes/<int:viaje_id>/pagos", views.PagosDelViajeVista.as_view(), name="pagos-viaje"),
     path("viajes/<int:viaje_id>/pagos/efectivo", views.PagoEnEfectivoVista.as_view(), name="pago-efectivo"),
+    path("viajes/<int:viaje_id>/mi-pago", views.MiPagoVista.as_view(), name="mi-pago"),
 ]
