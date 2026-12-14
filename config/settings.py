@@ -192,6 +192,11 @@ SESSION_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_SAMESITE = "Lax"
 CSRF_FAILURE_VIEW = "comun.respuestas.falla_csrf"
 
+# Los mosaicos del mapa vienen de tile.openstreetmap.org, que bloquea los
+# pedidos sin Referer («Access blocked»). Con `same-origin`, la de Django por
+# omisión, el navegador no lo manda a otro dominio; así manda solo el origen.
+SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
+
 if not DEBUG:
     # Render termina TLS en su proxy y envía el protocolo original en esta
     # cabecera. Django debe reconocerlo para no crear redirecciones en bucle.
