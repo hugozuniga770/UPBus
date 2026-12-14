@@ -146,4 +146,13 @@ export const api = {
   proponerParada: (rutaId, datos) => pedir("POST", `/rutas/${rutaId}/paradas`, datos),
   aprobarParada: (paradaId) => pedir("POST", `/paradas/${paradaId}/aprobar`),
   rechazarParada: (paradaId) => pedir("POST", `/paradas/${paradaId}/rechazar`),
+
+  // HU-16: cambios de ruta y aprobación
+  cambiosRuta: (rutaId) => pedir("GET", `/rutas/${rutaId}/cambios`),
+  proponerCambioRuta: (rutaId, datos) => pedir("POST", `/rutas/${rutaId}/cambios`, datos),
+  aprobarCambioRuta: (cambioId) => pedir("POST", `/cambios-ruta/${cambioId}/aprobar`),
+  rechazarCambioRuta: (cambioId) => pedir("POST", `/cambios-ruta/${cambioId}/rechazar`),
+
+  // HU-17: confirmados del viaje y aviso de mínimo
+  confirmadosViaje: (viajeId) => pedir("GET", `/viajes/${viajeId}/confirmados`),
 };

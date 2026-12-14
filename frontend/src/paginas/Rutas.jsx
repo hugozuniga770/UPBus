@@ -11,6 +11,7 @@ import { tramosSinGrabar } from "../componentes/recorrido.js";
 import VoyASubir from "../componentes/VoyASubir.jsx";
 import PagosDelViaje from "../componentes/PagosDelViaje.jsx";
 import { useSesion } from "../sesion/SesionContexto.jsx";
+import CambiosDeRuta from "../componentes/CambiosDeRuta.jsx";
 
 const SENTIDO = { ingreso: "Ingreso", salida: "Salida" };
 
@@ -45,6 +46,9 @@ export default function Rutas() {
   const [nombrePropuesta, setNombrePropuesta] = useState("");
   const [enviandoPropuesta, setEnviandoPropuesta] = useState(false);
   const [gestionandoParada, setGestionandoParada] = useState(null);
+
+  const rol = sesion?.usuario?.rol;
+  const puedeProponerCambio = rol === "chofer" || rol === "administrador";
 
   useEffect(() => {
     api
@@ -463,6 +467,12 @@ export default function Rutas() {
             )}
             {viajeActivo && <ChatDirecto viajeId={viajeActivo.id} />}
             <ChatDeRuta rutaId={rutaId} nombreRuta={ruta.nombre} />
+            <CambiosDeRuta
+              ruta={ruta}
+              esAdmin={esAdmin}
+              puedeProponer={puedeProponerCambio}
+              alActualizarRuta={() => cargarRuta(rutaId, horarioId)}
+            />
             <div className="mt-3 flex flex-wrap gap-2">
               {ruta.horarios.map((h) => (
                 <button
