@@ -4,7 +4,7 @@
 - Docente: Ing. Alejandro Rodríguez (Certificación I)
 - Tecnología: Python con Django, Django REST Framework y Django Channels; SQLite en local y PostgreSQL en el despliegue; React con Tailwind CSS
 - Método: Scrum, con sprints de una semana ([plan](docs/sesion-08-09-plan.md))
-- Estado al 14/12/2026: Cierre (11/12 al 15/12; entrega final el martes 15/12). En `develop` y `main` funcionan **las 18 historias**, con sus 75 criterios en verde. HU-16 y HU-17 (T20) todavía no tienen pantalla. La app está publicada en Render y se despliega sola cuando pasan las pruebas en `develop` (T22). Pruebas: 136 de pytest, 44 de Vitest y 27 de punta a punta en el navegador, que corren en cada Pull Request. La primera ruta real, la Ruta Sur, se grabó el 25/11 ([REG-01](docs/viajes-grabados.md)); el panel Demo la recorre con un bus simulado ([guía del simulador](docs/guia-simulador.md)).
+- Estado al 14/12/2026: Cierre (11/12 al 15/12; entrega final el martes 15/12). En `develop` y `main` funcionan **las 18 historias**, con sus 75 criterios en verde. HU-16 y HU-17 (T20) todavía no tienen pantalla. La app está publicada en Render y se despliega sola cuando pasan las pruebas en `develop` (T22). Pruebas: 144 de pytest, 49 de Vitest y 27 de punta a punta en el navegador, que corren en cada Pull Request. La primera ruta real, la Ruta Sur, se grabó el 25/11 ([REG-01](docs/viajes-grabados.md)); el panel Demo la recorre con un bus simulado ([guía del simulador](docs/guia-simulador.md)).
 
 ## 1. Qué hace
 
@@ -67,7 +67,7 @@ cuentas/       usuario, padrón, registro, sesión y usuarios (HU-01 a HU-03)
 rutas/         rutas, horarios, paradas, horas aproximadas, paradas propuestas y modo registro (HU-04, HU-08, HU-18)
 viajes/        viajes, bus en vivo, «Voy a subir», bus cerca, quién subió y simulador (HU-05 a HU-07, HU-09, HU-10)
 mensajes/      chat directo y chat de la ruta (HU-14, HU-15)
-creditos/      saldo, recargas, ajustes del administrador y retiro del chofer (HU-11, HU-13; HU-12 por hacer)
+creditos/      saldo, recargas, ajustes del administrador, pago del viaje con comprobante y retiro del chofer (HU-11 a HU-13)
 padron/        padrón de ejemplo; la lista de la clase va aparte y no se sube
 tests/         un test por criterio de aceptación (pytest)
 e2e/           pruebas de punta a punta en el navegador (Playwright, T21)
