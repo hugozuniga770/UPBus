@@ -110,7 +110,7 @@ export default function Mapa({
     >
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
       {encuadre && <Encuadrar puntos={encuadre} clave={claveEncuadre} relleno={relleno} />}
       {foco && <Centrar punto={foco.punto} clave={foco.clave} zoom={zoomAlEnfocar} relleno={relleno} />}

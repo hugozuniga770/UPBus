@@ -63,6 +63,7 @@ Si sobra tiempo, Andrés no paga en el minuto 9:30 y lo hace después de «Termi
 | No llega «Tu bus está cerca» | El bus ya había pasado la parada: elegir otra más adelante en la siguiente simulación. |
 | El viaje del chofer no aparece en Mis viajes | Revisar en `/admin/` › Viajes que el viaje sea de esa cuenta y esté Programado. |
 | Render no responde | Servidor local ([README](../README.md), sección 4) con el padrón de ejemplo: Hugo `70001`, Sebastian `70002` y Andrés `70003` son administradores, e Ismael `70004` es estudiante. El panel Demo carga la Ruta Sur de REG-01 la primera vez (C-37). |
+| El mapa sale con mosaicos «Access blocked» | OpenStreetMap no recibió el Referer. La app lo manda desde el 14/12 (T22): abrir la app en una ventana de incógnito, sin extensiones de privacidad ([guía de despliegue](guia-despliegue.md), sección 5). |
 | No hay internet | El video de respaldo: sin internet tampoco carga el mapa de OpenStreetMap. |
 
 ## 4. Ensayo cronometrado
