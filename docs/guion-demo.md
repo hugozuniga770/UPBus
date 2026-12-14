@@ -45,14 +45,14 @@ La lista de **Usuarios** y la de comprobantes muestran datos de compañeros (nom
 | 7:30 | Andrés | **Rutas › Sur:** **Voy a subir** en Banco Ganadero y escribe al chofer en **Chat con el chofer** | Solo puede escribirle quien confirmó que va a subir | HU-07, HU-14 |
 | 8:30 | Sebastian | Ve a Andrés en «Pasajeros del viaje» y su mensaje con nombre y hora; contesta con una respuesta rápida; marca **Subió** | El chofer contesta sin escribir y sabe quién ya subió | HU-10, HU-14 |
 | 9:30 | Andrés | **Pagar 5 créditos:** «Pago registrado. Guarda tu comprobante.» | 1 crédito = 1 Bs; sin saldo, el pago se rechaza | HU-12 |
-| 10:00 | Sebastian | En «Comprobantes del viaje», el pago de Andrés; lo busca por su nombre. **Terminar viaje.** En **Créditos**, su saldo y **Retirar** | El retiro es simulado y el saldo nunca queda negativo | HU-12, HU-13 |
+| 10:00 | Sebastian | En «Comprobantes del viaje», el pago de Andrés; lo busca por el ID de su comprobante (PAGO-…). Marca el efectivo de Hugo con su código, en «Si alguien subió sin usar la app». **Terminar viaje.** En **Créditos**, su saldo y **Retirar** | Al final de la ruta, como hoy, el chofer revisa quién pagó, también a quien subió sin la app (C-47). El retiro es simulado y el saldo nunca queda negativo | HU-12, HU-13 |
 | 11:00 | Sebastian | En **Rutas**, el chat de la Ruta Sur: escribe un mensaje | Lo ven solo quienes eligieron esa ruta | HU-15 |
 | 11:30 | Andrés | Toca el mapa cerca del recorrido (a menos de 200 m) y **Proponer parada**; Hugo la ve pendiente en la lista y la rechaza (si la aprueba, queda de verdad en la Ruta Sur publicada) | Una parada propuesta queda pendiente hasta que un administrador la aprueba o la rechaza | HU-08 |
 | 12:30 | Andrés | HU-16 y HU-17, con su pantalla si T20 se unió; si no, sus pruebas en GitHub | Un cambio de ruta del chofer queda pendiente de aprobación; el chofer recibe un aviso si hay menos de 15 confirmados | HU-16, HU-17 |
 | 13:00 | Hugo | GitHub: Actions en verde y [trazabilidad](trazabilidad.md) | Los 75 criterios tienen su test; cada Pull Request corre pytest, Vitest y las pruebas de punta a punta, y cuando pasan en `develop` Render despliega solo | T21, T22 |
 | 14:00 | Hugo | Cierre y preguntas | Cómo se trabajó (Scrum con sprints de una semana), el costo estimado contra el real ([sesión 15](sesion-15-costos.md)) y lo que quedó para después | — |
 
-Si sobra tiempo, Hugo también avisa «Voy a subir» en el viaje del chofer y Sebastian le marca **Marcar efectivo**: el efectivo de quien no pagó con la app (HU-12).
+Si sobra tiempo, Andrés no paga en el minuto 9:30 y lo hace después de «Terminar viaje», desde **Créditos › Viajes por pagar**: se paga al final, como en el ingreso de la mañana (C-47).
 
 ## 3. Si algo falla
 
@@ -83,4 +83,4 @@ Se ensaya con la app publicada, con el reloj en la mano, y se anota aquí. Si pa
 
 ## 6. Participación y asistencia utilizada
 
-- **Hugo Zuñiga (14/12/2026):** T24, el guion de la demo. Se usó Claude (Anthropic) para escribirlo a partir de las pantallas y las reglas del código; los tiempos y el reparto son una propuesta hasta el ensayo.
+- **Hugo Zuñiga (14/12/2026):** T24, el guion de la demo, con lo nuevo del pago (C-47) en el minuto 10. Se usó Claude (Anthropic) para escribirlo a partir de las pantallas y las reglas del código; los tiempos y el reparto son una propuesta hasta el ensayo.

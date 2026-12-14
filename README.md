@@ -41,9 +41,9 @@ En el MVP la ubicación del bus y de los estudiantes, la recarga de créditos, e
 | [sesion-07-modelos.md](docs/sesion-07-modelos.md) | 18 historias (Como … quiero … para …, con INVEST) y 75 criterios con su tipo, su escenario de prueba y el nombre de su test; casos de uso, estados y trazabilidad | Aprobado el 26/11; formato de la guía del docente el 27/11 |
 | [sesion-08-09-plan.md](docs/sesion-08-09-plan.md) | Plan por sprints, tareas, Gantt, riesgos y recortes | Aprobado el 26/11 (T01) |
 | [sesion-12-arquitectura.md](docs/sesion-12-arquitectura.md) | Arquitectura: piezas, cómo se hablan, dónde corren, decisiones y la verificación de punta a punta del registro y el inicio de sesión | Aprobado el 26/11 (T03) |
-| [sesion-13-14-diseno.md](docs/sesion-13-14-diseno.md) | Arquitectura FE / MW / Padrón / BD, datos, clases, API y pantallas | Código construido descrito (al 27/11); créditos, cambios de ruta y aviso de mínimo propuestos |
+| [sesion-13-14-diseno.md](docs/sesion-13-14-diseno.md) | Arquitectura FE / MW / Padrón / BD, datos, clases, API y pantallas | Describe el código construido: los modelos de las 18 historias (al 14/12) |
 | [diagramas-secuencia.md](docs/diagramas-secuencia.md) | Un diagrama de secuencia por caso de uso, CU-18 incluido | Propuesta para revisión |
-| [trazabilidad.md](docs/trazabilidad.md) | Cada test con su criterio, su requisito y su código | 54 de 75 criterios con test |
+| [trazabilidad.md](docs/trazabilidad.md) | Cada test con su criterio, su requisito y su código | 75 de 75 criterios con test (T21, 11/12), más las pruebas de soporte y de punta a punta |
 | [entrevistas.md](docs/entrevistas.md) | Entrevistas, conclusiones y guías de las siguientes | ENT-01 a ENT-03 y ENT-07 hechas (T13 cerrada) |
 | [viajes-grabados.md](docs/viajes-grabados.md) | Viajes reales grabados con el modo registro: paradas, horas y personas que suben | REG-01 (Ruta Sur, 25/11) |
 | [sesion-15-costos.md](docs/sesion-15-costos.md) | Horas-persona, tarifa, precio y estimado contra real | Listo para revisión |
@@ -54,7 +54,7 @@ En el MVP la ubicación del bus y de los estudiantes, la recarga de créditos, e
 | [guia-modo-registro.md](docs/guia-modo-registro.md) | Grabar una ruta desde el celular con el túnel HTTPS | Al día |
 | [guia-simulador.md](docs/guia-simulador.md) | Mover un bus simulado por una ruta grabada, desde el panel Demo o la terminal | Al día |
 | [guion-demo.md](docs/guion-demo.md) | Guion de la demo de la entrega final: preparación, paso a paso con quién presenta cada historia, qué hacer si algo falla, ensayo y video de respaldo | Propuesta hasta el ensayo (T24) |
-| [guia-despliegue.md](docs/guia-despliegue.md) | Publicar en Render con HTTPS, WebSocket, PostgreSQL y el padrón como secreto | En preparación (T22) |
+| [guia-despliegue.md](docs/guia-despliegue.md) | Publicar en Render con HTTPS, WebSocket, PostgreSQL y el padrón como secreto | Publicada el 09/12; despliegue automático desde el 10/12 (T22) |
 | [AGENTS.md](AGENTS.md) | Reglas cortas para quien programa, persona o asistente de IA | Al día |
 
 ## 3. Cómo está organizado el código
