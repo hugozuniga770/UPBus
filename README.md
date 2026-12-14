@@ -53,6 +53,7 @@ En el MVP la ubicación del bus y de los estudiantes, la recarga de créditos, e
 | [guia-github.md](docs/guia-github.md) | Ramas, Pull Requests, commits y cómo actualizar la copia | Al día |
 | [guia-modo-registro.md](docs/guia-modo-registro.md) | Grabar una ruta desde el celular con el túnel HTTPS | Al día |
 | [guia-simulador.md](docs/guia-simulador.md) | Mover un bus simulado por una ruta grabada, desde el panel Demo o la terminal | Al día |
+| [guion-demo.md](docs/guion-demo.md) | Guion de la demo de la entrega final: preparación, paso a paso con quién presenta cada historia, qué hacer si algo falla, ensayo y video de respaldo | Propuesta hasta el ensayo (T24) |
 | [guia-despliegue.md](docs/guia-despliegue.md) | Publicar en Render con HTTPS, WebSocket, PostgreSQL y el padrón como secreto | En preparación (T22) |
 | [AGENTS.md](AGENTS.md) | Reglas cortas para quien programa, persona o asistente de IA | Al día |
 
