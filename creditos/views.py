@@ -16,6 +16,7 @@ from .serializadores import (
     pago_a_dict,
     persona_a_dict,
     recarga_a_dict,
+    viaje_por_pagar_a_dict,
 )
 
 
@@ -32,6 +33,7 @@ class CreditosVista(APIView):
             "saldo": datos["saldo"],
             "movimientos": [movimiento_a_dict(m) for m in datos["movimientos"]],
             "recargas": [recarga_a_dict(r) for r in datos["recargas"]],
+            "por_pagar": [viaje_por_pagar_a_dict(v) for v in datos["por_pagar"]],
         })
 
 
@@ -108,12 +110,20 @@ class PagosDelViajeVista(APIView):
         return Response({"pago": pago_a_dict(pago)}, status=_codigo(creado))
 
 
+class MiPagoVista(APIView):
+    """HU-12. GET: el comprobante de quien consulta en ese viaje, para volver a verlo."""
+
+    def get(self, request, viaje_id):
+        pago = servicios.mi_pago_del_viaje(request.user, viaje_id)
+        return Response({"pago": pago_a_dict(pago) if pago else None})
+
+
 class PagoEnEfectivoVista(APIView):
     """HU-12. El chofer registra el efectivo sin mover créditos."""
 
     def post(self, request, viaje_id):
         datos = leer(PagoEfectivoEntrada, request.data)
         pago, creado = servicios.marcar_pago_en_efectivo(
-            request.user, viaje_id, datos["estudiante"]
+            request.user, viaje_id, datos.get("estudiante"), codigo=datos.get("codigo")
         )
         return Response({"pago": pago_a_dict(pago)}, status=_codigo(creado))

@@ -162,3 +162,45 @@ describe("Créditos (HU-11 y HU-13)", () => {
     expect(cuentas).toEqual(["Elige una cuenta", "Ismael · 70004"]);
   });
 });
+
+describe("Viajes por pagar (HU-12, C-47)", () => {
+  beforeEach(() => {
+    document.cookie = "csrftoken=abc123; path=/";
+  });
+
+  it("el estudiante paga al final un viaje terminado en que subió", async () => {
+    const viaje = {
+      id: 21,
+      ruta: { id: 2, clave: "sur", nombre: "Ruta Sur" },
+      fecha: "2026-12-15",
+      horario: { salida: "06:40", sentido: "ingreso" },
+      estado: "terminado",
+    };
+    const pago = {
+      id: 30,
+      comprobante: "PAGO-47B0E586E596",
+      estudiante: { id: 4, nombre: "Ismael", codigo: "70004" },
+      monto: 5,
+      estado: "pagado",
+      medio: "creditos",
+    };
+    const respuestas = {
+      "GET /api/creditos": [200, { ...SIN_NADA, saldo: 10, por_pagar: [viaje] }],
+      "POST /api/viajes/21/pagos": [201, { pago }],
+    };
+    const falso = servidorFalso(respuestas);
+
+    abrirComo(ISMAEL);
+    const porPagar = await screen.findByRole("list", { name: "Viajes por pagar" });
+    expect(porPagar).toHaveTextContent("Ruta Sur");
+    respuestas["GET /api/creditos"] = [200, { ...SIN_NADA, saldo: 5, por_pagar: [] }];
+    await userEvent.click(within(porPagar).getByRole("button", { name: "Pagar 5 créditos" }));
+
+    expect(await screen.findByText(/comprobante PAGO-47B0E586E596/)).toBeInTheDocument();
+    expect(await screen.findByLabelText("Saldo")).toHaveTextContent("5 créditos");
+    expect(screen.queryByRole("list", { name: "Viajes por pagar" })).not.toBeInTheDocument();
+    const [, envio] = falso.mock.calls.find(([url, opciones]) => url === "/api/viajes/21/pagos" && opciones?.method === "POST");
+    expect(JSON.parse(envio.body).id_cliente).toBeTruthy();
+  });
+});
+

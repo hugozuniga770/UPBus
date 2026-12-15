@@ -187,6 +187,51 @@ function Movimientos({ movimientos }) {
   );
 }
 
+/** HU-12 (C-47): se paga al final; aquí quedan los viajes terminados en que subió y todavía no pagó. */
+function ViajesPorPagar({ viajes, alPagar }) {
+  const [mensaje, setMensaje] = useState(null);
+  const [enviando, setEnviando] = useState(null);
+  const enviarUnaVez = useEnvioUnico();
+
+  async function pagar(viaje) {
+    setEnviando(viaje.id);
+    try {
+      const { pago } = await enviarUnaVez(`pago:${viaje.id}`, (id) => api.pagarViaje(viaje.id, { id_cliente: id }));
+      setMensaje({ tipo: "exito", texto: `Pagaste el viaje de la ${viaje.ruta.nombre}: comprobante ${pago.comprobante}.` });
+      alPagar();
+    } catch (falla) {
+      setMensaje(mensajeDeFalla(falla));
+    } finally {
+      setEnviando(null);
+    }
+  }
+
+  if (!viajes.length && !mensaje) return null;
+  return (
+    <section className={TARJETA}>
+      <h2 className="font-titulo text-lg font-bold text-upb">Viajes por pagar</h2>
+      {mensaje && <div className="mt-2"><Aviso tipo={mensaje.tipo}>{mensaje.texto}</Aviso></div>}
+      {viajes.length > 0 && (
+        <ul aria-label="Viajes por pagar" className="mt-3 divide-y divide-black/5">
+          {viajes.map((viaje) => (
+            <li key={viaje.id} className="flex flex-wrap items-center justify-between gap-3 py-2 text-sm">
+              <span className="min-w-0">
+                <span className="block font-semibold">{viaje.ruta.nombre}</span>
+                <span className="block text-suave">
+                  {viaje.fecha.split("-").reverse().join("/")} · {viaje.horario.salida} · {viaje.horario.sentido}
+                </span>
+              </span>
+              <Boton variante="secundario" disabled={enviando === viaje.id} onClick={() => pagar(viaje)}>
+                Pagar 5 créditos
+              </Boton>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
 /** HU-11 (C-29): el administrador aprueba o rechaza recargas y da o quita créditos con un motivo. */
 function PanelDelAdministrador({ yo, recargasPedidas }) {
   const [pendientes, setPendientes] = useState([]);
@@ -311,7 +356,7 @@ function PanelDelAdministrador({ yo, recargasPedidas }) {
   );
 }
 
-/** HU-11 y HU-13: saldo y movimientos; el estudiante recarga, el chofer retira y el administrador revisa. */
+/** HU-11 a HU-13: saldo y movimientos; el estudiante recarga y paga lo que debe, el chofer retira y el administrador revisa. */
 export default function Creditos() {
   const { usuario } = useSesion();
   const [resumen, setResumen] = useState(null);
@@ -359,6 +404,7 @@ export default function Creditos() {
             </>
           )}
         </section>
+        {resumen && puedeRecargar && <ViajesPorPagar viajes={resumen.por_pagar ?? []} alPagar={cargar} />}
         {resumen && puedeRecargar && <Recargar recargas={resumen.recargas} alPedir={agregarRecarga} esAdministrador={esAdministrador} />}
         {resumen && esChofer && <Retirar saldo={resumen.saldo} alRetirar={aplicarRetiro} />}
         {resumen && <Movimientos movimientos={resumen.movimientos} />}

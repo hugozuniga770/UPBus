@@ -15,6 +15,8 @@ from django.core.management import call_command
 from comun.geo import distancia_en_metros
 from comun.rechazos import Rechazo
 from comun.tiempo import ZONA_HORARIA
+from creditos import servicios as servicios_de_creditos
+from creditos.models import Movimiento, PagoDeViaje, Recarga
 from rutas import servicios as servicios_de_rutas
 from rutas.models import Parada, PasoPorParada, RegistroDeRecorrido, Ruta
 from viajes import simulador
@@ -125,6 +127,49 @@ def test_el_estudiante_sube_sin_tocar_nada_y_la_app_lo_detecta(ruta, monkeypatch
     assert subio < detectado < en_petrol  # lo detecta antes de la parada siguiente
 
 
+def test_el_estudiante_sube_y_paga_desde_la_app(ruta):
+    """HU-12 en el simulador: ya a bordo paga 5 créditos y el chofer ve su comprobante."""
+    resumen = simulador.correr("pago", ruta.clave, reloj=reloj_de_prueba())
+
+    pago = PagoDeViaje.objects.get(viaje_id=resumen["viaje"])
+    assert pago.estudiante.nombre == "Estudiante de la simulación"
+    assert (pago.medio, pago.monto) == (PagoDeViaje.Medio.CREDITOS, 5)
+    comprobante = Movimiento.objects.get(
+        cuenta=pago.estudiante, viaje_id=resumen["viaje"], tipo=Movimiento.Tipo.PAGO
+    ).comprobante
+    notas = resumen["notas"]
+    detectado = notas.index("La app detectó que Estudiante de la simulación subió: a bordo")
+    pagado = notas.index(f"Estudiante de la simulación pagó 5 créditos desde la app: comprobante {comprobante}")
+    assert detectado < pagado
+    assert "Chofer de la simulación ve 1 comprobante del viaje: 5 créditos" in notas
+    assert servicios_de_creditos.saldo_de(pago.viaje.chofer) == 5
+
+
+def test_si_no_le_alcanza_el_saldo_pide_una_recarga_y_otro_administrador_la_aprueba(ruta):
+    resumen = simulador.correr("pago", ruta.clave, reloj=reloj_de_prueba())
+
+    recarga = Recarga.objects.get(estudiante__correo=simulador.ESTUDIANTE_DE_LA_SIMULACION[0])
+    assert (recarga.estado, recarga.monto) == (Recarga.Estado.APROBADA, 5)
+    assert recarga.revisada_por.nombre == "Administrador de la simulación"
+    assert not recarga.revisada_por.has_usable_password()  # nadie entra con esa cuenta
+    notas = resumen["notas"]
+    recargo = notas.index(
+        "Estudiante de la simulación recargó 5 créditos: los aprobó Administrador de la simulación"
+    )
+    assert recargo < notas.index("La app detectó que Estudiante de la simulación subió: a bordo")
+    assert servicios_de_creditos.saldo_de(recarga.estudiante) == 0  # recargó 5 y pagó 5
+
+
+def test_con_saldo_suficiente_paga_sin_recargar(ruta, hugo):
+    estudiante = simulador._cuenta_de_la_simulacion(*simulador.ESTUDIANTE_DE_LA_SIMULACION, "estudiante")
+    servicios_de_creditos.ajustar(hugo, estudiante.pk, 10, "créditos de prueba", "ajuste-de-prueba")
+
+    resumen = simulador.correr("pago", ruta.clave, reloj=reloj_de_prueba())
+
+    assert not Recarga.objects.exists()
+    assert not any("recargó" in nota for nota in resumen["notas"])
+    assert servicios_de_creditos.saldo_de(estudiante) == 5
+
 def test_en_la_ruta_sur_grabada_la_app_detecta_que_subio(sebastian):
     call_command("cargar_rutas", stdout=StringIO())
     call_command("importar_registro", str(REG_01), "--usuario", "70002", stdout=StringIO())
@@ -136,7 +181,7 @@ def test_en_la_ruta_sur_grabada_la_app_detecta_que_subio(sebastian):
     assert "La app detectó que Estudiante de la simulación subió: a bordo" in resumen["notas"]
 
 
-@pytest.mark.parametrize("escenario", ["he_subido", "abordaje_automatico"])
+@pytest.mark.parametrize("escenario", ["he_subido", "abordaje_automatico", "pago"])
 def test_para_subir_elige_una_parada_antes_de_la_ultima(ruta, escenario):
     with pytest.raises(Rechazo, match="elige una parada antes de la última: el estudiante sube y sigue en el bus"):
         simulador.correr(escenario, ruta.clave, reloj=reloj_de_prueba(), parada="Campos")
@@ -188,7 +233,9 @@ def test_el_administrador_corre_un_escenario_desde_el_panel(cliente_de, hugo, ru
 
     assert respuesta.status_code == 202
     panel = cliente_de(hugo).get("/api/simulaciones").json()
-    assert [e["clave"] for e in panel["escenarios"]] == ["recorrido", "no_se_presenta", "he_subido", "abordaje_automatico"]
+    assert [e["clave"] for e in panel["escenarios"]] == [
+        "recorrido", "no_se_presenta", "he_subido", "abordaje_automatico", "pago"
+    ]
     simulacion = panel["simulaciones"][0]
     assert simulacion["estado"] == "terminada"
     assert Viaje.objects.get(pk=simulacion["viaje"]).simulado

@@ -87,4 +87,57 @@ describe("Viajes del chofer (HU-05)", () => {
       expect(envios).toHaveLength(2);
     });
   });
+
+  it("un viaje programado todavía no muestra comprobantes", async () => {
+    servidorFalso({ "GET /api/viajes": [200, { viajes: [VIAJE] }] });
+
+    render(<Viajes />);
+
+    expect(await screen.findByRole("button", { name: "Iniciar viaje" })).toBeInTheDocument();
+    expect(screen.queryByText("Comprobantes del viaje")).toBeNull();
+  });
+});
+
+describe("Confirmados en Mis viajes (HU-17, T20)", () => {
+  it("pide los confirmados con el id de cada viaje y los muestra", async () => {
+    const fetchFalso = servidorFalso({
+      "GET /api/viajes": [200, { viajes: [VIAJE] }],
+      "GET /api/viajes/17/confirmados": [
+        200,
+        {
+          viaje_id: 17,
+          estado_viaje: "programado",
+          total_confirmados: 1,
+          minimo_requerido: 15,
+          aviso_minimo: null,
+          confirmados: [
+            {
+              id: 5,
+              estudiante: { id: 9, nombre: "Ana" },
+              parada: { id: 3, nombre: "Parque Urbano" },
+              estado: "confirmado",
+            },
+          ],
+        },
+      ],
+    });
+
+    render(<Viajes />);
+
+    expect(await screen.findByText("Confirmados: 1")).toBeInTheDocument();
+    expect(screen.getByText("Parque Urbano")).toBeInTheDocument();
+    expect(fetchFalso).toHaveBeenCalledWith("/api/viajes/17/confirmados", expect.anything());
+  });
+
+  it("no pide los confirmados de un viaje terminado", async () => {
+    const fetchFalso = servidorFalso({
+      "GET /api/viajes": [200, { viajes: [{ ...VIAJE, estado: "terminado" }] }],
+    });
+
+    render(<Viajes />);
+
+    expect(await screen.findByText("Ruta Norte")).toBeInTheDocument();
+    const pidioConfirmados = fetchFalso.mock.calls.some(([url]) => url.endsWith("/confirmados"));
+    expect(pidioConfirmados).toBe(false);
+  });
 });

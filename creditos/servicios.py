@@ -28,13 +28,14 @@ def saldo_de(cuenta):
 
 
 def resumen(usuario):
-    """Saldo, últimos movimientos y últimas recargas de quien consulta."""
+    """Saldo, últimos movimientos, últimas recargas y viajes por pagar de quien consulta."""
     movimientos = Movimiento.objects.filter(cuenta=usuario).select_related("hecho_por")
     recargas = Recarga.objects.filter(estudiante=usuario).select_related("estudiante", "revisada_por")
     return {
         "saldo": saldo_de(usuario),
         "movimientos": list(movimientos[:MOVIMIENTOS_QUE_SE_MUESTRAN]),
         "recargas": list(recargas[:RECARGAS_QUE_SE_MUESTRAN]),
+        "por_pagar": viajes_por_pagar(usuario),
     }
 
 
@@ -207,7 +208,7 @@ def pagar_viaje(usuario, viaje_id, id_cliente, ahora=None):
     viaje = Viaje.objects.select_related("ruta", "horario", "chofer").filter(pk=viaje_pk).first()
     if viaje is None:
         raise NoExiste("el viaje no existe")
-    reglas.verificar_viaje_en_curso(viaje)
+    reglas.verificar_viaje_que_se_cobra(viaje)
 
     repetido = PagoDeViaje.objects.filter(id_cliente=id_cliente).first()
     if repetido is not None:
@@ -263,17 +264,59 @@ def _verificar_viaje_y_chofer(usuario, viaje_id):
     return viaje
 
 
+def mi_pago_del_viaje(usuario, viaje_id):
+    """El comprobante de quien consulta en ese viaje, o `None` si todavía no pagó."""
+    from viajes.models import Viaje
+
+    if not Viaje.objects.filter(pk=viaje_id).exists():
+        raise NoExiste("el viaje no existe")
+    pago = PagoDeViaje.objects.filter(viaje_id=viaje_id, estudiante=usuario).first()
+    return _pago_con_datos(pago) if pago else None
+
+
+def viajes_por_pagar(usuario):
+    """C-47: los viajes terminados en que el estudiante subió y todavía no pagó."""
+    from viajes.models import AvisoDeSubida, Viaje
+
+    if not usuario.puede_actuar_como_estudiante:
+        return []
+    viajes = (
+        Viaje.objects.filter(
+            estado=Viaje.Estado.TERMINADO,
+            avisos__estudiante=usuario,
+            avisos__estado=AvisoDeSubida.Estado.A_BORDO,
+        )
+        .exclude(pagos__estudiante=usuario)
+        .select_related("ruta", "horario")
+        .distinct()
+        .order_by("-fecha", "-horario__salida", "-pk")
+    )
+    return list(viajes)
+
+
 @transaction.atomic
-def marcar_pago_en_efectivo(usuario, viaje_id, estudiante_id, ahora=None):
-    """Registra el pago en efectivo sin tocar el saldo de ninguna cuenta."""
+def marcar_pago_en_efectivo(usuario, viaje_id, estudiante_id=None, ahora=None, codigo=None):
+    """Registra el pago en efectivo sin tocar el saldo de ninguna cuenta.
+
+    El chofer elige a un pasajero que avisó «Voy a subir» o, si subió sin usar
+    la app, escribe su código exacto (C-47).
+    """
     viaje = _verificar_viaje_y_chofer(usuario, viaje_id)
-    estudiante = Usuario.objects.filter(pk=estudiante_id).first()
-    if estudiante is None:
-        raise NoExiste("el estudiante no existe")
-    existente = PagoDeViaje.objects.filter(viaje=viaje, estudiante=estudiante).first()
-    if existente is not None:
-        reglas.verificar_no_pago_antes(True)
-    reglas.verificar_pasajero_pendiente(_pasajeros_pendientes(viaje).filter(pk=estudiante.pk).exists())
+    reglas.verificar_viaje_que_se_cobra(viaje)
+    if codigo is not None:
+        estudiante = Usuario.objects.filter(codigo=codigo.strip()).first()
+        reglas.verificar_estudiante_por_codigo(estudiante)
+    else:
+        estudiante = Usuario.objects.filter(pk=estudiante_id).first()
+        if estudiante is None:
+            raise NoExiste("el estudiante no existe")
+    reglas.verificar_estudiante_sin_pago(
+        PagoDeViaje.objects.filter(viaje=viaje, estudiante=estudiante).exists()
+    )
+    if codigo is None:
+        reglas.verificar_pasajero_pendiente(
+            _pasajeros_pendientes(viaje).filter(pk=estudiante.pk).exists()
+        )
     pago = PagoDeViaje.objects.create(
         viaje=viaje,
         estudiante=estudiante,
@@ -303,11 +346,15 @@ def pagos_del_viaje(usuario, viaje_id, buscar=""):
     )
     termino = (buscar or "").strip()
     if termino:
+        # El ID del comprobante (PAGO-…) está en el movimiento del estudiante (RF-16).
+        con_ese_comprobante = Movimiento.objects.filter(
+            viaje=viaje, tipo=Movimiento.Tipo.PAGO, comprobante__icontains=termino
+        ).values("cuenta_id")
         pagos = pagos.filter(
             Q(estudiante__codigo__icontains=termino)
             | Q(estudiante__nombre__icontains=termino)
             | Q(estudiante__correo__icontains=termino)
-            | Q(id_cliente__icontains=termino)
+            | Q(estudiante__in=con_ese_comprobante)
         )
     pendientes = _pasajeros_pendientes(viaje)
     if termino:

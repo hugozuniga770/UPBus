@@ -93,6 +93,8 @@ Cuando Render indique **Live** y el padrón secreto esté cargado:
 
 Si la primera visita devuelve temporalmente 502, espera a que el evento de despliegue indique **Live** y revisa sus logs. Un error permanente antes de Daphne suele indicar una migración, una variable o el archivo secreto faltante.
 
+Si el mapa sale con mosaicos «Access blocked» de OpenStreetMap, el pedido llegó sin Referer. Pasó en Render hasta el 14/12/2026: Django respondía con `Referrer-Policy: same-origin`, su valor por omisión, y el navegador no le decía a `tile.openstreetmap.org` desde qué sitio se pedía el mapa, algo que su [política de uso](https://operations.osmfoundation.org/policies/tiles/) exige ([mosaicos bloqueados](https://wiki.openstreetmap.org/wiki/Blocked)). Desde entonces `SECURE_REFERRER_POLICY` vale `strict-origin-when-cross-origin`, que manda solo el origen de la app y no la página, y los mosaicos se piden a `tile.openstreetmap.org`, sin los subdominios a, b y c. Si vuelve a pasar en un solo navegador, prueba en una ventana de incógnito: alguna extensión de privacidad quita el Referer.
+
 ## 6. Actualizar
 
 Los cambios futuros entran a `develop` por Pull Request. Este Blueprint se creó con la URL pública del repositorio, sin conectar GitHub a Render, y Render no ofrece Auto-Deploy de la rama con esta conexión. El padrón permanece como secreto del servicio y la base permanece separada del contenedor.
@@ -111,3 +113,4 @@ Antes de la demostración, revisa la fecha de vencimiento de PostgreSQL y ejecut
 - **Sebastian Cruz:** responsable de T22, de la elección del hosting y de la publicación.
 - **Asistencia de IA:** Sebastian usó OpenAI Codex para consultar la documentación oficial de Render, preparar la configuración, las pruebas, esta guía y crear y verificar el Blueprint del 09/12/2026.
 - **Hugo Zuñiga (10/12/2026):** agregó el despliegue automático con el Deploy Hook (sección 6), con asistencia de Claude (Anthropic), que escribió el trabajo de la integración continua, su prueba de soporte y esta sección.
+- **Sebastian Cruz (14/12/2026):** encontró en la comprobación final que el mapa salía «Access blocked» en Render. Se usó Claude (Anthropic) para encontrar la causa, escribir el arreglo con sus pruebas y la nota de la sección 5.

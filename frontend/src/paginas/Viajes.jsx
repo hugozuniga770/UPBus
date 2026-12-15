@@ -7,6 +7,7 @@ import PagosDelViaje from "../componentes/PagosDelViaje.jsx";
 import Boton from "../componentes/Boton.jsx";
 import { distanciaEnMetros } from "../registro/geo.js";
 import { useSesion } from "../sesion/SesionContexto.jsx";
+import ConfirmadosDelViaje from "../componentes/ConfirmadosDelViaje.jsx";
 
 const SEGUNDOS_ENTRE_POSICIONES = 10;
 const METROS_ENTRE_POSICIONES = 20;
@@ -135,6 +136,9 @@ export default function Viajes() {
                 {NOMBRE_ESTADO[viaje.estado]}
               </span>
             </div>
+            {(viaje.estado === "programado" || viaje.estado === "en_curso") && (
+              <ConfirmadosDelViaje viajeId={viaje.id} />
+            )}
             {viaje.estado === "programado" && (
               <Boton className="mt-5" disabled={ocupado === viaje.id} onClick={() => cambiarEstado(viaje, "iniciar")}>
                 Iniciar viaje
@@ -146,11 +150,13 @@ export default function Viajes() {
               </Boton>
             )}
             {viaje.estado === "en_curso" && <AvisosDelViaje viajeId={viaje.id} />}
-            <PagosDelViaje
-              viaje={viaje}
-              esChofer={usuario.rol === "chofer"}
-              puedePagar={usuario.puede_actuar_como_estudiante}
-            />
+            {(viaje.estado === "en_curso" || viaje.estado === "terminado") && (
+              <PagosDelViaje
+                viaje={viaje}
+                esChofer={usuario.rol === "chofer"}
+                puedePagar={usuario.puede_actuar_como_estudiante}
+              />
+            )}
           </article>
         ))}
         {!viajes.length && !error && (

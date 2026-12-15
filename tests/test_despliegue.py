@@ -72,3 +72,19 @@ def test_T22_despliega_en_render_solo_si_pasan_las_pruebas_en_develop():
     assert "if: github.event_name == 'push' && github.ref == 'refs/heads/develop'" in trabajo
     assert "RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}" in trabajo
     assert "api.render.com" not in flujo  # la URL del hook es secreta: nunca va en el repositorio
+
+
+def test_T22_openstreetmap_sabe_desde_que_app_se_piden_los_mosaicos(tmp_path):
+    """OpenStreetMap bloquea los mosaicos que llegan sin Referer («Access blocked»).
+
+    Con la política `same-origin`, la de Django por omisión, el navegador no
+    manda el Referer a otro dominio. Con `strict-origin-when-cross-origin` manda
+    solo el origen (https://upbus-santa-cruz.onrender.com), sin la página.
+    """
+    indice = tmp_path / "index.html"
+    indice.write_text("<main>UPBus desplegado</main>", encoding="utf-8")
+
+    with override_settings(FRONTEND_INDEX=indice):
+        respuesta = Client().get("/rutas", secure=True)
+
+    assert respuesta["Referrer-Policy"] == "strict-origin-when-cross-origin"

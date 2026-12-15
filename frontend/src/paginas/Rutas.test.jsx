@@ -77,7 +77,7 @@ describe("Bus en vivo de una ruta (HU-06)", () => {
 
     await waitFor(() => expect(screen.getByText("🚌 El viaje está en curso; esperando la primera posición.")).toBeInTheDocument());
     expect(consultasDeViaje).toBe(2);
-    expect(screen.getByRole("button", { name: "Pagar 5 créditos" })).toBeVisible();
+    expect(await screen.findByRole("button", { name: "Pagar 5 créditos" })).toBeVisible();
   });
 });
 

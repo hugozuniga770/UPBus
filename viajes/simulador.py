@@ -23,6 +23,9 @@ from comun.geo import distancia_en_metros
 from comun.rechazos import NoExiste, Rechazo
 from comun.tiempo import a_hora_local, ahora as ahora_local
 from cuentas import reglas as reglas_de_cuentas
+from creditos import reglas as reglas_de_creditos
+from creditos import servicios as servicios_de_creditos
+from creditos.models import Movimiento
 from cuentas.models import Usuario
 from rutas import servicios as servicios_de_rutas
 from rutas.models import Parada, Ruta
@@ -53,13 +56,21 @@ ESCENARIOS = {
         "Un estudiante avisa «Voy a subir», comparte su ubicación y sube sin tocar nada: "
         "como su ubicación va con el bus, la app lo marca a bordo."
     ),
+    "pago": (
+        "Un estudiante avisa «Voy a subir» y sube sin tocar nada; ya a bordo, paga el viaje "
+        "desde la app con 5 créditos y el chofer ve su comprobante. Si no le alcanza el saldo, "
+        "antes pide una recarga y la aprueba el administrador de la simulación."
+    ),
 }
-CON_ESTUDIANTE = ("no_se_presenta", "he_subido", "abordaje_automatico")
-SUBE_AL_BUS = ("he_subido", "abordaje_automatico")
+CON_ESTUDIANTE = ("no_se_presenta", "he_subido", "abordaje_automatico", "pago")
+SUBE_AL_BUS = ("he_subido", "abordaje_automatico", "pago")
+SUBE_SIN_TOCAR = ("abordaje_automatico", "pago")
 JUNTO_AL_BUS_M = 3  # el celular del estudiante, ya dentro del bus
 
 CHOFER_DE_LA_SIMULACION = ("chofer.simulado@upbus.example", "Chofer de la simulación")
 ESTUDIANTE_DE_LA_SIMULACION = ("estudiante.simulado@upbus.example", "Estudiante de la simulación")
+# Aprueba la recarga del estudiante de la simulación: la de un estudiante la revisa un administrador.
+ADMINISTRADOR_DE_LA_SIMULACION = ("administrador.simulado@upbus.example", "Administrador de la simulación")
 
 
 # ---- Relojes ----
@@ -267,6 +278,38 @@ def _nota_del_aviso(estudiante, aviso, en_el_bus):
     return f"{estudiante.nombre}: {aviso.get_estado_display().lower()}"
 
 
+def _recargar_si_hace_falta(estudiante, viaje, reloj, nota):
+    """Si no le alcanza para el pasaje, pide una recarga como en /creditos y la aprueba un administrador (HU-11)."""
+    pasaje = reglas_de_creditos.PRECIO_DEL_VIAJE
+    if servicios_de_creditos.saldo_de(estudiante) >= pasaje:
+        return
+    administrador = _cuenta_de_la_simulacion(*ADMINISTRADOR_DE_LA_SIMULACION, Usuario.Rol.ADMINISTRADOR)
+    recarga, _ = servicios_de_creditos.pedir_recarga(
+        estudiante, f"simulador-recarga-{viaje.pk}", pasaje, ahora=reloj.ahora
+    )
+    servicios_de_creditos.aprobar_recarga(administrador, recarga.pk, ahora=reloj.ahora)
+    nota(f"{estudiante.nombre} recargó {recarga.monto} créditos: los aprobó {administrador.nombre}")
+
+
+def _pagar_desde_la_app(estudiante, viaje, reloj, nota):
+    """Ya a bordo, el estudiante paga con sus créditos y recibe su comprobante (HU-12)."""
+    pago, _ = servicios_de_creditos.pagar_viaje(
+        estudiante, viaje.pk, f"simulador-pago-{viaje.pk}", ahora=reloj.ahora
+    )
+    comprobante = (
+        Movimiento.objects.filter(cuenta=estudiante, viaje=viaje, tipo=Movimiento.Tipo.PAGO)
+        .values_list("comprobante", flat=True)
+        .first()
+    )
+    nota(f"{estudiante.nombre} pagó {pago.monto} créditos desde la app: comprobante {comprobante}")
+
+
+def _nota_de_los_comprobantes(chofer, viaje):
+    pagos, _ = servicios_de_creditos.pagos_del_viaje(chofer, viaje.pk)
+    cuantos = f"{len(pagos)} comprobante" + ("" if len(pagos) == 1 else "s")
+    return f"{chofer.nombre} ve {cuantos} del viaje: {sum(pago.monto for pago in pagos)} créditos"
+
+
 def correr(escenario, ruta, *, reloj, horario=None, parada=None, detener=None, anotar=None, al_iniciar=None):
     """Corre un escenario de punta a punta y devuelve un resumen."""
     ruta, horario, paradas, espera_en = preparar(escenario, ruta, horario, parada)
@@ -288,6 +331,8 @@ def correr(escenario, ruta, *, reloj, horario=None, parada=None, detener=None, a
         estudiante = _cuenta_de_la_simulacion(*ESTUDIANTE_DE_LA_SIMULACION, Usuario.Rol.ESTUDIANTE)
         aviso = servicios.avisar_que_va_a_subir(estudiante, viaje.pk, espera_en.pk)
         nota(f"{estudiante.nombre} va a subir en {espera_en.nombre}")
+        if escenario == "pago":
+            _recargar_si_hace_falta(estudiante, viaje, reloj, nota)
         donde_espera = (espera_en.latitud + 10 / 111_320, espera_en.longitud)  # a 10 m de la parada
 
     enviadas = compartidas = 0
@@ -315,6 +360,8 @@ def correr(escenario, ruta, *, reloj, horario=None, parada=None, detener=None, a
                 aviso.refresh_from_db(fields=["estado"])
             if aviso.estado != AvisoDeSubida.Estado.CONFIRMADO:
                 nota(_nota_del_aviso(estudiante, aviso, en_el_bus))
+                if escenario == "pago" and aviso.estado == AvisoDeSubida.Estado.A_BORDO:
+                    _pagar_desde_la_app(estudiante, viaje, reloj, nota)
                 aviso = None
         servicios.registrar_posicion(chofer, viaje.pk, f"simulador-{viaje.pk}-{numero}", punto.latitud, punto.longitud, momento)
         enviadas += 1
@@ -325,7 +372,7 @@ def correr(escenario, ruta, *, reloj, horario=None, parada=None, detener=None, a
                 if escenario == "he_subido":
                     servicios.marcar_a_bordo(estudiante, aviso.pk, momento)
                     nota(f"{estudiante.nombre} tocó «He subido» en {espera_en.nombre}")
-                elif escenario == "abordaje_automatico":
+                elif escenario in SUBE_SIN_TOCAR:
                     en_el_bus = True
                     nota(f"{estudiante.nombre} sube al bus en {espera_en.nombre} sin tocar nada")
 
@@ -335,6 +382,8 @@ def correr(escenario, ruta, *, reloj, horario=None, parada=None, detener=None, a
     if aviso is not None:
         aviso.refresh_from_db(fields=["estado"])
         nota(f"{estudiante.nombre}: {aviso.get_estado_display().lower()}, al terminar el viaje")
+    if escenario == "pago":
+        nota(_nota_de_los_comprobantes(chofer, viaje))
     nota(("Simulación detenida" if detenida else "Viaje terminado") + f": {enviadas} posiciones enviadas")
     return {
         "viaje": viaje.pk,

@@ -2,7 +2,7 @@
 
 - Proyecto: UPBus — Buses UPB en tiempo real (UPB Santa Cruz)
 - Fecha: 16/11/2026 · Sprint 1 · Issue: [#3](https://github.com/hugozuniga770/UPBus/issues/3) · Milestone: Sprint 1
-- Actualizado: 25/11/2026 · revisión del Product Owner (PO25): abordaje automático, pago iniciado por el estudiante, ajustes de créditos y todo cambio de ruta con aprobación (C-29 a C-32). El 18/11/2026: se agrega CU-18, el modo registro (C-18)
+- Actualizado: 14/12/2026 · CU-12: se paga también con el viaje Terminado y el chofer marca el efectivo por código a quien subió sin la app (C-47). El 25/11/2026: revisión del Product Owner (PO25): abordaje automático, pago iniciado por el estudiante, ajustes de créditos y todo cambio de ruta con aprobación (C-29 a C-32). El 18/11/2026: se agrega CU-18, el modo registro (C-18)
 - Estado: **[PROPUESTA]**. Muestran cómo pensamos construir cada caso de uso; los nombres de las funciones se confirman en la [sesión 13–14](sesion-13-14-diseno.md).
 - Requisitos: [Sesión 6](sesion-06-requisitos.md) · Cambios: [cambios.md](cambios.md) · Siglas: [glosario.md](glosario.md)
 
@@ -315,7 +315,7 @@ sequenceDiagram
     FE->>V: POST /api/viajes/id/pagos con id_cliente
     V->>S: pagar_viaje(estudiante, viaje, id_cliente, ahora)
     S->>B: viaje, saldo de Ismael y si ya pagó
-    S->>R: verificar_viaje_en_curso, verificar_no_pago_antes, verificar_saldo (5 o más)
+    S->>R: verificar_viaje_que_se_cobra (en curso o terminado, C-47), verificar_no_pago_antes, verificar_saldo (5 o más)
     alt Sin rechazo
         S->>B: en una sola transacción, cobro de 5, abono al chofer y comprobante
         V-->>FE: 201 con el comprobante
@@ -327,7 +327,7 @@ sequenceDiagram
     FE->>V: GET /api/viajes/id/pagos con la búsqueda
     V->>S: pagos_del_viaje(chofer, viaje, busqueda)
     V-->>FE: lista con pagado o pagó en efectivo, y el total
-    C->>FE: Ismael pagó en efectivo
+    C->>FE: Ismael pagó en efectivo (o, si subió sin la app, su código exacto, C-47)
     FE->>V: POST /api/viajes/id/pagos/efectivo
     V->>S: marcar_pago_en_efectivo(chofer, viaje, estudiante)
     S->>B: pago en efectivo, sin movimiento de créditos

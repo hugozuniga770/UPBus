@@ -3,13 +3,15 @@
 No leen ni escriben la base de datos: reciben lo que necesitan como
 parámetros.
 """
-from comun.rechazos import Rechazo, SinPermiso
+from comun.rechazos import NoExiste, Rechazo, SinPermiso
 from cuentas.reglas import verificar_es_administrador
 
 RECARGA_MINIMA = 5
 MULTIPLO_DE_LA_RECARGA = 5
 SALDO_INSUFICIENTE = "saldo insuficiente"
 PRECIO_DEL_VIAJE = 5
+# Se paga durante el viaje o al final, con el viaje ya terminado (C-47).
+VIAJES_QUE_SE_COBRAN = ("en_curso", "terminado")
 
 __all__ = [
     "verificar_es_administrador",
@@ -26,9 +28,12 @@ __all__ = [
     "verificar_monto_del_retiro",
     "verificar_mismo_reenvio",
     "verificar_estudiante",
-    "verificar_viaje_en_curso",
+    "verificar_viaje_que_se_cobra",
     "verificar_no_pago_antes",
     "verificar_pago_en_efectivo",
+    "verificar_estudiante_sin_pago",
+    "verificar_estudiante_por_codigo",
+    "verificar_pasajero_pendiente",
 ]
 
 
@@ -114,9 +119,9 @@ def verificar_estudiante(usuario):
         raise SinPermiso("solo un estudiante puede pagar el viaje")
 
 
-def verificar_viaje_en_curso(viaje):
-    if viaje.estado != "en_curso":
-        raise Rechazo("el viaje no está en curso")
+def verificar_viaje_que_se_cobra(viaje):
+    if viaje.estado not in VIAJES_QUE_SE_COBRAN:
+        raise Rechazo("el viaje no está en curso ni terminado")
 
 
 def verificar_no_pago_antes(hay_pago):
@@ -127,6 +132,17 @@ def verificar_no_pago_antes(hay_pago):
 def verificar_pago_en_efectivo(usuario, viaje):
     if viaje.chofer_id != usuario.pk and not usuario.es_administrador:
         raise SinPermiso("solo el chofer de este viaje puede marcar pagos")
+
+
+def verificar_estudiante_sin_pago(hay_pago):
+    if hay_pago:
+        raise Rechazo("ese estudiante ya pagó este viaje")
+
+
+def verificar_estudiante_por_codigo(estudiante):
+    """C-47: quien subió sin usar la app se marca por su código exacto."""
+    if estudiante is None or not estudiante.is_active or not estudiante.puede_actuar_como_estudiante:
+        raise NoExiste("no hay un estudiante con ese código")
 
 
 def verificar_pasajero_pendiente(es_pendiente):

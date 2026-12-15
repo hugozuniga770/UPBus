@@ -96,6 +96,9 @@ export const api = {
     `/viajes/${viajeId}/pagos${buscar ? `?buscar=${encodeURIComponent(buscar)}` : ""}`,
   ),
   marcarPagoEnEfectivo: (viajeId, estudiante) => pedir("POST", `/viajes/${viajeId}/pagos/efectivo`, { estudiante }),
+  // C-47: a quien subió sin la app, por su código exacto
+  marcarEfectivoPorCodigo: (viajeId, codigo) => pedir("POST", `/viajes/${viajeId}/pagos/efectivo`, { codigo }),
+  miPago: (viajeId) => pedir("GET", `/viajes/${viajeId}/mi-pago`),
 
   // HU-07
   avisar: (viajeId, paradaId) => pedir("POST", `/viajes/${viajeId}/avisos`, { parada: paradaId }),
@@ -143,4 +146,13 @@ export const api = {
   proponerParada: (rutaId, datos) => pedir("POST", `/rutas/${rutaId}/paradas`, datos),
   aprobarParada: (paradaId) => pedir("POST", `/paradas/${paradaId}/aprobar`),
   rechazarParada: (paradaId) => pedir("POST", `/paradas/${paradaId}/rechazar`),
+
+  // HU-16: cambios de ruta y aprobación
+  cambiosRuta: (rutaId) => pedir("GET", `/rutas/${rutaId}/cambios`),
+  proponerCambioRuta: (rutaId, datos) => pedir("POST", `/rutas/${rutaId}/cambios`, datos),
+  aprobarCambioRuta: (cambioId) => pedir("POST", `/cambios-ruta/${cambioId}/aprobar`),
+  rechazarCambioRuta: (cambioId) => pedir("POST", `/cambios-ruta/${cambioId}/rechazar`),
+
+  // HU-17: confirmados del viaje y aviso de mínimo
+  confirmadosViaje: (viajeId) => pedir("GET", `/viajes/${viajeId}/confirmados`),
 };
