@@ -1,7 +1,7 @@
 # Guion de la demo: entrega final del 15/12/2026
 
 - Proyecto: UPBus — Buses UPB en tiempo real (UPB Santa Cruz)
-- Fecha: 14/12/2026 · Tarea T24: [#18](https://github.com/hugozuniga770/UPBus/issues/18) · Responsable: Hugo Zuñiga
+- Fecha: 14/12/2026 (al día con la pantalla de T20 el 15/12) · Tarea T24: [#18](https://github.com/hugozuniga770/UPBus/issues/18) · Responsable: Hugo Zuñiga
 - Para quién: los tres integrantes, para la entrega final del martes 15/12/2026 en la app publicada (<https://upbus-santa-cruz.onrender.com>).
 - Estado: **[PROPUESTA]** hasta el ensayo cronometrado (sección 4). Los tiempos y quién presenta cada parte se ajustan ahí.
 
@@ -12,7 +12,7 @@ En unos 15 minutos **[PROPUESTA]**, la app como la vive un estudiante, un chofer
 - **El bus simulado** del panel Demo (T23, [guía del simulador](guia-simulador.md)): recorre la Ruta Sur por las calles en unos 4 minutos y se ve moverse en el mapa sin salir del aula. Un viaje simulado no cambia las horas aproximadas (C-28).
 - **El viaje del chofer:** un viaje de verdad de la Ruta Sur, iniciado desde la pantalla del chofer, para mostrar lo que él ve: quién va a subir, el chat, quién subió, los comprobantes y el retiro.
 
-Cada presentador muestra las historias de sus tareas (sección 6 del plan). HU-16 y HU-17 (T20) se muestran con pantalla solo si se une antes de la entrega; si no, con sus pruebas.
+Cada presentador muestra las historias de sus tareas (sección 6 del plan). HU-16 y HU-17 (T20) tienen pantalla desde el 15/12: «Cambios de ruta» en Rutas y «Confirmados» en Mis viajes.
 
 ## 1. Antes de empezar
 
@@ -43,12 +43,12 @@ La lista de **Usuarios** y la de comprobantes muestran datos de compañeros (nom
 | 6:30 | Hugo | **Detener** | Rutas muestra un viaje en curso por ruta: se detiene antes del viaje del chofer | — |
 | 7:00 | Sebastian | **Mis viajes › Iniciar viaje** | El chofer inicia su viaje y comparte la ubicación del bus (aquí bloqueada, para no enseñar horas desde el aula) | HU-05 |
 | 7:30 | Andrés | **Rutas › Sur:** **Voy a subir** en Banco Ganadero y escribe al chofer en **Chat con el chofer** | Solo puede escribirle quien confirmó que va a subir | HU-07, HU-14 |
-| 8:30 | Sebastian | Ve a Andrés en «Pasajeros del viaje» y su mensaje con nombre y hora; contesta con una respuesta rápida; marca **Subió** | El chofer contesta sin escribir y sabe quién ya subió | HU-10, HU-14 |
+| 8:30 | Sebastian | En «Confirmados» ve a Andrés con su parada (la pantalla se actualiza cada 15 s) y, si faltan 30 minutos o menos para la salida del horario, el aviso de mínimo. Ve a Andrés en «Pasajeros del viaje» y su mensaje con nombre y hora; contesta con una respuesta rápida; marca **Subió** | El chofer sabe cuántos confirmaron: con menos de 15, a 30 minutos de la salida, recibe el aviso de mínimo. Contesta sin escribir y sabe quién ya subió | HU-17, HU-10, HU-14 |
 | 9:30 | Andrés | **Pagar 5 créditos:** «Pago registrado. Guarda tu comprobante.» | 1 crédito = 1 Bs; sin saldo, el pago se rechaza | HU-12 |
 | 10:00 | Sebastian | En «Comprobantes del viaje», el pago de Andrés; lo busca por el ID de su comprobante (PAGO-…). Marca el efectivo de Hugo con su código, en «Si alguien subió sin usar la app». **Terminar viaje.** En **Créditos**, su saldo y **Retirar** | Al final de la ruta, como hoy, el chofer revisa quién pagó, también a quien subió sin la app (C-47). El retiro es simulado y el saldo nunca queda negativo | HU-12, HU-13 |
 | 11:00 | Sebastian | En **Rutas**, el chat de la Ruta Sur: escribe un mensaje | Lo ven solo quienes eligieron esa ruta | HU-15 |
 | 11:30 | Andrés | Toca el mapa cerca del recorrido (a menos de 200 m) y **Proponer parada**; Hugo la ve pendiente en la lista y la rechaza (si la aprueba, queda de verdad en la Ruta Sur publicada) | Una parada propuesta queda pendiente hasta que un administrador la aprueba o la rechaza | HU-08 |
-| 12:30 | Andrés | HU-16 y HU-17, con su pantalla si T20 se unió; si no, sus pruebas en GitHub | Un cambio de ruta del chofer queda pendiente de aprobación; el chofer recibe un aviso si hay menos de 15 confirmados | HU-16, HU-17 |
+| 12:30 | Andrés | En la ventana del chofer, **Rutas › Sur › Cambios de ruta:** propone un cambio (por ejemplo, una nota) y queda pendiente; Hugo lo ve y lo rechaza (si lo aprueba, cambia de verdad la Ruta Sur publicada) | Todo cambio de ruta queda pendiente hasta que un administrador lo revisa (C-32); la hora de llegada a la U solo la cambia el administrador | HU-16 |
 | 13:00 | Hugo | GitHub: Actions en verde y [trazabilidad](trazabilidad.md) | Los 75 criterios tienen su test; cada Pull Request corre pytest, Vitest y las pruebas de punta a punta, y cuando pasan en `develop` Render despliega solo | T21, T22 |
 | 14:00 | Hugo | Cierre y preguntas | Cómo se trabajó (Scrum con sprints de una semana), el costo estimado contra el real ([sesión 15](sesion-15-costos.md)) y lo que quedó para después | — |
 
@@ -85,3 +85,4 @@ Se ensaya con la app publicada, con el reloj en la mano, y se anota aquí. Si pa
 ## 6. Participación y asistencia utilizada
 
 - **Hugo Zuñiga (14/12/2026):** T24, el guion de la demo, con lo nuevo del pago (C-47) en el minuto 10. Se usó Claude (Anthropic) para escribirlo a partir de las pantallas y las reglas del código; los tiempos y el reparto son una propuesta hasta el ensayo.
+- **Hugo Zuñiga (15/12/2026):** HU-16 y HU-17 con la pantalla de T20 en los minutos 8:30 y 12:30, con asistencia de Claude (Anthropic).

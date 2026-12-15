@@ -1,5 +1,5 @@
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { act, render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 
 import { servidorFalso } from "../pruebas/servidorFalso.js";
 import ConfirmadosDelViaje from "./ConfirmadosDelViaje.jsx";
@@ -38,5 +38,33 @@ describe("ConfirmadosDelViaje (HU-17)", () => {
     render(<ConfirmadosDelViaje viajeId={17} />);
 
     expect(await screen.findByRole("alert")).toHaveTextContent("este viaje no es tuyo");
+  });
+
+  it("vuelve a consultar los confirmados cada 15 segundos", async () => {
+    const actualizaciones = [];
+    vi.spyOn(globalThis, "setInterval").mockImplementation((funcion, milisegundos) => {
+      if (milisegundos === 15_000) actualizaciones.push(funcion);
+      return 31;
+    });
+    vi.spyOn(globalThis, "clearInterval").mockImplementation(() => {});
+    let consultas = 0;
+    vi.stubGlobal("fetch", vi.fn(async () => {
+      consultas += 1;
+      const confirmados = consultas === 1
+        ? []
+        : [{ id: 1, estudiante: { id: 10, nombre: "Ismael" }, parada: { id: 2, nombre: "Sevilla" } }];
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({ total_confirmados: confirmados.length, aviso_minimo: null, confirmados }),
+      };
+    }));
+
+    render(<ConfirmadosDelViaje viajeId={17} />);
+    expect(await screen.findByText("Confirmados: 0")).toBeInTheDocument();
+    await act(async () => actualizaciones.forEach((actualizar) => actualizar()));
+
+    expect(await screen.findByText("Confirmados: 1")).toBeInTheDocument();
+    expect(screen.getByText("Sevilla")).toBeInTheDocument();
   });
 });

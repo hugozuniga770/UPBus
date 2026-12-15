@@ -127,7 +127,6 @@ export default function Viajes() {
       <div className="mt-6 space-y-4">
         {viajes.map((viaje) => (
           <article key={viaje.id} className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-black/5">
-            <ConfirmadosDelViaje viajeId="{viaje.id}"/>
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <h2 className="font-titulo text-lg font-bold text-upb">{viaje.ruta.nombre}</h2>
@@ -137,6 +136,9 @@ export default function Viajes() {
                 {NOMBRE_ESTADO[viaje.estado]}
               </span>
             </div>
+            {(viaje.estado === "programado" || viaje.estado === "en_curso") && (
+              <ConfirmadosDelViaje viajeId={viaje.id} />
+            )}
             {viaje.estado === "programado" && (
               <Boton className="mt-5" disabled={ocupado === viaje.id} onClick={() => cambiarEstado(viaje, "iniciar")}>
                 Iniciar viaje
