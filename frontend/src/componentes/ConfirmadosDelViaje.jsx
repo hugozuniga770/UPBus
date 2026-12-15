@@ -3,6 +3,9 @@ import { useEffect, useState } from "react";
 import { api } from "../api/cliente.js";
 import Aviso from "./Aviso.jsx";
 
+// Los estudiantes confirman mientras el chofer mira la pantalla: se vuelve a consultar.
+const SEGUNDOS_ENTRE_CONSULTAS = 15;
+
 /** HU-17: cantidad de confirmados, parada de cada uno y aviso si aviso_minimo está activo. */
 export default function ConfirmadosDelViaje({ viajeId }) {
   const [datos, setDatos] = useState(null);
@@ -11,16 +14,23 @@ export default function ConfirmadosDelViaje({ viajeId }) {
   useEffect(() => {
     let vigente = true;
     setError("");
-    api
-      .confirmadosViaje(viajeId)
-      .then((respuesta) => {
-        if (vigente) setDatos(respuesta);
-      })
-      .catch((falla) => {
-        if (vigente) setError(falla.causa);
-      });
+    const consultar = () => {
+      api
+        .confirmadosViaje(viajeId)
+        .then((respuesta) => {
+          if (!vigente) return;
+          setDatos(respuesta);
+          setError("");
+        })
+        .catch((falla) => {
+          if (vigente) setError(falla.causa);
+        });
+    };
+    consultar();
+    const intervalo = setInterval(consultar, SEGUNDOS_ENTRE_CONSULTAS * 1000);
     return () => {
       vigente = false;
+      clearInterval(intervalo);
     };
   }, [viajeId]);
 
